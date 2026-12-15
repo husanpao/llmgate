@@ -12,7 +12,7 @@ REPO=${1:?用法: rerun_go.sh <go仓库工作区> [端口] [数据目录]}
 PORT=${2:-4100}
 DATA=${3:-/tmp/lg-go}
 HERE=$(cd "$(dirname "$0")" && pwd)
-BASELINE=$(cd "$HERE/../.." && pwd)   # golden-baseline 根目录（含 golden/ 与 collector/）
+BASELINE=$(cd "$HERE/.." && pwd)   # golden-baseline 根目录（含 golden/ 与 collector/）
 
 : "${LITEGATE_KEY:?需要网关 Key: LITEGATE_KEY}"
 : "${LITEGATE_ADMIN_PASS:?需要管理员密码: LITEGATE_ADMIN_PASS}"
@@ -23,7 +23,8 @@ REV=$(git rev-parse --short origin/main)
 echo "[rerun] origin/main = $REV"
 
 # 预检：main.go 里 catalogSvc.Start 必须异步，否则主 goroutine 永不返回、端口不监听。
-if grep -qE '^\s+catalogSvc\.Start\(ctx\)' cmd/litegate/main.go; then
+# 注意读 origin/main 的内容，工作区可能还停在旧提交。
+if git show origin/main:cmd/litegate/main.go | grep -qE '^\s+catalogSvc\.Start\(ctx\)'; then
   echo "[rerun] BLOCKED: cmd/litegate/main.go 中 catalogSvc.Start(ctx) 仍为同步调用" >&2
   echo "[rerun]          启动会卡在 internal/catalog.Start 的无限循环，HTTP 端口不监听" >&2
   echo "[rerun]          修复：改为 go catalogSvc.Start(ctx)" >&2
@@ -40,10 +41,10 @@ setsid env LITEGATE_DATA_DIR="$DATA" LITEGATE_HTTP_PORT="$PORT" LITEGATE_HTTP_BI
   LITEGATE_CONSOLE_AUTH=true LITEGATE_ADMIN_USER=admin LITEGATE_ADMIN_PASSWORD="$LITEGATE_ADMIN_PASS" \
   ./bin/litegate >"$DATA/rerun_$REV.log" 2>&1 </dev/null &
 
-for _ in $(seq 1 20); do
+for i in $(seq 1 20); do
   sleep 3
   if [ "$(curl -sS -m 2 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/health")" = "200" ]; then
-    echo "[rerun] /health 200（启动耗时约 $((_*3))s）"
+    echo "[rerun] /health 200（启动耗时约 $((i*3))s）"
     break
   fi
 done
@@ -71,7 +72,10 @@ echo "[rerun] 上游探针 /v1/chat/completions = $PROBE"
 
 python3 collector/replay.py --base "http://127.0.0.1:$PORT" --golden golden \
   --out "reports" --key "$LITEGATE_KEY" \
-  --admin-user admin --admin-pass "$LITEGATE_ADMIN_PASS" || exit 3
+  --admin-user admin --admin-pass "$LITEGATE_ADMIN_PASS"
+RC=$?
+# replay.py 在有 FAIL 时返回 1，属正常结果；只有 >=2 才是执行错误。
+if [ "$RC" -ge 2 ]; then exit 3; fi
 
 OUT=$(ls -t reports/replay_*.json | head -1)
 cp "$OUT" "reports/replay_go_${REV}.json"

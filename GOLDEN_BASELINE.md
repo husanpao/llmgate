@@ -227,3 +227,47 @@ M3 → M4：**新增通过 8 例，新增失败 0 例**。
 - 首次 M4 回放出现 38/97 全部 `/v1` 401，原因是上一轮清理时撤销了上游测试 Key（`kind=auth` 上游 401 被映射为客户端 401），非代码缺陷；换新 Key 后复跑得到 74/97。
 
 详见 `reports/go_replay_m4.md`。
+
+## 10. M5 回放（`d214754`，2026-12-15）
+
+### 10.1 启动修复验证
+
+`29190e5` 把 `cmd/litegate/main.go:115` 改为 `go catalogSvc.Start(ctx)`，P0 解除：
+
+| 检查 | 结果 |
+|---|---|
+| 原样构建 `origin/main`（无任何 patch） | 成功 |
+| `/health` 首次 200 | 启动后 ~3s |
+| `/health` 响应与 golden 比对 | PASS |
+
+`rerun_go.sh` 预检已同步修正两点：改为检查 `git show origin/main:cmd/litegate/main.go`（不再读旧工作区），
+以及把 replay 返回 1（存在 FAIL）视为正常结果而非执行错误。
+
+### 10.2 回放结果
+
+| 目标 | PASS | FAIL | 通过率 |
+|---|---|---|---|
+| Erlang 1.7.4（自证） | 97 | 0 | 100% |
+| Go M3 `e1620f9` | 66 | 31 | 68.04% |
+| Go M4 `d1aa458` | 74 | 23 | 76.29% |
+| **Go M5 `d214754`** | **93** | **4** | **95.88%** |
+| 管理写 29 步 | 29 | 0 | 100% |
+
+M4 → M5：**新增通过 20 例，新出现失败 1 例**。
+
+新增通过：`admin/alerts_channels`、`alerts_history`、`alerts_rules`、`backups`、`health`、`live_state`、
+`middleware`、`redact_config`、`redact_types`、`store`、`unfit`，`v1.messages` 4 例（`cache_creation_input_tokens`
+已移除），`v1.misc/count_tokens`，`v1.unsupported` 4 例（已恢复上游透传，返回上游 404）。
+
+### 10.3 剩余 4 例差异
+
+| 用例 | golden | `d214754` | 影响 |
+|---|---|---|---|
+| `admin/route_detail` | `options.rules` 为数组（含 `use` / `when.client`） | `options.rules` 缺失（null） | 路由规则不可见，控制台无法展示/编辑规则 |
+| `admin/sessions_page1` | `next_cursor` 为字符串 | `null` | 分页游标未返回，翻页失效 |
+| `v1.messages/stream_upstream_error` | `"upstream: 'temperature' must be in [0.0, 2.0] (HTTP 400)"` | 末尾多 `, code 400` | 同协议错误文案不一致 |
+| `v1.responses/stream_upstream_error`（M5 新增） | `error.code`、`error.param` 为 null | `code` 为 int、`param` 为 str | 错误信封多出字段，客户端可能误读 |
+
+`v1.responses/stream_upstream_error` 是 M5 引入的**新差异**，此前 M4 为 PASS，需回归确认是否为 `ops.go` 错误渲染路径改动所致。
+
+详见 `reports/go_replay_d214754.md`。
