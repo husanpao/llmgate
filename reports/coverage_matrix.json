@@ -1,0 +1,1221 @@
+{
+  "total_paths": 85,
+  "total_ops": 108,
+  "ops": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "tag": "网关",
+      "summary": "OpenAI Chat Completions",
+      "status": "已测-golden",
+      "note": "auth_via_x_api_key、error_auth_invalid、error_auth_missing",
+      "case_ids": [
+        "auth_via_x_api_key",
+        "error_auth_invalid",
+        "error_auth_missing",
+        "error_malformed_json",
+        "error_missing_model",
+        "error_unknown_model",
+        "error_upstream_invalid_param",
+        "nonstream_text",
+        "nonstream_thinking_text",
+        "nonstream_tool_call",
+        "nonstream_tool_multi_key",
+        "nonstream_tool_result_followup",
+        "stream_text",
+        "stream_thinking_text",
+        "stream_tool_call",
+        "stream_tool_multi_key",
+        "stream_upstream_error",
+        "via_anthropic_upstream_nonstream",
+        "via_anthropic_upstream_stream"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/messages",
+      "tag": "网关",
+      "summary": "Anthropic Messages",
+      "status": "已测-golden",
+      "note": "error_auth_missing、max_tokens_defaulted、native_error_upstream_param",
+      "case_ids": [
+        "error_auth_missing",
+        "max_tokens_defaulted",
+        "native_error_upstream_param",
+        "native_nonstream_float_07",
+        "native_nonstream_float_exponent",
+        "native_nonstream_text",
+        "native_stream_float_07",
+        "native_stream_text",
+        "native_stream_upstream_error",
+        "no_anthropic_version_header",
+        "nonstream_text",
+        "nonstream_thinking",
+        "nonstream_tool_multi_key",
+        "nonstream_tool_use",
+        "stream_text",
+        "stream_tool_use",
+        "stream_upstream_error"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/messages/count_tokens",
+      "tag": "网关",
+      "summary": "Anthropic count_tokens",
+      "status": "已测-golden",
+      "note": "count_tokens",
+      "case_ids": [
+        "count_tokens"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/responses",
+      "tag": "网关",
+      "summary": "OpenAI Responses",
+      "status": "已测-golden",
+      "note": "error_auth_missing、error_missing_model、nonstream_float_echo",
+      "case_ids": [
+        "error_auth_missing",
+        "error_missing_model",
+        "nonstream_float_echo",
+        "nonstream_float_exponent",
+        "nonstream_metadata_large",
+        "nonstream_metadata_small",
+        "nonstream_text",
+        "nonstream_thinking",
+        "nonstream_tool_call",
+        "nonstream_tool_multi_key",
+        "stream_text",
+        "stream_tool_call",
+        "stream_upstream_error"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/embeddings",
+      "tag": "网关",
+      "summary": "OpenAI Embeddings",
+      "status": "已测-golden(仅错误路径)",
+      "note": "embeddings_upstream_unsupported",
+      "case_ids": [
+        "embeddings_upstream_unsupported"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/models",
+      "tag": "网关",
+      "summary": "可调用的模型（路由）列表",
+      "status": "已测-golden",
+      "note": "list、list_auth_missing",
+      "case_ids": [
+        "list",
+        "list_auth_missing"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/live",
+      "tag": "网关",
+      "summary": "OpenAI Realtime WebRTC call",
+      "status": "known_gap",
+      "note": "WebRTC 媒体面",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/live/{callId}",
+      "tag": "网关",
+      "summary": "OpenAI Realtime sideband WebSocket",
+      "status": "known_gap",
+      "note": "Sideband-WS 音频面",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/playground/chat",
+      "tag": "Playground",
+      "summary": "Chat Completions 格式",
+      "status": "待补",
+      "note": "B | OpenAI 格式代理，复用 chat 路由，断言 200/usage 与下游字段",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/playground/messages",
+      "tag": "Playground",
+      "summary": "Messages 格式",
+      "status": "待补",
+      "note": "B | Anthropic 格式，断言 200 与 stop_reason",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/playground/responses",
+      "tag": "Playground",
+      "summary": "Responses 格式",
+      "status": "待补",
+      "note": "B | Responses 格式，断言 200 与 output",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "tag": "运维",
+      "summary": "存活检查",
+      "status": "已测-golden",
+      "note": "get",
+      "case_ids": [
+        "get"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/metrics",
+      "tag": "运维",
+      "summary": "Prometheus 指标",
+      "status": "已测-golden",
+      "note": "get",
+      "case_ids": [
+        "get"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/openapi.json",
+      "tag": "运维",
+      "summary": "本接口文档（OpenAPI 3.1）",
+      "status": "已测-golden",
+      "note": "openapi",
+      "case_ids": [
+        "openapi"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/version",
+      "tag": "运维",
+      "summary": "版本信息",
+      "status": "已测-golden",
+      "note": "version",
+      "case_ids": [
+        "version"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "tag": "认证",
+      "summary": "登录（console_auth = true 时）",
+      "status": "待补",
+      "note": "C | 错误口令 401、成功 200 + cookie；当前仅被脚本隐式使用，无断言用例",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "tag": "认证",
+      "summary": "退出登录",
+      "status": "待补",
+      "note": "C | 登出后旧 cookie 访问 /api/auth/me 得 401",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "tag": "认证",
+      "summary": "当前用户",
+      "status": "已测-golden",
+      "note": "auth_me、auth_me_unauth",
+      "case_ids": [
+        "auth_me",
+        "auth_me_unauth"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/auth/password",
+      "tag": "认证",
+      "summary": "修改自己的密码",
+      "status": "待补",
+      "note": "C | 改密后旧会话失效、新口令可登录、再改回",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/overview",
+      "tag": "概览",
+      "summary": "仪表盘概览（配置数量、近期用量）",
+      "status": "已测-golden",
+      "note": "overview",
+      "case_ids": [
+        "overview"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog/providers",
+      "tag": "模型目录",
+      "summary": "供应商列表",
+      "status": "已测-golden",
+      "note": "catalog_providers",
+      "case_ids": [
+        "catalog_providers"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog/models",
+      "tag": "模型目录",
+      "summary": "模型列表",
+      "status": "已测-golden",
+      "note": "catalog_models",
+      "case_ids": [
+        "catalog_models"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog/models/{provider}/{model}",
+      "tag": "模型目录",
+      "summary": "模型详情（含用户覆盖）",
+      "status": "待补",
+      "note": "F | 详情含用户覆盖；未知 404",
+      "case_ids": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/catalog/models/{provider}/{model}",
+      "tag": "模型目录",
+      "summary": "新增 / 覆盖模型属性（L1 覆盖层）",
+      "status": "待补",
+      "note": "F | 新增/覆盖 L1 属性；非法字段 400",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/catalog/models/{provider}/{model}",
+      "tag": "模型目录",
+      "summary": "删除用户覆盖",
+      "status": "待补",
+      "note": "F | 删除覆盖后回落目录值；无覆盖 404",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog/sync",
+      "tag": "模型目录",
+      "summary": "最近一次 models.dev 同步结果",
+      "status": "待补",
+      "note": "F | 只读最近一次同步状态结构（触发侧见 known_gap）",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/catalog/sync",
+      "tag": "模型目录",
+      "summary": "立即同步 models.dev（已有目录任务时返回 409）",
+      "status": "known_gap",
+      "note": "依赖 models.dev 外网",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/catalog/import",
+      "tag": "模型目录",
+      "summary": "导入 models.dev 的 api.json（离线同步）",
+      "status": "待补",
+      "note": "F | 离线导入固定 api.json（替代 sync 内容验证）；坏格式 400",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/credentials",
+      "tag": "上游凭证",
+      "summary": "凭证列表（Key 只给末 4 位；套餐凭证带 plan_status）",
+      "status": "已测-golden",
+      "note": "credentials",
+      "case_ids": [
+        "credentials"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/credentials",
+      "tag": "上游凭证",
+      "summary": "创建凭证",
+      "status": "已测-管理写",
+      "note": "m2_admin_write 29 步",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/credentials/from-provider",
+      "tag": "上游凭证",
+      "summary": "由目录供应商一键创建",
+      "status": "待补",
+      "note": "D | 按目录供应商创建；缺 provider 400；未知 provider 404",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/credentials/{id}",
+      "tag": "上游凭证",
+      "summary": "凭证详情",
+      "status": "待补",
+      "note": "D | 详情 Key 只回末 4 位；不存在 404",
+      "case_ids": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/credentials/{id}",
+      "tag": "上游凭证",
+      "summary": "更新凭证（部分字段；api_key 省略则保持不变）",
+      "status": "待补",
+      "note": "D | 只改 api_key 保持其余字段（golden 已确认真实字段名是 api_key）；不存在 404",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/credentials/{id}",
+      "tag": "上游凭证",
+      "summary": "删除凭证（被路由引用时拒绝）",
+      "status": "已测-管理写",
+      "note": "m2_admin_write 29 步",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/routes",
+      "tag": "路由表",
+      "summary": "路由列表（带路由级限额）",
+      "status": "已测-golden",
+      "note": "routes",
+      "case_ids": [
+        "routes"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/routes",
+      "tag": "路由表",
+      "summary": "创建路由",
+      "status": "已测-管理写",
+      "note": "m2_admin_write 29 步",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/routes/{name}",
+      "tag": "路由表",
+      "summary": "路由详情",
+      "status": "已测-golden",
+      "note": "route_detail",
+      "case_ids": [
+        "route_detail"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/routes/{name}",
+      "tag": "路由表",
+      "summary": "更新路由",
+      "status": "已测-管理写",
+      "note": "m2_admin_write 29 步",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/routes/{name}",
+      "tag": "路由表",
+      "summary": "删除路由",
+      "status": "已测-管理写",
+      "note": "m2_admin_write 29 步",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/routes/{name}/capabilities",
+      "tag": "路由表",
+      "summary": "路由能力：能到达的上游及推理、上下文、最大输出、图片输入（Playground 自动填参数）",
+      "status": "已测-golden",
+      "note": "route_capabilities",
+      "case_ids": [
+        "route_capabilities"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/keys",
+      "tag": "API Key",
+      "summary": "网关 Key 列表（普通用户只看到自己的；带限额与预算）",
+      "status": "已测-golden",
+      "note": "keys",
+      "case_ids": [
+        "keys"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/keys",
+      "tag": "API Key",
+      "summary": "创建网关 Key（完整 Key 只在响应中返回一次）",
+      "status": "待补",
+      "note": "D | 创建返回完整 Key 仅一次 + 重名 409",
+      "case_ids": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/keys/{id}",
+      "tag": "API Key",
+      "summary": "更新 Key",
+      "status": "待补",
+      "note": "D | 改名/限额/停用；不存在 404",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/keys/{id}",
+      "tag": "API Key",
+      "summary": "删除 Key",
+      "status": "待补",
+      "note": "D | 删除后 401；重复删除 404",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/limits",
+      "tag": "限额与预算",
+      "summary": "限额列表",
+      "status": "已测-golden",
+      "note": "limits",
+      "case_ids": [
+        "limits"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/limits",
+      "tag": "限额与预算",
+      "summary": "设置限额（三项全空即删除）",
+      "status": "待补",
+      "note": "D | 三项全空即删除；非法值 400",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/budgets",
+      "tag": "限额与预算",
+      "summary": "预算列表（带本期已用）",
+      "status": "已测-golden",
+      "note": "budgets",
+      "case_ids": [
+        "budgets"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/budgets",
+      "tag": "限额与预算",
+      "summary": "设置预算（scope.type：key | user | tag；max_usd: null 删除）",
+      "status": "待补",
+      "note": "D | 按 key/user/tag 三种 scope；max_usd 非法 400",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/logs",
+      "tag": "日志与用量",
+      "summary": "请求日志（按时间倒序，游标分页；带 q 时全文检索）",
+      "status": "已测-golden",
+      "note": "logs、logs_invalid_cursor、logs_page1",
+      "case_ids": [
+        "logs",
+        "logs_invalid_cursor",
+        "logs_page1"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/logs/{id}",
+      "tag": "日志与用量",
+      "summary": "日志详情（含对话内容）",
+      "status": "待补",
+      "note": "G | 详情含对话内容；未知 id 404",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions",
+      "tag": "日志与用量",
+      "summary": "会话列表（按最近活动新→旧）",
+      "status": "已测-golden",
+      "note": "sessions、sessions_page1",
+      "case_ids": [
+        "sessions",
+        "sessions_page1"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{id}",
+      "tag": "日志与用量",
+      "summary": "会话详情（汇总与按时间排列的请求）",
+      "status": "待补",
+      "note": "G | 会话详情：汇总 + 按时间请求列表；未知 id 404",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/usage",
+      "tag": "日志与用量",
+      "summary": "用量汇总（按小时聚合）",
+      "status": "已测-golden",
+      "note": "usage",
+      "case_ids": [
+        "usage"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "tag": "上游健康",
+      "summary": "各目标最近 5 分钟成功率、耗时、冷却与套餐状态，及探活结果",
+      "status": "已测-golden",
+      "note": "health",
+      "case_ids": [
+        "health"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/health/reset",
+      "tag": "上游健康",
+      "summary": "解除冷却（不带参数解除全部）",
+      "status": "待补",
+      "note": "G | 全量/指定凭证解除冷却；未知凭证 404",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/health/probe",
+      "tag": "上游健康",
+      "summary": "立即探活（可只探指定凭证）",
+      "status": "待补",
+      "note": "G | 立即探活 + 指定凭证；上游不可达映射",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/plans",
+      "tag": "订阅套餐",
+      "summary": "套餐凭证的额度状态",
+      "status": "已测-golden",
+      "note": "plans",
+      "case_ids": [
+        "plans"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/plans/refresh",
+      "tag": "订阅套餐",
+      "summary": "立即查询额度（可只查指定凭证）",
+      "status": "待补",
+      "note": "G | 无套餐凭证时 200 空结果；指定凭证刷新",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/alerts/channels",
+      "tag": "告警",
+      "summary": "通知渠道列表（地址只给主机与末 4 位）",
+      "status": "已测-golden",
+      "note": "alerts_channels",
+      "case_ids": [
+        "alerts_channels"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/alerts/channels",
+      "tag": "告警",
+      "summary": "创建渠道（type：webhook | feishu | dingtalk | wecom；secret 为飞书 / 钉钉签名密钥）",
+      "status": "待补",
+      "note": "E | webhook/feishu/dingtalk 三种 type + 非法 type 400",
+      "case_ids": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/alerts/channels/{id}",
+      "tag": "告警",
+      "summary": "更新渠道",
+      "status": "待补",
+      "note": "E | 改地址/开关；不存在 404",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/alerts/channels/{id}",
+      "tag": "告警",
+      "summary": "删除渠道（同时从规则中移除）",
+      "status": "待补",
+      "note": "E | 删除同时从规则移除",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/alerts/channels/{id}/test",
+      "tag": "告警",
+      "summary": "发送测试消息",
+      "status": "待补",
+      "note": "E | 本地 mock webhook 收包断言；不可达上游映射",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/alerts/rules",
+      "tag": "告警",
+      "summary": "告警规则列表",
+      "status": "已测-golden",
+      "note": "alerts_rules",
+      "case_ids": [
+        "alerts_rules"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/alerts/rules",
+      "tag": "告警",
+      "summary": "创建规则",
+      "status": "待补",
+      "note": "E | 创建规则 + 非法阈值 400",
+      "case_ids": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/alerts/rules/{id}",
+      "tag": "告警",
+      "summary": "更新规则",
+      "status": "待补",
+      "note": "E | 改阈值/渠道；不存在 404",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/alerts/rules/{id}",
+      "tag": "告警",
+      "summary": "删除规则",
+      "status": "待补",
+      "note": "E | 删除后列表消失",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/alerts/history",
+      "tag": "告警",
+      "summary": "通知记录（新 → 旧）",
+      "status": "已测-golden",
+      "note": "alerts_history",
+      "case_ids": [
+        "alerts_history"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/redact/config",
+      "tag": "脱敏",
+      "summary": "当前脱敏设置（source：saved = 已保存；legacy = 由旧运行参数推导）、全部类型及其生效状态",
+      "status": "已测-golden",
+      "note": "redact_config",
+      "case_ids": [
+        "redact_config"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/redact/config",
+      "tag": "脱敏",
+      "summary": "保存脱敏设置（整份替换；缺的项取缺省）",
+      "status": "待补",
+      "note": "E | 整份替换 + 缺项取缺省 + 非法项 400",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/redact/summary",
+      "tag": "脱敏",
+      "summary": "脱敏总览：时间段内遮掉几处、涉及的请求、只提醒几处、不同的值；按类型 / 来源 / 天；按 Key、按上游凭证的前 8 名；flows 为 Key → 上游连线（flow_to 选择右侧维度）",
+      "status": "待补",
+      "note": "E | 时间段参数校验 + 结构断言",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/redact/requests",
+      "tag": "脱敏",
+      "summary": "有脱敏命中的请求（新→旧，游标分页），每条带按类型 / 来源计数，不含原值",
+      "status": "待补",
+      "note": "E | 游标分页（G14 同类）+ 计数结构",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/redact/values",
+      "tag": "脱敏",
+      "summary": "按值记录（最近出现新→旧）：类型、开头、长度、出现在几次请求里、首次 / 最近时间、最近一次的 Key / 上游；不存原值（只存 HMAC 摘要）",
+      "status": "待补",
+      "note": "E | 按值记录结构 + 不含原值",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/redact/types",
+      "tag": "脱敏",
+      "summary": "全部脱敏类型（内置 + 自定义）：分组、识别方式、名称 / 说明（中英）、样例、开关与动作；shape 表示能否选保留格式",
+      "status": "已测-golden",
+      "note": "redact_types",
+      "case_ids": [
+        "redact_types"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/redact/preview",
+      "tag": "脱敏",
+      "summary": "试一试：按当前（或给出的未保存）设置识别一段文字，返回分段（命中段带 format）、脱敏后与还原后的全文；不计数、不写入",
+      "status": "待补",
+      "note": "E | 内置类型命中样例 + 自定义类型 + 空文本",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "tag": "运行参数与存储",
+      "summary": "全部运行参数的生效值与来源（控制台 / 环境变量 / sys.config / 默认值）",
+      "status": "已测-golden",
+      "note": "settings",
+      "case_ids": [
+        "settings"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/settings/{key}",
+      "tag": "运行参数与存储",
+      "summary": "设置运行参数（value: null 恢复下层）",
+      "status": "待补",
+      "note": "F | 设置生效值 + value:null 恢复下层 + 未知 key 404",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/store",
+      "tag": "运行参数与存储",
+      "summary": "交互数据存储状态（各 cask 条数、磁盘占用）与最近清理结果",
+      "status": "已测-golden",
+      "note": "store",
+      "case_ids": [
+        "store"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/backups",
+      "tag": "运行参数与存储",
+      "summary": "配置备份列表与最近一次结果",
+      "status": "已测-golden",
+      "note": "backups",
+      "case_ids": [
+        "backups"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/backups",
+      "tag": "运行参数与存储",
+      "summary": "立即备份一次（需已设置 backup_passphrase）",
+      "status": "待补",
+      "note": "F | 先设 backup_passphrase，再触发；未设口令 400",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/backups/{name}",
+      "tag": "运行参数与存储",
+      "summary": "删除指定备份文件",
+      "status": "待补",
+      "note": "F | 删除指定备份；不存在 404",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/store/cleanup",
+      "tag": "运行参数与存储",
+      "summary": "立即按保留期清理并合并",
+      "status": "待补",
+      "note": "F | 触发清理并断言返回统计结构",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/config/export",
+      "tag": "配置备份",
+      "summary": "导出配置（上游 Key 与告警渠道地址用口令加密）",
+      "status": "已测-golden(仅错误路径)",
+      "note": "config_export_no_passphrase、config_export_short_passphrase",
+      "case_ids": [
+        "config_export_no_passphrase",
+        "config_export_short_passphrase"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/config/import",
+      "tag": "配置备份",
+      "summary": "导入配置（mode：merge | replace；dry_run 只预览）",
+      "status": "已测-golden(仅错误路径)",
+      "note": "config_import_bad_mode、config_import_invalid_format",
+      "case_ids": [
+        "config_import_bad_mode",
+        "config_import_invalid_format"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/users",
+      "tag": "用户",
+      "summary": "用户列表（console_auth = true 时使用）",
+      "status": "已测-golden",
+      "note": "users",
+      "case_ids": [
+        "users"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/users",
+      "tag": "用户",
+      "summary": "创建用户",
+      "status": "待补",
+      "note": "C | 创建用户 + 重名 409 + 弱口令 400",
+      "case_ids": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/users/{id}",
+      "tag": "用户",
+      "summary": "更新用户",
+      "status": "待补",
+      "note": "C | 改角色/改密；不存在 404",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/users/{id}",
+      "tag": "用户",
+      "summary": "删除用户",
+      "status": "待补",
+      "note": "C | 删除后列表消失；删自己/最后一个 admin 的拒绝路径",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/v1/images/generations",
+      "tag": "网关",
+      "summary": "图片生成（OpenAI 格式）",
+      "status": "已测-golden(仅错误路径)",
+      "note": "images_upstream_unsupported",
+      "case_ids": [
+        "images_upstream_unsupported"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/audio/speech",
+      "tag": "网关",
+      "summary": "语音合成（OpenAI 格式，返回音频）",
+      "status": "已测-golden(仅错误路径)",
+      "note": "speech_upstream_unsupported",
+      "case_ids": [
+        "speech_upstream_unsupported"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/systemone",
+      "tag": "网关",
+      "summary": "结构化决策（TypeSafe System One，如百炼 decision-model-preview）",
+      "status": "已测-golden(仅错误路径)",
+      "note": "systemone_upstream_unsupported",
+      "case_ids": [
+        "systemone_upstream_unsupported"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/playground/images",
+      "tag": "Playground",
+      "summary": "图片生成",
+      "status": "待补",
+      "note": "B | 图片生成，断言 200 或上游不支持 404（契约同 /v1/images/generations）",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/playground/speech",
+      "tag": "Playground",
+      "summary": "语音合成（返回音频）",
+      "status": "待补",
+      "note": "B | 语音合成，断言 audio 字节流 content-type",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/playground/systemone",
+      "tag": "Playground",
+      "summary": "结构化决策（System One）",
+      "status": "待补",
+      "note": "B | 结构化决策，断言 200 与 decision 字段",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/otlp/test",
+      "tag": "运行参数与存储",
+      "summary": "发送一个测试 span 到 otlp_endpoint，检查链路导出配置",
+      "status": "待补",
+      "note": "F | 本地 mock collector 收 span；未配 endpoint 400",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/otlp/test-metric",
+      "tag": "运行参数与存储",
+      "summary": "发送一个测试指标到 /v1/metrics（需先设置 otlp_endpoint）",
+      "status": "待补",
+      "note": "F | 本地 mock collector 收 metric；未配 endpoint 400",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/balances",
+      "tag": "上游凭证",
+      "summary": "按量付费 Key 的余额（配置了 options.balance 的凭证）",
+      "status": "已测-golden",
+      "note": "balances",
+      "case_ids": [
+        "balances"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/balances/refresh",
+      "tag": "上游凭证",
+      "summary": "立即查询余额（可带 credentials: [Id] 只查指定凭证）",
+      "status": "待补",
+      "note": "G | 无 balance 凭证时 200 空结果；指定凭证",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/live/state",
+      "tag": "上游健康",
+      "summary": "实时路由视图快照",
+      "status": "已测-golden",
+      "note": "live_state",
+      "case_ids": [
+        "live_state"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/live/stream",
+      "tag": "上游健康",
+      "summary": "实时事件流（SSE）",
+      "status": "待补",
+      "note": "G | SSE：content-type、首帧、心跳、关闭；仅 HTTP 层，非 WS",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/middleware",
+      "tag": "运行参数与存储",
+      "summary": "网关中间件列表（附调用统计）与可用实现",
+      "status": "已测-golden",
+      "note": "middleware",
+      "case_ids": [
+        "middleware"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/middleware",
+      "tag": "运行参数与存储",
+      "summary": "创建中间件",
+      "status": "待补",
+      "note": "F | 创建中间件 + 非法实现 400",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/middleware/plugins/rescan",
+      "tag": "运行参数与存储",
+      "summary": "重新扫描插件目录（加载 *.beam 与 */ebin/*.beam，改过的模块热替换）",
+      "status": "待补",
+      "note": "F | 调用并断言扫描结果结构（Go 侧实现语义待架构师确认）",
+      "case_ids": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/middleware/test",
+      "tag": "运行参数与存储",
+      "summary": "试运行：用实现与配置对示例请求体调用一次 on_request（不经过路由、不访问上游）",
+      "status": "待补",
+      "note": "F | 试运行 on_request 返回结构；非法实现 400",
+      "case_ids": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/middleware/{id}",
+      "tag": "运行参数与存储",
+      "summary": "修改中间件（不能改实现）",
+      "status": "待补",
+      "note": "F | 改配置、实现不可改 400；不存在 404",
+      "case_ids": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/middleware/{id}",
+      "tag": "运行参数与存储",
+      "summary": "删除中间件",
+      "status": "待补",
+      "note": "F | 删除后列表消失",
+      "case_ids": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/unfit",
+      "tag": "上游健康",
+      "summary": "已学到的上游参数限制",
+      "status": "已测-golden",
+      "note": "unfit",
+      "case_ids": [
+        "unfit"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/unfit/forget",
+      "tag": "上游健康",
+      "summary": "清除已学到的限制（带 credential、upstream_model、feature 只清一条，否则全部）",
+      "status": "待补",
+      "note": "G | 按 credential/upstream_model/feature 清除；未知 404",
+      "case_ids": []
+    }
+  ],
+  "path_status": {
+    "/v1/chat/completions": "已测",
+    "/v1/messages": "已测",
+    "/v1/messages/count_tokens": "已测",
+    "/v1/responses": "已测",
+    "/v1/embeddings": "已测(仅错误)",
+    "/v1/models": "已测",
+    "/v1/live": "known_gap",
+    "/v1/live/{callId}": "known_gap",
+    "/api/playground/chat": "待补",
+    "/api/playground/messages": "待补",
+    "/api/playground/responses": "待补",
+    "/health": "已测",
+    "/metrics": "已测",
+    "/api/openapi.json": "已测",
+    "/api/version": "已测",
+    "/api/auth/login": "待补",
+    "/api/auth/logout": "待补",
+    "/api/auth/me": "已测",
+    "/api/auth/password": "待补",
+    "/api/overview": "已测",
+    "/api/catalog/providers": "已测",
+    "/api/catalog/models": "已测",
+    "/api/catalog/models/{provider}/{model}": "待补",
+    "/api/catalog/sync": "待补",
+    "/api/catalog/import": "待补",
+    "/api/credentials": "已测",
+    "/api/credentials/from-provider": "待补",
+    "/api/credentials/{id}": "待补",
+    "/api/routes": "已测",
+    "/api/routes/{name}": "已测",
+    "/api/routes/{name}/capabilities": "已测",
+    "/api/keys": "已测",
+    "/api/keys/{id}": "待补",
+    "/api/limits": "已测",
+    "/api/budgets": "已测",
+    "/api/logs": "已测",
+    "/api/logs/{id}": "待补",
+    "/api/sessions": "已测",
+    "/api/sessions/{id}": "待补",
+    "/api/usage": "已测",
+    "/api/health": "已测",
+    "/api/health/reset": "待补",
+    "/api/health/probe": "待补",
+    "/api/plans": "已测",
+    "/api/plans/refresh": "待补",
+    "/api/alerts/channels": "已测",
+    "/api/alerts/channels/{id}": "待补",
+    "/api/alerts/channels/{id}/test": "待补",
+    "/api/alerts/rules": "已测",
+    "/api/alerts/rules/{id}": "待补",
+    "/api/alerts/history": "已测",
+    "/api/redact/config": "已测",
+    "/api/redact/summary": "待补",
+    "/api/redact/requests": "待补",
+    "/api/redact/values": "待补",
+    "/api/redact/types": "已测",
+    "/api/redact/preview": "待补",
+    "/api/settings": "已测",
+    "/api/settings/{key}": "待补",
+    "/api/store": "已测",
+    "/api/backups": "已测",
+    "/api/backups/{name}": "待补",
+    "/api/store/cleanup": "待补",
+    "/api/config/export": "已测(仅错误)",
+    "/api/config/import": "已测(仅错误)",
+    "/api/users": "已测",
+    "/api/users/{id}": "待补",
+    "/v1/images/generations": "已测(仅错误)",
+    "/v1/audio/speech": "已测(仅错误)",
+    "/v1/systemone": "已测(仅错误)",
+    "/api/playground/images": "待补",
+    "/api/playground/speech": "待补",
+    "/api/playground/systemone": "待补",
+    "/api/otlp/test": "待补",
+    "/api/otlp/test-metric": "待补",
+    "/api/balances": "已测",
+    "/api/balances/refresh": "待补",
+    "/api/live/state": "已测",
+    "/api/live/stream": "待补",
+    "/api/middleware": "已测",
+    "/api/middleware/plugins/rescan": "待补",
+    "/api/middleware/test": "待补",
+    "/api/middleware/{id}": "待补",
+    "/api/unfit": "已测",
+    "/api/unfit/forget": "待补"
+  },
+  "summary": {
+    "ops": {
+      "已测-golden": 38,
+      "已测-golden(仅错误路径)": 6,
+      "known_gap": 3,
+      "待补": 56,
+      "已测-管理写": 5
+    },
+    "paths": {
+      "已测": 38,
+      "已测(仅错误)": 6,
+      "known_gap": 2,
+      "待补": 39
+    }
+  }
+}
