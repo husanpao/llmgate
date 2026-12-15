@@ -47,7 +47,7 @@ def main() -> int:
 
     counts = Counter({k: len(v) for k, v in buckets.items()})
     lines = [f"# 回放结果：{args.target}", "",
-             f"- 目标：`{data['target']}`",
+             f"- 目标实例：`{data['target']}`（{args.target}）",
              f"- 合计：{data['total']}　PASS {data['pass']}　FAIL {data['fail']}　"
              f"接口不可用 {data['error']}　通过率 **{data['pass_rate']}%**", "",
              "## 失败归类", "", "| 类别 | 数量 |", "|---|---|"]

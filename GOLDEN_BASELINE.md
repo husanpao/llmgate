@@ -179,5 +179,50 @@ options 深校验、自回退、双向回退、被引用删除、幂等删除、
 
 详见 `reports/go_replay.md`。
 
-> 限流/预算相关用例：架构师合并 `flow-admit`（`eb8a348`）后需用最新 main 重跑
-> `admin/limits`、`admin/budgets`、`admin/balances` 三例；当前基线样本取自 1.7.4。
+## 9. M4 回放（`d1aa458`，2026-12-15）
+
+### 9.1 启动阻断：M4 HEAD 无法启动（P0）
+
+`d1aa458` 上 `cmd/litegate/main.go:115` 直接同步调用 `catalogSvc.Start(ctx)`，
+而 `internal/catalog/sync.go:78` 的 `Start` 是无限循环（`catalog_sync_interval_ms=0` 时每 60s 轮询），
+主 goroutine 永不返回 → 迁移执行完就卡住，HTTP 端口一直未监听：
+
+```
+goroutine 1 [select]:
+github.com/husanpao/llmgate/internal/catalog.(*Service).Start(...) internal/catalog/sync.go:78
+main.run()                                                       cmd/litegate/main.go:115
+```
+
+复现：任意数据目录启动 M4 二进制，`/health` 永远连不上，日志停在 `applied database migration`。
+`plansSvc.Start` / `balanceSvc.Start` 内部自带 `go func()`，不受影响；仅 catalog 这一处漏了 `go`。
+
+为继续取数，本次回放使用**本地临时 patch**（`main.go:115` 改为 `go catalogSvc.Start(ctx)`），
+该改动**未提交**；仓库分支内容与 `d1aa458` 一致。给作者的建议修法即这一行。
+
+### 9.2 回放结果
+
+| 目标 | PASS | FAIL | 接口不可用 | 通过率 |
+|---|---|---|---|---|
+| Erlang 1.7.4（基线自证） | 97 | 0 | 0 | 100% |
+| Go `e1620f9`（M3） | 66 | 31 | 0 | 68.04% |
+| **Go `d1aa458`（M4）** | **74** | **23** | 0 | **76.29%** |
+| 管理写场景（29 步断言） | 29 | 0 | — | 100% |
+
+M3 → M4：**新增通过 8 例，新增失败 0 例**。
+
+新增通过：`admin/limits`、`admin/budgets`、`admin/balances`、`admin/plans`、
+`admin/catalog_models`、`admin/catalog_providers`、`admin/overview`、`admin/route_capabilities`。
+
+剩余 23 例失败归类：
+
+| 类别 | 数量 | 用例 |
+|---|---|---|
+| 未实现 501 | 14 | `admin/alerts_channels`、`alerts_history`、`alerts_rules`、`backups`、`health`、`middleware`、`redact_config`、`redact_types`、`unfit`；`v1.misc/count_tokens`；`v1.unsupported` 4 个 |
+| 字段集不一致 | 6 | `/v1/messages` 4 例多出 `usage.cache_creation_input_tokens`；`admin/store` 缺 `cleanup`；`admin/live_state` 多出 `last` 且缺 `object_keys` |
+| 其他值差异 | 3 | `admin/route_detail` 缺 `options.rules`；`admin/sessions` 的 `next_cursor` 为 null；`v1.messages/stream_upstream_error` 错误文案后缀 `, code 400` 不一致 |
+
+说明：
+- `v1.unsupported` 4 例在 Erlang 是**透传上游**（得到上游 404），M4 改为直接 501 —— 行为契约变化，需对齐。
+- 首次 M4 回放出现 38/97 全部 `/v1` 401，原因是上一轮清理时撤销了上游测试 Key（`kind=auth` 上游 401 被映射为客户端 401），非代码缺陷；换新 Key 后复跑得到 74/97。
+
+详见 `reports/go_replay_m4.md`。
