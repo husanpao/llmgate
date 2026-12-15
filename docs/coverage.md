@@ -2,7 +2,7 @@
 
 **范围**：`internal/api/openapi/openapi.json` 的全部 path/method 组合（85 path / 108 op）。每个操作给出实现位置、验证方式与状态；状态口径见文末。
 
-**统计**：108 op = golden 回放已验证 **49** + Go 测试已验证 **59** + 未验证 **0**；其中 3 项带既定已知差异；审计另发现 1 项未移植特性（响应缓存），一并记录在 §已知差异。
+**统计**：108 op = golden 回放已验证 **49** + Go 测试已验证 **59** + 未验证 **0**；其中 2 项带既定已知差异（BEAM 插件、Realtime 媒体面）。M6 审计发现的响应缓存与 OTLP 采集管线两项缺口已在 M7 补齐，见 §M7 补齐。
 
 | 状态 | 含义 |
 |---|---|
@@ -151,8 +151,8 @@
 | `PUT /api/middleware/{id}` | api.MiddlewareUpdate/Delete | coverage_test.go#TestMiddlewareCrudAndCredentialFromProvider | TEST |
 | `DELETE /api/middleware/{id}` | api.MiddlewareUpdate/Delete | coverage_test.go#TestMiddlewareCrudAndCredentialFromProvider | TEST |
 | `GET /api/openapi.json` | embedded spec | golden admin.openapi | GOLD |
-| `POST /api/otlp/test` | api.OTLPTest | coverage_test.go#TestRemainingAdminEndpoints | TEST / KNOWN-GAP-4 |
-| `POST /api/otlp/test-metric` | api.OTLPTestMetric | 同左 | TEST / KNOWN-GAP-4 |
+| `POST /api/otlp/test` | api.OTLPTest | coverage_test.go#TestRemainingAdminEndpoints + otlp_test.go | TEST |
+| `POST /api/otlp/test-metric` | api.OTLPTestMetric | 同左 | TEST |
 | `GET /api/settings` | config.Resolver + api.Settings | golden admin.settings | GOLD |
 | `PUT /api/settings/{key}` | api.UpdateSetting | coverage_test.go#TestRemainingAdminEndpoints | TEST |
 | `GET /api/store` | logs/api.StoreStatus | golden admin.store | GOLD |
@@ -174,10 +174,32 @@
 |---|---|---|---|
 | KNOWN-GAP-1 | 中间件 `.beam` 插件 ABI / Erlang 远程节点 | Go 只加载内置实现（`model_map`/`param_override`/`system_prompt`/`word_guard`）；`plugins/rescan` 只重扫内置实现与配置，不加载 Erlang 模块 | 既有 `.beam` 插件需改写为内置实现或 HTTP 钩子；控制台对应条目标注 `missing_impl`。依据 `03-compat-matrix.md` GAP-01/GAP-02 |
 | KNOWN-GAP-2 | `/v1/live` Realtime 媒体面 | 信令面 1:1：POST 透传 SDP、改写 `session.model`、改写 `Location` 为 `/v1/live/{id}`；sideband WebSocket 双向转发；鉴权/404/400 与参考一致。网关不解析/不终结 WebRTC 媒体，媒体由客户端与上游直连 | 与参考实现相同（Erlang 也只是 `gun` 反向代理，不做媒体终结），因此媒体面不构成行为差异；本项标注是为避免把"媒体质量"计入网关验证 |
-| KNOWN-GAP-3 | 响应缓存（route `cache_ttl_s`） | **未实现**：同一请求不命中本地缓存（无 `x-litegate-cache: hit`、日志无 `cache_hit`/`saved_usd`），每次都打到上游 | 对外契约可观察差异：控制台 Playground 不再显示缓存命中，用量页 `cache_hits` 恒为 0（上游 prompt cache 统计不受影响）。审计新发现，列为 M7 首项 |
-| KNOWN-GAP-4 | OTLP 运行链路导出 | `POST /api/otlp/test`、`/api/otlp/test-metric` 已实现（按配置向 `{otlp_endpoint}/v1/traces|metrics` 发测试数据，400/502 语义一致）；但**按请求自动导出 span/metric 的采集管线尚未移植**（`lg_otlp`/`lg_otlp_metrics`） | 控制台"测试链路"按钮可用；Langfuse 上看不到按请求的 trace。列为后续里程碑项，不计入本矩阵已验证范围 |
+
+## M7 补齐（M6 已知差异闭环）
+
+M6 审计列的 KNOWN-GAP-3（响应缓存）与 KNOWN-GAP-4（OTLP 采集管线）已在 M7 实现并从已知差异移除。
+
+| 特性 | 实现 | 行为（与 `lg_router.erl` / `lg_otlp.erl` 对齐） | Go 自测 | Erlang 对照 |
+|---|---|---|---|---|
+| 响应缓存 `cache_ttl_s` | `internal/store/cache` + `internal/gateway/cache.go` + `store/sqlite/migrations/003_response_cache.sql` | 仅 chat/embeddings、非流式、路由 `cache_ttl_s>0`、请求头不含 `cache-control: no-cache/no-store` 时查缓存；键=`sha256({route,kind,client,canon})`，canon 去掉 `stream/stream_options/user/metadata/store`；命中不访问上游，`x-litegate-cache: hit`、usage 清零、`cost=0`、`saved_usd`=原费用、恢复 credential/upstream_model；仅正常 `finish_reason`（含 null）回源成功才写缓存；TTL 过期按未命中；流式与 count_tokens 不缓存；指标 `litegate_cache_requests_total{route,result}` | `gateway/cache_test.go#TestResponseCacheHit`、`#TestResponseCacheNoCacheHeader`、`#TestResponseCacheStreamBypasses`、`#TestResponseCacheTTLExpiry`、`#TestResponseCacheErrorNotStored`、`#TestResponseCacheDifferentBodyMiss`、`#TestResponseCacheEmbeddings`、`#TestCacheTTLSecondsAndNoCache`、`#TestCacheKeyCanonicalization` | `apps/lg_web/test/lg_web_llm_tests.erl#response_cache`（Erlang 源码测试；golden 97 例未覆盖） |
+| OTLP 按请求 trace | `internal/obs/otlp`（`otlp.go`/`spans.go`）+ `gateway.exportOTLP` | `otlp_enabled && otlp_endpoint!=""` 时每个请求导出：父 span `litegate.request` + 每次尝试 `litegate.attempt`（失败/回退也导出）；`gen_ai.*` + `langfuse.*`（session/user/tags/cost_details，费用只挂成功尝试）；支持 W3C `traceparent`；攒批 ≤100 或 1s，失败重试一次后丢弃；`otlp_bodies` 控制请求/回复内容（截断 256KB）；队列字节上限 `otlp_queue_max_bytes`（超 50% 剥 body、超限丢新 span 并计 `litegate_otlp_dropped_total`）；`otlp_headers` 为 `k=v` 逗号分隔、值百分号解码 | `internal/obs/otlp/otlp_test.go#TestExporterSpans`、`#TestExporterBodiesDisabled`、`#TestExporterDisabled`、`#TestExporterRetriesOnce`、`#TestExporterStripsBodies`、`#TestParseHeaders`、`#TestParseTraceparent`；`gateway/otlp_test.go#TestOTLPPerRequestExport`、`#TestOTLPFailureDoesNotAffectRequest` | `apps/lg_router/test/lg_otlp_tests.erl`（源码测试；golden 未覆盖） |
+| OTLP 指标推送 | `internal/obs/otlp/metrics.go` + `metrics.Registry.Snapshot` | `otlp_metrics_enabled` 且 `otlp_endpoint!=""` 时按 `otlp_metrics_interval_ms` 推 `/v1/metrics`：counter→sum(temporality 2, monotonic)、histogram→累计 bucketCounts、gauge；数值按 `Def.Scale` 转换为导出单位；推送失败只记日志（下个周期重发累计值） | `#TestMetricPoints`、`#TestMetricDataPointShapes` | `apps/lg_router/test/lg_otlp_metrics_tests.erl`（源码测试；golden 未覆盖） |
+
+> 失败隔离：OTLP 构建/导出失败只记日志与 `litegate_otlp_dropped_total`，不改客户端响应、不阻塞请求；`gateway/otlp_test.go#TestOTLPFailureDoesNotAffectRequest` 用 500 收集器验证。
 
 ## 验证方式与复跑
+
+M6 重点行为（Playground / live / OTLP）的验证来源分开标注如下，便于区分「Go 自测」和「Erlang golden」。
+
+| 行为 | Go 自测 | Erlang golden | 说明 |
+|---|---|---|---|
+| Playground 6 条（chat/messages/responses/images/speech/systemone） | `internal/server/coverage_test.go#TestPlaygroundEndpoints`、`#TestPlaygroundRequiresAdmin` | —（golden 未覆盖） | 复用网关 handler，`x-litegate-playground` 上下文与管理员鉴权在 Go 侧断言 |
+| `/v1/live` 信令（POST） | `coverage_test.go#TestLiveRealtime` | —（golden 未覆盖；Erlang `lg_web_llm_tests.erl#live_events` 为源码测试） | SDP 透传、`session.model` 改写、`Location` 改写、鉴权/400/404 |
+| `/v1/live/{callId}` sideband WS | `coverage_test.go#TestLiveRealtime` | 同左 | 双向帧转发与关闭；媒体面见 KNOWN-GAP-2 |
+| `/v1/live` SSE 事件流 | `coverage_test.go#TestLiveStreamSSE` | —（golden 未覆盖） | 实时视图事件推送 |
+| OTLP 测试端点 | `coverage_test.go#TestRemainingAdminEndpoints` | —（golden 未覆盖） | 未配置 endpoint 返回 400；配置后用 mock 收集器验证 200 |
+| OTLP 按请求 trace/metrics | `internal/obs/otlp/otlp_test.go`、`gateway/otlp_test.go` | —（golden 未覆盖；Erlang `lg_otlp_tests.erl`、`lg_otlp_metrics_tests.erl` 为源码测试） | 见 §M7 补齐 |
+| 响应缓存 | `gateway/cache_test.go` | —（golden 未覆盖；Erlang `lg_web_llm_tests.erl#response_cache` 为源码测试） | 见 §M7 补齐 |
 
 ```bash
 # 全量单测（含本文档对应的 8 组新增集成测试）

@@ -26,10 +26,12 @@ import (
 	"github.com/husanpao/llmgate/internal/limits"
 	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/obs/otlp"
 	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/server"
+	"github.com/husanpao/llmgate/internal/store/cache"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 )
@@ -123,6 +125,44 @@ func run() error {
 		}),
 	)
 
+	// OTLP exporter: one trace per proxied request plus the periodic metrics
+	// push. Settings are re-read on every export so console changes apply live.
+	otelExport := otlp.New(otlp.Options{
+		Metrics: registry,
+		Logger:  logger,
+		Config: func() otlp.Config {
+			return otlp.Config{
+				Enabled:         cfg.Bool("otlp_enabled"),
+				Endpoint:        cfg.Str("otlp_endpoint"),
+				Headers:         cfg.Str("otlp_headers"),
+				Bodies:          cfg.Bool("otlp_bodies"),
+				QueueMaxBytes:   cfg.Int("otlp_queue_max_bytes"),
+				MetricsEnabled:  cfg.Bool("otlp_metrics_enabled"),
+				MetricsInterval: time.Duration(cfg.Int("otlp_metrics_interval_ms")) * time.Millisecond,
+			}
+		},
+		Pricing: func(provider, model string) (otlp.Prices, bool) {
+			p, ok, err := catalogSvc.Pricing(provider, model)
+			if err != nil || !ok {
+				return otlp.Prices{}, false
+			}
+			return otlp.Prices{Input: p.Input, Output: p.Output,
+				CacheRead: p.CacheRead, CacheWrite: p.CacheWrite}, true
+		},
+		Credential: func(id string) (otlp.CredentialInfo, bool) {
+			cred, err := credentialSvc.Get(id)
+			if err != nil {
+				return otlp.CredentialInfo{}, false
+			}
+			info := otlp.CredentialInfo{Name: cred.Name, Protocol: cred.Protocol}
+			if cred.Provider != nil {
+				info.Provider = *cred.Provider
+			}
+			return info, true
+		},
+	})
+	defer otelExport.Close()
+
 	if cfg.Bool("console_auth") {
 		created, generated, password, err := svc.EnsureAdmin()
 		if err != nil {
@@ -153,6 +193,7 @@ func run() error {
 		Balance:     balanceSvc,
 		Live:        liveHub,
 		Metrics:     registry,
+		OTLP:        otelExport,
 		Version:     buildinfo.Version,
 		Commit:      buildinfo.Commit,
 		Logger:      logger,
@@ -164,7 +205,7 @@ func run() error {
 	go writer.StartJanitor(ctx.Done(),
 		func() int64 { return cfg.Int("log_retention_days") },
 		func() int64 { return cfg.Int("usage_retention_days") })
-	go janitor(ctx, svc, logger)
+	go janitor(ctx, svc, cache.New(db.SQLDB()), logger)
 	return srv.Run(ctx)
 }
 
@@ -200,7 +241,7 @@ func servePprof(addr string, log *slog.Logger) {
 }
 
 // janitor sweeps login guard entries every minute and expired sessions daily.
-func janitor(ctx context.Context, svc *auth.Service, log *slog.Logger) {
+func janitor(ctx context.Context, svc *auth.Service, responseCache *cache.Store, log *slog.Logger) {
 	ticker := time.NewTicker(time.Minute)
 	defer ticker.Stop()
 	lastSessionSweep := time.Now()
@@ -210,6 +251,7 @@ func janitor(ctx context.Context, svc *auth.Service, log *slog.Logger) {
 			return
 		case <-ticker.C:
 			svc.Guard().Sweep()
+			responseCache.Purge()
 			if time.Since(lastSessionSweep) >= 24*time.Hour {
 				if n, err := svc.SweepExpiredSessions(); err != nil {
 					log.Warn("sweeping expired sessions failed", "error", err)

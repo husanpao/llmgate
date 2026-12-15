@@ -22,6 +22,7 @@ import (
 	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/routing"
+	"github.com/husanpao/llmgate/internal/store/cache"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 )
@@ -39,6 +40,7 @@ type testEnv struct {
 	mw         *middleware.Service
 	redactSvc  *redact.Service
 	alertsSvc  *alerts.Service
+	h          *Handler
 }
 
 func newTestEnv(t *testing.T) *testEnv {
@@ -76,6 +78,7 @@ func newTestEnv(t *testing.T) *testEnv {
 		Logs: writer, Metrics: registry,
 		Logger:     slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Middleware: mw, Redact: redactSvc, Alerts: alertsSvc,
+		Cache: cache.New(db.SQLDB()),
 	})
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/chat/completions", h.ChatCompletions)
@@ -87,7 +90,7 @@ func newTestEnv(t *testing.T) *testEnv {
 	t.Cleanup(srv.Close)
 	return &testEnv{url: srv.URL, key: plain, db: db, auth: authSvc, creds: creds, routes: routes,
 		client: srv.Client(), routeTable: routeTable, logs: writer, mw: mw,
-		redactSvc: redactSvc, alertsSvc: alertsSvc}
+		redactSvc: redactSvc, alertsSvc: alertsSvc, h: h}
 }
 
 // addRoute creates a credential and a route pointing at the mock upstream.

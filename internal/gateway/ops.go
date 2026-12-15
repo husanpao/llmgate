@@ -13,6 +13,7 @@ import (
 	"github.com/husanpao/llmgate/internal/middleware"
 	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routing"
+	"github.com/husanpao/llmgate/internal/store/cache"
 	"github.com/husanpao/llmgate/internal/store/logs"
 )
 
@@ -35,7 +36,10 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 	}
 	if path == "/v1/messages/count_tokens" {
 		state.format = FormatAnthropic
+		// count_tokens is not logged nor exported (lg_web_llm_log:record/6).
+		state.otlpSkip = true
 	}
+	state.traceparent = r.Header.Get("traceparent")
 	w.Header().Set("x-request-id", state.id)
 
 	if r.Method != http.MethodPost {
@@ -125,6 +129,8 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	state.route = res.Route.Name
+	state.cacheTTL = cacheTTLSeconds(res.Route.Options)
+	state.noCache = noCacheRequest(r)
 	strategy, _ := res.Route.Options["strategy"].(string)
 	candidates, err := h.routes.Plan(res, int(h.cfg.Int("route_max_attempts")), strategy)
 	if err != nil {
@@ -168,6 +174,23 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Embeddings share the response cache with chat (lg_router:embeddings
+	// passes cache => embeddings); other operations never cache.
+	cacheKeyStr := ""
+	var cacheTTL time.Duration
+	if h.cache != nil && op == cacheKindEmbeddings && state.cacheTTL > 0 && !state.noCache {
+		cacheKeyStr = cacheKey(state.route, cacheKindEmbeddings, "openai", body)
+		if cacheKeyStr != "" {
+			cacheTTL = time.Duration(state.cacheTTL) * time.Second
+			if entry, ok := h.cache.Get(cacheKeyStr); ok {
+				h.cacheMetric(state.route, "hit")
+				h.serveCacheHit(w, state, body, entry)
+				return
+			}
+			h.cacheMetric(state.route, "miss")
+		}
+	}
+
 	upstreamPath := opsPath(op, path)
 	imageFormat := "url"
 	if v, ok := body["response_format"].(string); ok && v == "b64_json" {
@@ -206,8 +229,18 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 			state.credential = cand.Credential.ID
 			state.lastCredName = cand.Credential.Name
 			state.upstreamModel = cand.UpstreamModel
+			state.modelRef = cand.ModelRef
 			state.status = status
 			h.settle(nil, cand)
+			if cacheKeyStr != "" {
+				h.cache.Put(cacheKeyStr, cacheTTL, cache.Entry{
+					Body:          append([]byte(nil), respBody...),
+					Cost:          h.costOf(state),
+					Credential:    state.credential,
+					UpstreamModel: state.upstreamModel,
+					Status:        status,
+				})
+			}
 			if contentType != "" {
 				w.Header().Set("content-type", contentType)
 			}

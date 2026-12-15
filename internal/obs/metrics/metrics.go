@@ -361,6 +361,100 @@ func defOf(name string) *Def {
 	return nil
 }
 
+// Sample is one counter or gauge series in an OTLP snapshot. Value is already
+// scaled to export units; Integral is true when the reference would expose it as
+// an integer (no scale), which OTLP encodes as asInt instead of asDouble.
+type Sample struct {
+	Name     string
+	Labels   []Label
+	Value    float64
+	Integral bool
+}
+
+// HistogramSample is one histogram series with cumulative bucket counts, the
+// shape lg_otlp_metrics:points/1 consumes.
+type HistogramSample struct {
+	Name    string
+	Labels  []Label
+	Count   int64
+	Sum     float64
+	Buckets []HistogramBucket
+}
+
+// HistogramBucket is one cumulative bucket; Inf marks the open-ended bucket.
+type HistogramBucket struct {
+	Bound float64
+	Count int64
+	Inf   bool
+}
+
+// Snapshot is the metrics state exported over OTLP (lg_metrics:snapshot/0).
+type Snapshot struct {
+	Counters   []Sample
+	Histograms []HistogramSample
+	Gauges     []Sample
+}
+
+// Snapshot copies every series with values converted to export units, mirroring
+// lg_metrics:snapshot/0: counter scale is applied, histogram sums are scaled and
+// buckets are cumulative including the +Inf bucket.
+func (r *Registry) Snapshot() Snapshot {
+	var snap Snapshot
+	names := make([]string, 0, len(Defs))
+	for i := range Defs {
+		names = append(names, Defs[i].Name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		m := r.metric(name)
+		if m == nil {
+			continue
+		}
+		scale := m.def.Scale
+		if scale == 0 {
+			scale = 1
+		}
+		m.mu.RLock()
+		switch m.def.Type {
+		case TypeCounter:
+			for _, k := range sortedKeys(m.counters) {
+				s := m.counters[k]
+				snap.Counters = append(snap.Counters, Sample{
+					Name: name, Labels: s.labels,
+					Value:    float64(s.v.Load()) / scale,
+					Integral: scale == 1,
+				})
+			}
+		case TypeGauge:
+			for _, k := range sortedKeys(m.gauges) {
+				s := m.gauges[k]
+				snap.Gauges = append(snap.Gauges, Sample{
+					Name: name, Labels: s.labels,
+					Value: float64(s.v.Load()), Integral: true,
+				})
+			}
+		case TypeHistogram:
+			for _, k := range sortedKeys(m.histograms) {
+				s := m.histograms[k]
+				point := HistogramSample{
+					Name: name, Labels: s.labels, Count: s.count.Load(),
+					Sum: float64(s.sum.Load()) / scale,
+				}
+				cum := int64(0)
+				for i, bound := range m.def.Buckets {
+					cum += s.bucket[i].Load()
+					point.Buckets = append(point.Buckets, HistogramBucket{Bound: bound, Count: cum})
+				}
+				cum += s.bucket[len(m.def.Buckets)].Load()
+				point.Buckets = append(point.Buckets, HistogramBucket{Count: cum, Inf: true})
+				snap.Histograms = append(snap.Histograms, point)
+			}
+		}
+		m.mu.RUnlock()
+	}
+	return snap
+}
+
 func (r *Registry) renderMetric(w *errWriter, d *Def) error {
 	m := r.metric(d.Name)
 	if m == nil {

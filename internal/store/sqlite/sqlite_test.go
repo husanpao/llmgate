@@ -27,6 +27,7 @@ func TestMigrationsCreateEveryTable(t *testing.T) {
 		"limit_rule", "budget", "alert_channel", "alert_rule", "middleware",
 		"unfit", "request_log", "log_message", "request_log_tag", "usage_hour",
 		"alert_history", "redact_value", "search_doc", "session_summary", "log_search",
+		"response_cache",
 	}
 	rows, err := db.SQLDB().Query(`SELECT name FROM sqlite_master WHERE type = 'table'`)
 	if err != nil {
@@ -50,7 +51,7 @@ func TestMigrationsCreateEveryTable(t *testing.T) {
 	if err := db.SQLDB().QueryRow("PRAGMA user_version").Scan(&version); err != nil {
 		t.Fatal(err)
 	}
-	if version != 2 {
+	if version != 3 {
 		t.Fatalf("user_version: %d", version)
 	}
 	var journal string

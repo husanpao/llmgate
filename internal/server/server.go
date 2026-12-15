@@ -34,12 +34,14 @@ import (
 	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/middleware"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/obs/otlp"
 	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/store"
+	"github.com/husanpao/llmgate/internal/store/cache"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 	"github.com/husanpao/llmgate/internal/webui"
@@ -61,6 +63,7 @@ type Options struct {
 	Balance     *balance.Service
 	Live        *live.Hub
 	Metrics     *metrics.Registry
+	OTLP        *otlp.Exporter
 	Version     string
 	Commit      string
 	Logger      *slog.Logger
@@ -306,6 +309,8 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		Alerts:     alertsSvc,
 		Middleware: middlewareSvc,
 		Redact:     redactSvc,
+		Cache:      cache.New(opts.Store.SQLDB()),
+		OTLP:       opts.OTLP,
 	})
 
 	r := chi.NewRouter()

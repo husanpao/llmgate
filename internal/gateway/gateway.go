@@ -24,12 +24,14 @@ import (
 	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/middleware"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/obs/otlp"
 	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/session"
 	"github.com/husanpao/llmgate/internal/store"
+	"github.com/husanpao/llmgate/internal/store/cache"
 	"github.com/husanpao/llmgate/internal/store/logs"
 )
 
@@ -117,6 +119,10 @@ type Deps struct {
 	// redaction; nil disables both.
 	Middleware *middleware.Service
 	Redact     *redact.Service
+	// Cache is the response cache (route option cache_ttl_s); nil disables it.
+	Cache *cache.Store
+	// OTLP exports one trace per request; nil disables the pipeline.
+	OTLP *otlp.Exporter
 }
 
 // Handler serves the /v1 endpoints.
@@ -138,6 +144,8 @@ type Handler struct {
 	alerts   *alerts.Service
 	mw       *middleware.Service
 	redact   *redact.Service
+	cache    *cache.Store
+	otlp     *otlp.Exporter
 	client   *http.Client
 	// calls is the Realtime call registry used by the sideband socket.
 	calls callRegistry
@@ -167,6 +175,8 @@ func New(d Deps) *Handler {
 		alerts:   d.Alerts,
 		mw:       d.Middleware,
 		redact:   d.Redact,
+		cache:    d.Cache,
+		otlp:     d.OTLP,
 		client:   newHTTPClient(),
 	}
 }
@@ -222,6 +232,25 @@ type requestState struct {
 	session       string
 	sessionSource string
 	newTurn       bool
+
+	// Response cache state (route option cache_ttl_s): cacheTTL is the resolved
+	// TTL in seconds, noCache the client's cache-control opt-out, cacheHit marks
+	// a served-from-cache request and savedUSD is what it would have cost.
+	cacheTTL int64
+	noCache  bool
+	cacheHit bool
+	savedUSD float64
+
+	// modelRef is the catalog reference of the chosen target, used by the OTLP
+	// cost details; traceparent is the client W3C header, if any.
+	modelRef    []string
+	traceparent string
+	otlpSkip    bool
+
+	// rule and routedTo mirror the rule-routing log fields (rule, routed_to).
+	rule      int
+	ruleMatch bool
+	routedTo  string
 
 	// mwRun is the route's middleware chain; redactReverse maps placeholders to
 	// the original values and redaction is the per-request log counters.
@@ -348,6 +377,11 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		return
 	}
 	state.route = res.Route.Name
+	// Response cache opt-in: the route option plus the client's cache-control
+	// opt-out (lg_web_llm:no_cache/1 + lg_router:cached/7).
+	state.cacheTTL = cacheTTLSeconds(res.Route.Options)
+	state.noCache = noCacheRequest(r)
+	state.traceparent = r.Header.Get("traceparent")
 
 	decision := routing.DecideRule(res.Route, routing.RuleFacts{
 		Client:      f.String(),
@@ -358,6 +392,11 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		Thinking:    session.Thinking(f.String(), body),
 		TZOffsetMin: int(h.cfg.Int("timezone_offset_min")),
 	})
+	if decision.Matched {
+		state.rule = decision.Index
+		state.ruleMatch = true
+	}
+	state.routedTo = decision.Use
 	candidates, err := h.routes.PlanWithRule(res, decision, int(h.cfg.Int("route_max_attempts")))
 	if err != nil {
 		h.fail(w, state, body, &APIError{Status: http.StatusInternalServerError,
@@ -473,6 +512,7 @@ func busyAttempt(cand routing.Candidate, apiErr *APIError) map[string]any {
 		"route":          cand.Route,
 		"credential":     cand.Credential.ID,
 		"upstream_model": cand.UpstreamModel,
+		"started_at":     time.Now().UnixMilli(),
 		"duration_ms":    0,
 		"ok":             false,
 		"busy":           true,
@@ -522,6 +562,24 @@ func (h *Handler) syncProxy(w http.ResponseWriter, r *http.Request, st *requestS
 
 	rounds := int(h.cfg.Int("patience_rounds"))
 	wait := time.Duration(h.cfg.Int("patience_ms")) * time.Millisecond
+
+	// Response cache lookup (lg_router:cached/7): only when the route enabled a
+	// TTL and the client did not opt out. A hit never touches the upstream.
+	cacheKeyStr := ""
+	var cacheTTL time.Duration
+	if h.cache != nil && st.cacheTTL > 0 && !st.noCache {
+		cacheKeyStr = cacheKey(st.route, cacheKindChat, st.format.String(), body)
+		if cacheKeyStr != "" {
+			cacheTTL = time.Duration(st.cacheTTL) * time.Second
+			if entry, ok := h.cache.Get(cacheKeyStr); ok {
+				h.cacheMetric(st.route, "hit")
+				h.serveCacheHit(w, st, body, entry)
+				return
+			}
+			h.cacheMetric(st.route, "miss")
+		}
+	}
+
 	var lastErr *upstreamError
 	for round := 0; ; round++ {
 		busy := true
@@ -548,13 +606,26 @@ func (h *Handler) syncProxy(w http.ResponseWriter, r *http.Request, st *requestS
 			if upErr == nil {
 				st.credential = cand.Credential.ID
 				st.upstreamModel = cand.UpstreamModel
+				st.modelRef = cand.ModelRef
 				st.usage = usageOf(shape, out)
 				st.finishReason = finishReasonOf(shape, out)
 				h.settle(nil, cand)
 				st.status = status
+				text := responseText(shape, out)
+				if cacheKeyStr != "" && cacheableFinish(st.finishReason) {
+					h.cache.Put(cacheKeyStr, cacheTTL, cache.Entry{
+						Body:          append([]byte(nil), out...),
+						Cost:          h.costOf(st),
+						Credential:    st.credential,
+						UpstreamModel: st.upstreamModel,
+						FinishReason:  st.finishReason,
+						Status:        status,
+						Text:          text,
+					})
+				}
 				h.playgroundHeaders(w, st)
 				h.writeBody(w, redact.RestoreJSON(out, st.redactReverse), status)
-				h.record(st, body, responseText(shape, out))
+				h.record(st, body, text)
 				return
 			}
 			lastErr = upErr
@@ -649,6 +720,7 @@ func attemptInfo(cand routing.Candidate, status int, err *upstreamError, duratio
 		"route":          cand.Route,
 		"credential":     cand.Credential.ID,
 		"upstream_model": cand.UpstreamModel,
+		"started_at":     time.Now().UnixMilli() - duration,
 		"duration_ms":    duration,
 	}
 	if ok && err == nil {
@@ -887,10 +959,13 @@ func (h *Handler) writeBody(w http.ResponseWriter, body []byte, status int) {
 // record stores the request log and increments the Prometheus series.
 func (h *Handler) record(st *requestState, body map[string]any, text string) {
 	st.cost = h.costOf(st)
+	doc := h.logDoc(st)
+	messages := h.messages(st, body, text)
 	if h.logs != nil {
-		h.logs.Record(&logs.Entry{ID: st.id, Log: h.logDoc(st), Messages: h.messages(st, body, text)})
+		h.logs.Record(&logs.Entry{ID: st.id, Log: doc, Messages: messages})
 	}
 	h.finishLive(st)
+	h.exportOTLP(st, doc, messages)
 	if h.metrics == nil {
 		return
 	}
@@ -910,6 +985,35 @@ func (h *Handler) record(st *requestState, body map[string]any, text string) {
 		h.metrics.Counter("litegate_tokens_total",
 			append(append([]metrics.Label{}, labels...), metrics.Label{Key: "type", Value: "output"})...).Add(int64(st.usage.Output))
 	}
+}
+
+// exportOTLP submits the finished request to the trace exporter
+// (lg_web_llm_log:record/6 → lg_otlp:submit/3). Export failures stay inside the
+// exporter and never change the client response.
+func (h *Handler) exportOTLP(st *requestState, doc, messages map[string]any) {
+	if h.otlp == nil || st.otlpSkip {
+		return
+	}
+	out := make(map[string]any, len(doc)+4)
+	for k, v := range doc {
+		out[k] = v
+	}
+	if st.key.Name != "" {
+		out["key_name"] = st.key.Name
+	}
+	if len(st.modelRef) == 2 {
+		out["model_ref"] = st.modelRef
+	}
+	if st.ruleMatch {
+		out["rule"] = st.rule
+	}
+	if st.routedTo != "" {
+		out["routed_to"] = st.routedTo
+	}
+	h.otlp.Submit(out, messages, otlp.Extra{
+		StartedAt:   st.startedAt,
+		Traceparent: st.traceparent,
+	})
 }
 
 // costOf prices one request from the catalog (lg_usage:cost/2).
@@ -970,6 +1074,10 @@ func (h *Handler) logDoc(st *requestState) map[string]any {
 	}
 	if st.hasTTFT {
 		doc["ttft_ms"] = st.ttftMs
+	}
+	if st.cacheHit {
+		doc["cache_hit"] = true
+		doc["saved_usd"] = st.savedUSD
 	}
 	if st.errMessage != "" {
 		doc["error"] = map[string]any{"kind": st.errKind, "message": st.errMessage}
