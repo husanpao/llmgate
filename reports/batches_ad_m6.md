@@ -50,3 +50,15 @@ python3 collector/batch_suite.py replay --base http://127.0.0.1:4112 \
 - `/v1/live` 媒体面（WebRTC/DTLS/SRTP 与 sideband 音频帧）仍为 known_gap，A 批只覆盖握手/鉴权/错误；
 - 架构师 M6 自测的 59 项不计入本表，本表全部以 Erlang 录制为 oracle；
 - M7 将补响应缓存与 OTLP 按请求导出，推送后统一复跑 A–H。
+
+## 6. 差异处置（2026-12-16）
+
+| 用例 | 处置 |
+|---|---|
+| `a1_live_unauth` | 分派架构师：缺 Key 时文案与 Erlang 对齐为 `Invalid API key` |
+| `a6_live_unknown_model` | 分派架构师：`error.type` 对齐 `invalid_request_error` |
+| `d6_cred_from_provider` | 分派架构师：支持 `zhipuai` 等目录供应商一键创建 |
+| `d13_budgets_set` | 分派架构师：PUT /api/budgets 200 响应改为扁平结构 |
+| `a7_live_bad_sdp` | **有意差异**：Erlang 500 空体为原实现崩溃，按“不合理处优化”保留 Go 400；回放记 `PASS*` |
+
+`a7` 的契约已写入 `accepted_divergence`（status=400），回放不再计 FAIL，但仍在报告中单列。

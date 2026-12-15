@@ -15,5 +15,9 @@
   "note": "Erlang 记录值即契约；若为 5xx 空体需架构师确认",
   "recorded_checks": {
     "status_match": true
+  },
+  "accepted_divergence": {
+    "status": 400,
+    "reason": "Erlang 500 空体是原实现崩溃；按不合理处优化保留 Go 400"
   }
 }

@@ -252,6 +252,7 @@ def record_step(client: Client, step, variables: dict[str, str], out: Path) -> d
         "shape": shape_of(parsed) if parsed is not None else {},
         "envelope": envelope_of(parsed) if isinstance(parsed, dict) else {},
         "body_empty": len(r.body) == 0,
+        "accepted_divergence": step.get("accepted_divergence"),
         "note": step.get("note", ""),
     }
     dump(cdir / "contract.json", contract)
@@ -272,6 +273,12 @@ def record_step(client: Client, step, variables: dict[str, str], out: Path) -> d
 def compare(contract: dict, cdir: Path, r, step) -> tuple[str, list[str]]:
     diffs: list[str] = []
     ct = r.header("content-type") or ""
+    accepted = contract.get("accepted_divergence")
+    if accepted:
+        ok = r.status == int(accepted.get("status"))
+        if not ok:
+            return "FAIL", [f"有意差异约定 status={accepted.get('status')}，实际 {r.status}"]
+        return "PASS*", [f"有意差异：{accepted.get('reason')}"]
     if r.status != contract["status"]:
         diffs.append(f"status: golden={contract['status']} actual={r.status}")
     if r.transport_error:
