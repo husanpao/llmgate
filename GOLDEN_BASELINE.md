@@ -347,5 +347,9 @@ Go 没有像 Erlang 那样补默认值。修法：`/v1/messages` 原生路径在
 `http://upstream.internal:8003`，`README` 同处一并替换；`verify.py` 复核 97 目录 0 问题，
 脱敏前后断言逻辑不变（该字段是环境相关字符串，不参与取值断言）。
 
+历史提交（`a5ebc3b`、`099bf79`）中仍保留该内网地址：经确认属**非密钥信息**（RFC1918 私有网段地址，
+不含任何凭据），按决策**不改写历史、不 force-push**，仅在此标注；实际的凭证、admin 密码哈希、
+`default` Key 记录均未进入仓库，本地副本已随 §12 清理。
+
 同时把两类环境噪声写入 `contracts/protocol.json` 的 `known_gaps`（G14）：冷库分页游标、上游工具调用流抖动，
 后续用确定性 mock 上游稳定。
