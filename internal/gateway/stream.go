@@ -158,14 +158,29 @@ func (h *Handler) streamProxy(w http.ResponseWriter, r *http.Request, st *reques
 			lastErr.RetryAfterMs = 1000
 			break
 		}
+		release, apiErr := h.admitCandidate(r.Context(), st, cand)
+		if apiErr != nil {
+			st.attempts = append(st.attempts, busyAttempt(cand, apiErr))
+			lastErr = &upstreamError{Kind: "rate_limit", Status: apiErr.Status,
+				Message: apiErr.Message, RetryAfterMs: int64(apiErr.RetryAfter) * 1000}
+			h.log.Warn("route target throttled locally", "route", st.route,
+				"credential", cand.Credential.ID, "model", cand.UpstreamModel,
+				"reason", apiErr.Type, "remaining", len(cands)-i-1)
+			if i < len(cands)-1 {
+				continue
+			}
+			break
+		}
 		req, apiErr := h.prepare(st.format, body, cand, true, clientHeaders)
 		if apiErr != nil {
+			release(st.usage)
 			h.fail(w, st, body, apiErr, true)
 			return
 		}
 		h.liveAttemptStart(st, cand)
 		resp, cancel, upErr := h.openStream(r.Context(), req)
 		if upErr != nil {
+			release(st.usage)
 			upErr.SameProtocol = sameProtocol(st.format, cand.Credential)
 			info := attemptInfo(cand, 0, upErr, 0, false)
 			h.liveAttemptEnd(st, info)
@@ -194,6 +209,7 @@ func (h *Handler) streamProxy(w http.ResponseWriter, r *http.Request, st *reques
 		h.gaugeActiveStreams(true)
 		err := h.pump(r.Context(), resp, cancel, st, body, cand, sw)
 		h.gaugeActiveStreams(false)
+		release(st.usage) // 流式：名额持有到流结束（lg_router_attempt 的 done/1）
 		_ = err
 		return
 	}

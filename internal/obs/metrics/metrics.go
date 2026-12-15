@@ -79,6 +79,8 @@ var Defs = []Def{
 		Help: "Requests throttled by the adaptive outbound rate limiter"},
 	{Name: "litegate_store_degraded_total", Type: TypeCounter,
 		Help: "Store writes degraded under backlog (level: soft drops messages, search docs and cache; hard keeps usage only; index drops search batches)"},
+	{Name: "litegate_admit_store_errors_total", Type: TypeCounter,
+		Help: "Flow-control store read errors (fail-open) by operation"},
 	{Name: "litegate_store_write_errors_total", Type: TypeCounter,
 		Help: "Store batch write errors by cask"},
 	{Name: "litegate_upstream_timeouts_total", Type: TypeCounter,

@@ -217,9 +217,11 @@ func (a *API) Overview(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out["counts"] = counts
-		// The catalog synchroniser lands with the catalog milestone; the console
-		// treats a missing status as "never synced".
-		out["catalog_sync"] = nil
+		if a.catalog != nil {
+			out["catalog_sync"] = a.catalog.Status()
+		} else {
+			out["catalog_sync"] = nil
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
 }

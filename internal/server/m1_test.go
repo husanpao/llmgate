@@ -35,7 +35,8 @@ func TestLogsUsageAndStoreEndpoints(t *testing.T) {
 		t.Fatalf("overview: %d %s", status, body)
 	}
 	overview := decode(t, body)
-	if overview["catalog_sync"] != nil {
+	syncStatus, _ := overview["catalog_sync"].(map[string]any)
+	if syncStatus["status"] != "never" || syncStatus["running"] != false {
 		t.Fatalf("catalog_sync = %v", overview["catalog_sync"])
 	}
 	if !strings.Contains(body, `"usage_24h":{}`) {

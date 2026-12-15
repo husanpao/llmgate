@@ -16,6 +16,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"golang.org/x/net/netutil"
 
+	"github.com/husanpao/llmgate/internal/admit"
 	"github.com/husanpao/llmgate/internal/api"
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/balance"
@@ -24,6 +25,7 @@ import (
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/flowgateway"
 	"github.com/husanpao/llmgate/internal/gateway"
 	"github.com/husanpao/llmgate/internal/limits"
 	"github.com/husanpao/llmgate/internal/live"
@@ -129,6 +131,45 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	if opts.Catalog != nil {
 		capsSvc = caps.New(routingTable, opts.Catalog)
 	}
+
+	// Flow control: budgets / limits / concurrency / outbound rate. Providers are
+	// optional (nothing configured = unlimited, like lg_db not_found), and the
+	// console budget view reads the same spend counters the engine enforces.
+	var quota admit.QuotaProvider = admit.QuotaFunc(func(string) (admit.QuotaState, error) {
+		return admit.QuotaState{Kind: admit.QuotaNormal}, nil
+	})
+	if opts.Plans != nil {
+		quota = admit.QuotaFunc(func(credID string) (admit.QuotaState, error) {
+			state := opts.Plans.State(credID)
+			switch state.Kind {
+			case "exhausted":
+				if state.ResetAt != nil {
+					return admit.QuotaState{Kind: admit.QuotaExhausted, ResetsAtMS: *state.ResetAt}, nil
+				}
+				return admit.QuotaState{Kind: admit.QuotaExhausted}, nil
+			case "reserve":
+				return admit.QuotaState{Kind: admit.QuotaReserve}, nil
+			default:
+				return admit.QuotaState{Kind: admit.QuotaNormal}, nil
+			}
+		})
+	}
+	admitOpts := admit.Options{
+		Quota:      quota,
+		QueueLimit: int(opts.Config.Int("queue_limit")),
+		QueueWait:  time.Duration(opts.Config.Int("queue_wait_ms")) * time.Millisecond,
+	}
+	if opts.Limits != nil {
+		admitOpts.Limits = opts.Limits
+		admitOpts.Budgets = opts.Limits
+		admitOpts.Spends = opts.Limits
+	}
+	admitter := flowgateway.New(flowgateway.Options{
+		Admit:   admitOpts,
+		Metrics: opts.Metrics,
+		Logger:  log,
+	})
+
 	a := api.New(api.Options{
 		Config:      opts.Config,
 		Store:       opts.Store,
@@ -151,18 +192,19 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	console := webui.Handler()
 
 	gw := gateway.New(gateway.Deps{
-		Config:  opts.Config,
-		Auth:    opts.Auth,
-		Keyring: opts.Keyring,
-		Routes:  routingTable,
-		Logs:    opts.Logs,
-		Metrics: opts.Metrics,
-		Logger:  log,
-		Catalog: opts.Catalog,
-		Limits:  opts.Limits,
-		Plans:   opts.Plans,
-		Balance: opts.Balance,
-		Live:    opts.Live,
+		Config:   opts.Config,
+		Auth:     opts.Auth,
+		Keyring:  opts.Keyring,
+		Routes:   routingTable,
+		Logs:     opts.Logs,
+		Metrics:  opts.Metrics,
+		Logger:   log,
+		Admitter: admitter,
+		Catalog:  opts.Catalog,
+		Limits:   opts.Limits,
+		Plans:    opts.Plans,
+		Balance:  opts.Balance,
+		Live:     opts.Live,
 	})
 
 	r := chi.NewRouter()

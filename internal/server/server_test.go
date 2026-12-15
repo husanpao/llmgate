@@ -480,6 +480,10 @@ func TestUnimplementedAndUnknownEndpoints(t *testing.T) {
 	env := newTestEnv(t, false)
 
 	status, _, body := env.do(t, http.MethodGet, "/api/catalog/providers", nil)
+	if status != 200 || len(decodeArray(t, body)) != 0 {
+		t.Fatalf("catalog providers start empty: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPost, "/api/backups", nil)
 	if status != 501 || errCode(t, body) != "not_implemented" {
 		t.Fatalf("documented but unimplemented: %d %s", status, body)
 	}

@@ -62,6 +62,31 @@ func (s *Spend) SpentMicro(scopeType, id, period string, now int64) int64 {
 	return s.cents[k]
 }
 
+func (s *Spend) microAt(scopeType, id, period string, start int64) int64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.cents[spendKey{scopeType, id, period, start}]
+}
+
+func (s *Spend) addAt(scopeType, id, period string, start, value int64) {
+	if id == "" || value == 0 {
+		return
+	}
+	s.mu.Lock()
+	s.cents[spendKey{scopeType, id, period, start}] += value
+	s.mu.Unlock()
+}
+
+func (s *Spend) sweepBefore(start int64) {
+	s.mu.Lock()
+	for k := range s.cents {
+		if k.Start < start {
+			delete(s.cents, k)
+		}
+	}
+	s.mu.Unlock()
+}
+
 // Rebuild reloads this week's and this month's spend from the hourly usage
 // counters (lg_budget:rebuild/0).
 func (s *Spend) Rebuild(db *sqlite.DB) error {
