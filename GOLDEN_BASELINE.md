@@ -271,3 +271,61 @@ M4 → M5：**新增通过 20 例，新出现失败 1 例**。
 `v1.responses/stream_upstream_error` 是 M5 引入的**新差异**，此前 M4 为 PASS，需回归确认是否为 `ops.go` 错误渲染路径改动所致。
 
 详见 `reports/go_replay_d214754.md`。
+
+## 11. M5 复查（`fca2a31` + golden 配置 import，2026-12-15）
+
+### 11.1 复跑前置：用 golden 导出做 `mode=replace` 导入
+
+按指示，先把线上 Erlang 的配置导出并导入 Go 实例（新数据目录 `/tmp/lg-golden`）：
+
+```sh
+# 导出（线上 Erlang）
+POST /api/config/export  {"passphrase": "<P>"}
+# 导入（Go）
+POST /api/config/import  {"data": <导出文档>, "passphrase": "<P>", "mode": "replace"}
+```
+
+导入文档自带 `options.rules`、别名、users、settings。导入后必须修两处，否则环境不可用：
+
+1. 导出的凭证 `base_url` 是内网地址 `http://10.126.126.105:8003/v1`，本环境不可达 →
+   `PUT /api/credentials/{id}` 改为公网测试路由（openai 协议 `/v1`、anthropic 协议根地址）
+2. 导入后 api_keys 被替换为线上 `default`（明文不可得）→ 重新 `POST /api/keys` 生成本地网关 Key
+
+**这一步很关键**：旧种子路由 `options` 为空，导致 `admin/route_detail` 一直 FAIL；导入后
+`qwen4-35b-a3b.options.rules = [{use:"qwen4-35b-a3b-anthropic", when:{client:["anthropic"]}}]`，
+`route_detail` 转为 PASS，证实架构师的判断正确 —— 那是种子数据缺失，不是代码缺陷。
+
+### 11.2 结果
+
+| 轮次 | PASS | FAIL | 通过率 | 说明 |
+|---|---|---|---|---|
+| 冷库首轮 | 91 | 6 | 93.81% | 4 例游标因库内行数不足返回 null；1 例上游模型抖动 |
+| **热库复跑（两次一致）** | **96** | **1** | **98.97%** | 作为本轮结论 |
+| 管理写 29 步 | 29 | 0 | 100% | 导入后的配置下同样全绿 |
+
+差异收敛轨迹：M3 66 → M4 74 → M5 93 → **M5 复查 96（98.97%）**。
+
+本轮解决的 4 例：`admin/route_detail`（导入修复）、`admin/sessions_page1`、`v1.responses/stream_upstream_error`、
+`v1.messages/stream_upstream_error`。
+
+### 11.3 唯一剩余差异：`v1.messages/max_tokens_defaulted`
+
+```
+golden(Erlang): 200，max_tokens 缺省时自动补默认值
+fca2a31       : 400 {"error":{"message":"upstream: 'max_tokens' is required (HTTP 400)","type":"invalid_request_error"}}
+```
+
+这是**真实缺陷**，此前被种子路由掩盖：种子路由无 rules 时 anthropic 客户端走 OpenAI 凭证（`max_tokens` 可缺省），
+导入 golden 配置后按规则走 `qwen4-35b-a3b-anthropic` 原生透传，上游要求必填 `max_tokens`，
+Go 没有像 Erlang 那样补默认值。修法：`/v1/messages` 原生路径在缺省 `max_tokens` 时注入默认值。
+
+### 11.4 两处非代码差异（已定性，非 SKIP）
+
+| 现象 | 定性 | 证据 |
+|---|---|---|
+| 冷库首轮 4 例 `next_cursor` 为 null | 库内行数不足，分页无下一页；热库复跑 4 例全 PASS，`next_cursor` 为字符串 | `reports/replay_go_fca2a31_cold.json` vs `replay_go_fca2a31.json` |
+| `v1.responses/stream_tool_call` 偶发返回文本事件而非 `function_call_arguments.*` | 上游模型不确定性（Qwen 偶尔不调工具）；手工连跑 3 次 + 热库两轮均 PASS | 手工复跑记录见本节 |
+
+建议：这两个场景改用确定性 mock 上游固定输出，否则长期会抖动（记为缺口 G14）。
+
+详见 `reports/go_replay_fca2a31.md`。

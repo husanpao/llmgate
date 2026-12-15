@@ -1,56 +1,44 @@
 {
   "target": "http://127.0.0.1:4100",
   "total": 97,
-  "pass": 66,
-  "fail": 31,
+  "pass": 96,
+  "fail": 1,
   "error": 0,
-  "pass_rate": 68.04,
-  "generated_at_ms": 1797346292111,
+  "pass_rate": 98.97,
+  "generated_at_ms": 1797349999043,
   "results": [
     {
       "case": "alerts_channels",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 0 -> 1"
-      ]
+      "diffs": []
     },
     {
       "case": "alerts_history",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 0 -> 1"
-      ]
+      "diffs": []
     },
     {
       "case": "alerts_rules",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 0 -> 1"
-      ]
+      "diffs": []
     },
     {
       "case": "auth_me",
@@ -77,87 +65,57 @@
     {
       "case": "backups",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.array_keys: 数组长度 1 -> 0",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 3 -> 1",
-        "$.root_keys[0]: 'backups' -> 'error'",
-        "$.scalar_types.enabled: 缺失字段",
-        "$.scalar_types.status: 缺失字段"
-      ]
+      "diffs": []
     },
     {
       "case": "balances",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.array_keys: 数组长度 1 -> 0",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 2 -> 1",
-        "$.root_keys[0]: 'balances' -> 'error'",
-        "$.scalar_types.poll_interval_ms: 缺失字段"
-      ]
+      "diffs": []
     },
     {
       "case": "budgets",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 0 -> 1"
-      ]
+      "diffs": []
     },
     {
       "case": "catalog_models",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.array_keys: 数组长度 1 -> 0",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 2 -> 1",
-        "$.root_keys[0]: 'items' -> 'error'",
-        "$.scalar_types.total: 缺失字段"
-      ]
+      "diffs": []
     },
     {
       "case": "catalog_providers",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 0 -> 1"
-      ]
+      "diffs": []
     },
     {
       "case": "config_export_no_passphrase",
@@ -217,20 +175,13 @@
     {
       "case": "health",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.array_keys: 数组长度 2 -> 0",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 3 -> 1",
-        "$.root_keys[0]: 'probe_interval_ms' -> 'error'",
-        "$.scalar_types.probe_interval_ms: 缺失字段"
-      ]
+      "diffs": []
     },
     {
       "case": "keys",
@@ -246,36 +197,24 @@
     {
       "case": "limits",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 0 -> 1"
-      ]
+      "diffs": []
     },
     {
       "case": "live_state",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.array_keys: 数组长度 3 -> 0",
-        "$.object_keys[0]: 'last' -> 'error'",
-        "$.root_keys: 数组长度 6 -> 1",
-        "$.root_keys[0]: 'active' -> 'error'",
-        "$.scalar_types.selected: 缺失字段",
-        "$.scalar_types.window_ms: 缺失字段"
-      ]
+      "diffs": []
     },
     {
       "case": "logs",
@@ -313,20 +252,13 @@
     {
       "case": "middleware",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.array_keys: 数组长度 2 -> 0",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 3 -> 1",
-        "$.root_keys[0]: 'impls' -> 'error'",
-        "$.scalar_types.plugin_dir: 缺失字段"
-      ]
+      "diffs": []
     },
     {
       "case": "openapi",
@@ -342,189 +274,68 @@
     {
       "case": "overview",
       "group": "admin",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "$.object_keys: 数组长度 3 -> 2",
-        "$.object_keys[0]: 'catalog_sync' -> 'counts'",
-        "$.object_keys[1]: 'counts' -> 'usage_24h'",
-        "$.scalar_types.catalog_sync: 多余字段（golden 无）"
-      ]
+      "duration_ms": 1,
+      "diffs": []
     },
     {
       "case": "plans",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
-      "expected_status": 200,
-      "branch": "primary",
-      "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.array_keys: 数组长度 1 -> 0",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 2 -> 1",
-        "$.root_keys[0]: 'plans' -> 'error'",
-        "$.scalar_types.poll_interval_ms: 缺失字段"
-      ]
-    },
-    {
-      "case": "redact_config",
-      "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
-      "expected_status": 200,
-      "branch": "primary",
-      "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.config: golden=object actual=None",
-        "$.config.custom_types: golden=array actual=None",
-        "$.config.groups: golden=object actual=None",
-        "$.config.groups.custom: golden=bool actual=None",
-        "$.config.groups.network: golden=bool actual=None",
-        "$.config.groups.pii: golden=bool actual=None",
-        "$.config.groups.secret: golden=bool actual=None",
-        "$.config.model: golden=object actual=None",
-        "$.config.model.enabled: golden=bool actual=None",
-        "$.config.model.on_fail: golden=str actual=None",
-        "$.config.model.timeout_ms: golden=int actual=None",
-        "$.config.never: golden=array actual=None",
-        "$.config.record: golden=bool actual=None",
-        "$.config.scope: golden=str actual=None",
-        "$.config.types: golden=object actual=None",
-        "$.config.types.BANK_CARD: golden=object actual=None",
-        "$.config.types.BANK_CARD.action: golden=str actual=None",
-        "$.config.types.BANK_CARD.enabled: golden=bool actual=None",
-        "$.config.types.ID_NUMBER: golden=object actual=None",
-        "$.config.types.ID_NUMBER.action: golden=str actual=None",
-        "$.config.types.ID_NUMBER.enabled: golden=bool actual=None",
-        "$.config.types.PHONE: golden=object actual=None",
-        "$.config.types.PHONE.action: golden=str actual=None",
-        "$.config.types.PHONE.enabled: golden=bool actual=None",
-        "$.config.words: golden=array actual=None",
-        "$.error: golden=None actual=object",
-        "$.error.code: golden=None actual=str",
-        "$.error.message: golden=None actual=str",
-        "$.max_custom_types: golden=int actual=None",
-        "$.slm_enabled: golden=bool actual=None",
-        "$.source: golden=str actual=None",
-        "$.types: golden=array actual=None",
-        "$.types[]: golden=object actual=None",
-        "$.types[].action: golden=str actual=None",
-        "$.types[].custom: golden=bool actual=None",
-        "$.types[].default: golden=bool actual=None",
-        "$.types[].desc: golden=object actual=None",
-        "$.types[].desc.en: golden=str actual=None",
-        "$.types[].desc.zh: golden=str actual=None",
-        "$.types[].detector: golden=str actual=None",
-        "$.types[].effective: golden=bool actual=None",
-        "$.types[].enabled: golden=bool actual=None",
-        "$.types[].example: golden=str actual=None",
-        "$.types[].format: golden=str actual=None",
-        "$.types[].group: golden=str actual=None",
-        "$.types[].kind: golden=str actual=None",
-        "$.types[].name: golden=object actual=None",
-        "$.types[].name.en: golden=str actual=None",
-        "$.types[].name.zh: golden=str actual=None",
-        "$.types[].shape: golden=bool actual=None"
-      ]
-    },
-    {
-      "case": "redact_types",
-      "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
-      "expected_status": 200,
-      "branch": "primary",
-      "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$: golden=array actual=object",
-        "$.error: golden=None actual=object",
-        "$.error.code: golden=None actual=str",
-        "$.error.message: golden=None actual=str",
-        "$[]: golden=object actual=None",
-        "$[].action: golden=str actual=None",
-        "$[].custom: golden=bool actual=None",
-        "$[].default: golden=bool actual=None",
-        "$[].desc: golden=object actual=None",
-        "$[].desc.en: golden=str actual=None",
-        "$[].desc.zh: golden=str actual=None",
-        "$[].detector: golden=str actual=None",
-        "$[].effective: golden=bool actual=None",
-        "$[].enabled: golden=bool actual=None",
-        "$[].example: golden=str actual=None",
-        "$[].format: golden=str actual=None",
-        "$[].group: golden=str actual=None",
-        "$[].kind: golden=str actual=None",
-        "$[].name: golden=object actual=None",
-        "$[].name.en: golden=str actual=None",
-        "$[].name.zh: golden=str actual=None",
-        "$[].shape: golden=bool actual=None"
-      ]
-    },
-    {
-      "case": "route_capabilities",
-      "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
-      "expected_status": 200,
-      "branch": "primary",
-      "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.error: golden=None actual=object",
-        "$.error.code: golden=None actual=str",
-        "$.error.message: golden=None actual=str",
-        "$.route: golden=str actual=None",
-        "$.summary: golden=object actual=None",
-        "$.summary.context: golden=null actual=None",
-        "$.summary.images: golden=str actual=None",
-        "$.summary.locked_sampling: golden=bool actual=None",
-        "$.summary.output: golden=null actual=None",
-        "$.summary.reasoning: golden=str actual=None",
-        "$.summary.unknown: golden=int actual=None",
-        "$.targets: golden=array actual=None",
-        "$.targets[]: golden=object actual=None",
-        "$.targets[].context: golden=null actual=None",
-        "$.targets[].credential: golden=str actual=None",
-        "$.targets[].credential_name: golden=str actual=None",
-        "$.targets[].images: golden=null actual=None",
-        "$.targets[].known: golden=bool actual=None",
-        "$.targets[].locked_sampling: golden=bool actual=None",
-        "$.targets[].output: golden=null actual=None",
-        "$.targets[].reasoning: golden=null actual=None",
-        "$.targets[].upstream_model: golden=str actual=None",
-        "$.targets[].via: golden=array actual=None",
-        "$.targets[].via[]: golden=str actual=None"
-      ]
-    },
-    {
-      "case": "route_detail",
-      "group": "admin",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "$.options.rules: golden=array actual=None",
-        "$.options.rules[]: golden=object actual=None",
-        "$.options.rules[].use: golden=str actual=None",
-        "$.options.rules[].when: golden=object actual=None",
-        "$.options.rules[].when.client: golden=array actual=None",
-        "$.options.rules[].when.client[]: golden=str actual=None"
-      ]
+      "diffs": []
+    },
+    {
+      "case": "redact_config",
+      "group": "admin",
+      "verdict": "PASS",
+      "status": 200,
+      "expected_status": 200,
+      "branch": "primary",
+      "warnings": [],
+      "duration_ms": 0,
+      "diffs": []
+    },
+    {
+      "case": "redact_types",
+      "group": "admin",
+      "verdict": "PASS",
+      "status": 200,
+      "expected_status": 200,
+      "branch": "primary",
+      "warnings": [],
+      "duration_ms": 0,
+      "diffs": []
+    },
+    {
+      "case": "route_capabilities",
+      "group": "admin",
+      "verdict": "PASS",
+      "status": 200,
+      "expected_status": 200,
+      "branch": "primary",
+      "warnings": [],
+      "duration_ms": 0,
+      "diffs": []
+    },
+    {
+      "case": "route_detail",
+      "group": "admin",
+      "verdict": "PASS",
+      "status": 200,
+      "expected_status": 200,
+      "branch": "primary",
+      "warnings": [],
+      "duration_ms": 0,
+      "diffs": []
     },
     {
       "case": "routes",
@@ -534,7 +345,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -551,15 +362,13 @@
     {
       "case": "sessions_page1",
       "group": "admin",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "$.scalar_types.next_cursor: 'str' -> 'null'"
-      ]
+      "diffs": []
     },
     {
       "case": "settings",
@@ -575,31 +384,24 @@
     {
       "case": "store",
       "group": "admin",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "$.object_keys: 数组长度 1 -> 0",
-        "$.scalar_types.cleanup: 多余字段（golden 无）"
-      ]
+      "diffs": []
     },
     {
       "case": "unfit",
       "group": "admin",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
       "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.object_keys: 数组长度 0 -> 1",
-        "$.root_keys: 数组长度 0 -> 1"
-      ]
+      "diffs": []
     },
     {
       "case": "usage",
@@ -672,7 +474,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 741,
+      "duration_ms": 805,
       "diffs": []
     },
     {
@@ -738,7 +540,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1256,
+      "duration_ms": 1360,
       "diffs": []
     },
     {
@@ -749,7 +551,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 721,
+      "duration_ms": 1383,
       "diffs": []
     },
     {
@@ -760,7 +562,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 903,
+      "duration_ms": 734,
       "diffs": []
     },
     {
@@ -771,7 +573,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 716,
+      "duration_ms": 780,
       "diffs": []
     },
     {
@@ -782,7 +584,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1552,
+      "duration_ms": 1679,
       "diffs": []
     },
     {
@@ -793,7 +595,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 716,
+      "duration_ms": 971,
       "diffs": []
     },
     {
@@ -804,7 +606,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 702,
+      "duration_ms": 808,
       "diffs": []
     },
     {
@@ -815,7 +617,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 959,
+      "duration_ms": 865,
       "diffs": []
     },
     {
@@ -826,7 +628,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1101,
+      "duration_ms": 866,
       "diffs": []
     },
     {
@@ -837,7 +639,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 798,
+      "duration_ms": 1137,
       "diffs": []
     },
     {
@@ -848,7 +650,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 870,
+      "duration_ms": 1001,
       "diffs": []
     },
     {
@@ -859,7 +661,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 792,
+      "duration_ms": 735,
       "diffs": []
     },
     {
@@ -870,7 +672,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 645,
+      "duration_ms": 909,
       "diffs": []
     },
     {
@@ -888,13 +690,22 @@
       "case": "max_tokens_defaulted",
       "group": "v1.messages",
       "verdict": "FAIL",
-      "status": 200,
+      "status": 400,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1134,
+      "duration_ms": 916,
       "diffs": [
-        "$.usage.cache_creation_input_tokens: 多余字段（golden 无）"
+        "status: golden=200 actual=400",
+        "$.content: 缺失字段",
+        "$.error: 多余字段（golden 无）",
+        "$.id: 缺失字段",
+        "$.model: 缺失字段",
+        "$.role: 缺失字段",
+        "$.stop_reason: 缺失字段",
+        "$.stop_sequence: 缺失字段",
+        "$.type: 'message' -> 'error'",
+        "$.usage: 缺失字段"
       ]
     },
     {
@@ -905,7 +716,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 832,
+      "duration_ms": 1328,
       "diffs": []
     },
     {
@@ -916,7 +727,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 789,
+      "duration_ms": 758,
       "diffs": []
     },
     {
@@ -927,7 +738,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 676,
+      "duration_ms": 728,
       "diffs": []
     },
     {
@@ -938,7 +749,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 649,
+      "duration_ms": 938,
       "diffs": []
     },
     {
@@ -949,7 +760,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1153,
+      "duration_ms": 774,
       "diffs": []
     },
     {
@@ -960,7 +771,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 719,
+      "duration_ms": 1289,
       "diffs": []
     },
     {
@@ -971,47 +782,41 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 636,
+      "duration_ms": 948,
       "diffs": []
     },
     {
       "case": "no_anthropic_version_header",
       "group": "v1.messages",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 975,
-      "diffs": [
-        "$.usage.cache_creation_input_tokens: 多余字段（golden 无）"
-      ]
+      "duration_ms": 774,
+      "diffs": []
     },
     {
       "case": "nonstream_text",
       "group": "v1.messages",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 894,
-      "diffs": [
-        "$.usage.cache_creation_input_tokens: 多余字段（golden 无）"
-      ]
+      "duration_ms": 730,
+      "diffs": []
     },
     {
       "case": "nonstream_thinking",
       "group": "v1.messages",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1667,
-      "diffs": [
-        "$.usage.cache_creation_input_tokens: 多余字段（golden 无）"
-      ]
+      "duration_ms": 1024,
+      "diffs": []
     },
     {
       "case": "nonstream_tool_multi_key",
@@ -1021,7 +826,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1455,
+      "duration_ms": 815,
       "diffs": []
     },
     {
@@ -1032,7 +837,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 755,
+      "duration_ms": 1774,
       "diffs": []
     },
     {
@@ -1043,7 +848,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 828,
+      "duration_ms": 794,
       "diffs": []
     },
     {
@@ -1054,37 +859,30 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1538,
+      "duration_ms": 1683,
       "diffs": []
     },
     {
       "case": "stream_upstream_error",
       "group": "v1.messages",
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "status": 400,
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 631,
-      "diffs": [
-        "$.error.message: \"upstream: 'temperature' must be in [0.0, 2.0] (HTTP 400)\" -> \"upstream: 'temperature' must be in [0.0, 2.0] (HTTP 400, code 400)\""
-      ]
+      "duration_ms": 737,
+      "diffs": []
     },
     {
       "case": "count_tokens",
       "group": "v1.misc",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=200 actual=501",
-        "$.error: 多余字段（golden 无）",
-        "$.input_tokens: 缺失字段",
-        "$.type: 多余字段（golden 无）"
-      ]
+      "duration_ms": 1,
+      "diffs": []
     },
     {
       "case": "list",
@@ -1138,7 +936,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1262,
+      "duration_ms": 1437,
       "diffs": []
     },
     {
@@ -1149,7 +947,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1073,
+      "duration_ms": 715,
       "diffs": []
     },
     {
@@ -1160,7 +958,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 648,
+      "duration_ms": 957,
       "diffs": []
     },
     {
@@ -1171,7 +969,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 654,
+      "duration_ms": 976,
       "diffs": []
     },
     {
@@ -1182,7 +980,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 839,
+      "duration_ms": 1318,
       "diffs": []
     },
     {
@@ -1193,7 +991,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1272,
+      "duration_ms": 776,
       "diffs": []
     },
     {
@@ -1204,7 +1002,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 921,
+      "duration_ms": 812,
       "diffs": []
     },
     {
@@ -1215,7 +1013,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 971,
+      "duration_ms": 816,
       "diffs": []
     },
     {
@@ -1226,7 +1024,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 668,
+      "duration_ms": 1581,
       "diffs": []
     },
     {
@@ -1237,7 +1035,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1680,
+      "duration_ms": 853,
       "diffs": []
     },
     {
@@ -1248,72 +1046,52 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 644,
+      "duration_ms": 738,
       "diffs": []
     },
     {
       "case": "embeddings_upstream_unsupported",
       "group": "v1.unsupported",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 404,
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=404 actual=501",
-        "$.error.code: 类型 int -> str",
-        "$.error.message: 'upstream: no route for POST /v1/embeddings (HTTP 404, code 404)' -> 'Endpoint not implemented yet: POST /v1/embeddings'",
-        "$.error.type: 'not_found_error' -> 'api_error'"
-      ]
+      "duration_ms": 1380,
+      "diffs": []
     },
     {
       "case": "images_upstream_unsupported",
       "group": "v1.unsupported",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 404,
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=404 actual=501",
-        "$.error.code: 类型 int -> str",
-        "$.error.message: 'upstream: no route for POST /v1/images/generations (HTTP 404, code 404)' -> 'Endpoint not implemented yet: POST /v1/images/generations'",
-        "$.error.type: 'not_found_error' -> 'api_error'"
-      ]
+      "duration_ms": 721,
+      "diffs": []
     },
     {
       "case": "speech_upstream_unsupported",
       "group": "v1.unsupported",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 404,
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=404 actual=501",
-        "$.error.code: 类型 int -> str",
-        "$.error.message: 'upstream: no route for POST /v1/audio/speech (HTTP 404, code 404)' -> 'Endpoint not implemented yet: POST /v1/audio/speech'",
-        "$.error.type: 'not_found_error' -> 'api_error'"
-      ]
+      "duration_ms": 713,
+      "diffs": []
     },
     {
       "case": "systemone_upstream_unsupported",
       "group": "v1.unsupported",
-      "verdict": "FAIL",
-      "status": 501,
+      "verdict": "PASS",
+      "status": 404,
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 0,
-      "diffs": [
-        "status: golden=404 actual=501",
-        "$.error.code: 类型 int -> str",
-        "$.error.message: 'upstream: no route for POST /v1/systemone (HTTP 404, code 404)' -> 'Endpoint not implemented yet: POST /v1/systemone'",
-        "$.error.type: 'not_found_error' -> 'api_error'"
-      ]
+      "duration_ms": 1596,
+      "diffs": []
     }
   ]
 }

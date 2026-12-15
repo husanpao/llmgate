@@ -1,11 +1,11 @@
 {
-  "target": "https://litegate.showserver.icu",
+  "target": "http://127.0.0.1:4100",
   "total": 97,
-  "pass": 97,
-  "fail": 0,
+  "pass": 91,
+  "fail": 6,
   "error": 0,
-  "pass_rate": 100.0,
-  "generated_at_ms": 1797346013785,
+  "pass_rate": 93.81,
+  "generated_at_ms": 1797349826149,
   "results": [
     {
       "case": "alerts_channels",
@@ -15,7 +15,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2032,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -26,7 +26,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1193,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -37,7 +37,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2776,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -48,7 +48,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2620,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -59,7 +59,7 @@
       "expected_status": 401,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1986,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -70,7 +70,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2489,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -81,7 +81,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2581,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -92,7 +92,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2914,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -103,7 +103,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2005,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -114,7 +114,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3057,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -125,7 +125,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1918,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -136,7 +136,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2101,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -147,7 +147,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1913,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -158,7 +158,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1047,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -169,7 +169,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1345,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -180,7 +180,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2634,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -191,7 +191,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3060,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -202,7 +202,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1360,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -213,41 +213,47 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1399,
+      "duration_ms": 0,
       "diffs": []
     },
     {
       "case": "logs",
       "group": "admin",
-      "verdict": "PASS",
+      "verdict": "FAIL",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1953,
-      "diffs": []
+      "duration_ms": 0,
+      "diffs": [
+        "$.scalar_types.next_cursor: 'str' -> 'null'"
+      ]
     },
     {
       "case": "logs_invalid_cursor",
       "group": "admin",
-      "verdict": "PASS",
+      "verdict": "FAIL",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1624,
-      "diffs": []
+      "duration_ms": 0,
+      "diffs": [
+        "$.scalar_types.next_cursor: 'str' -> 'null'"
+      ]
     },
     {
       "case": "logs_page1",
       "group": "admin",
-      "verdict": "PASS",
+      "verdict": "FAIL",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2696,
-      "diffs": []
+      "duration_ms": 0,
+      "diffs": [
+        "$.scalar_types.next_cursor: 'str' -> 'null'"
+      ]
     },
     {
       "case": "middleware",
@@ -257,7 +263,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3777,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -268,7 +274,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3357,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -279,7 +285,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1462,
+      "duration_ms": 1,
       "diffs": []
     },
     {
@@ -290,7 +296,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1258,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -301,7 +307,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1793,
+      "duration_ms": 1,
       "diffs": []
     },
     {
@@ -312,7 +318,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1099,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -323,7 +329,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1405,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -334,7 +340,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1428,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -345,7 +351,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1803,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -356,19 +362,21 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1443,
+      "duration_ms": 0,
       "diffs": []
     },
     {
       "case": "sessions_page1",
       "group": "admin",
-      "verdict": "PASS",
+      "verdict": "FAIL",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1080,
-      "diffs": []
+      "duration_ms": 0,
+      "diffs": [
+        "$.scalar_types.next_cursor: 'str' -> 'null'"
+      ]
     },
     {
       "case": "settings",
@@ -378,7 +386,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1217,
+      "duration_ms": 1,
       "diffs": []
     },
     {
@@ -389,7 +397,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1550,
+      "duration_ms": 1,
       "diffs": []
     },
     {
@@ -400,7 +408,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1966,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -411,7 +419,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2786,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -422,7 +430,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1142,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -433,7 +441,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2387,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -444,7 +452,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2477,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -454,8 +462,19 @@
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
-      "warnings": [],
-      "duration_ms": 1367,
+      "warnings": [
+        "[warn] 本次未出现指标: litegate_client_closed_total",
+        "[warn] 本次未出现指标: litegate_cooling_targets",
+        "[warn] 本次未出现指标: litegate_credential_inflight",
+        "[warn] 本次未出现指标: litegate_credential_queued",
+        "[warn] 本次未出现指标: litegate_out_qpm",
+        "[warn] 本次未出现指标: litegate_ttft_seconds_bucket",
+        "[warn] 本次未出现指标: litegate_ttft_seconds_count",
+        "[warn] 本次未出现指标: litegate_ttft_seconds_sum",
+        "[warn] 本次未出现指标: litegate_upstream_attempts_total",
+        "[warn] 本次未出现指标: litegate_upstream_connections_total"
+      ],
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -466,7 +485,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3014,
+      "duration_ms": 789,
       "diffs": []
     },
     {
@@ -477,7 +496,7 @@
       "expected_status": 401,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2340,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -488,7 +507,7 @@
       "expected_status": 401,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2527,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -499,7 +518,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1280,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -510,7 +529,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1856,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -521,7 +540,7 @@
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1284,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -532,7 +551,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 4014,
+      "duration_ms": 1443,
       "diffs": []
     },
     {
@@ -543,7 +562,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2698,
+      "duration_ms": 1183,
       "diffs": []
     },
     {
@@ -554,7 +573,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1209,
+      "duration_ms": 765,
       "diffs": []
     },
     {
@@ -565,7 +584,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 4142,
+      "duration_ms": 799,
       "diffs": []
     },
     {
@@ -576,7 +595,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1574,
+      "duration_ms": 1116,
       "diffs": []
     },
     {
@@ -587,7 +606,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1845,
+      "duration_ms": 862,
       "diffs": []
     },
     {
@@ -598,7 +617,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3002,
+      "duration_ms": 802,
       "diffs": []
     },
     {
@@ -609,7 +628,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1888,
+      "duration_ms": 1401,
       "diffs": []
     },
     {
@@ -620,7 +639,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1424,
+      "duration_ms": 1086,
       "diffs": []
     },
     {
@@ -631,7 +650,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2350,
+      "duration_ms": 1945,
       "diffs": []
     },
     {
@@ -642,7 +661,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1368,
+      "duration_ms": 710,
       "diffs": []
     },
     {
@@ -653,7 +672,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2588,
+      "duration_ms": 1783,
       "diffs": []
     },
     {
@@ -664,7 +683,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3787,
+      "duration_ms": 2014,
       "diffs": []
     },
     {
@@ -675,19 +694,30 @@
       "expected_status": 401,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 895,
+      "duration_ms": 0,
       "diffs": []
     },
     {
       "case": "max_tokens_defaulted",
       "group": "v1.messages",
-      "verdict": "PASS",
-      "status": 200,
+      "verdict": "FAIL",
+      "status": 400,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2264,
-      "diffs": []
+      "duration_ms": 713,
+      "diffs": [
+        "status: golden=200 actual=400",
+        "$.content: 缺失字段",
+        "$.error: 多余字段（golden 无）",
+        "$.id: 缺失字段",
+        "$.model: 缺失字段",
+        "$.role: 缺失字段",
+        "$.stop_reason: 缺失字段",
+        "$.stop_sequence: 缺失字段",
+        "$.type: 'message' -> 'error'",
+        "$.usage: 缺失字段"
+      ]
     },
     {
       "case": "native_error_upstream_param",
@@ -697,7 +727,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3214,
+      "duration_ms": 1384,
       "diffs": []
     },
     {
@@ -708,7 +738,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1994,
+      "duration_ms": 845,
       "diffs": []
     },
     {
@@ -719,7 +749,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1088,
+      "duration_ms": 1001,
       "diffs": []
     },
     {
@@ -730,7 +760,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1695,
+      "duration_ms": 1060,
       "diffs": []
     },
     {
@@ -741,7 +771,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1622,
+      "duration_ms": 1574,
       "diffs": []
     },
     {
@@ -752,7 +782,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2697,
+      "duration_ms": 961,
       "diffs": []
     },
     {
@@ -763,7 +793,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1023,
+      "duration_ms": 1669,
       "diffs": []
     },
     {
@@ -774,7 +804,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2241,
+      "duration_ms": 891,
       "diffs": []
     },
     {
@@ -785,7 +815,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1708,
+      "duration_ms": 755,
       "diffs": []
     },
     {
@@ -796,7 +826,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1069,
+      "duration_ms": 1338,
       "diffs": []
     },
     {
@@ -807,7 +837,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1164,
+      "duration_ms": 1266,
       "diffs": []
     },
     {
@@ -818,7 +848,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3567,
+      "duration_ms": 1064,
       "diffs": []
     },
     {
@@ -829,7 +859,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1575,
+      "duration_ms": 841,
       "diffs": []
     },
     {
@@ -840,7 +870,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2085,
+      "duration_ms": 1022,
       "diffs": []
     },
     {
@@ -851,7 +881,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1143,
+      "duration_ms": 885,
       "diffs": []
     },
     {
@@ -862,7 +892,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1475,
+      "duration_ms": 2,
       "diffs": []
     },
     {
@@ -873,7 +903,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2107,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -884,7 +914,7 @@
       "expected_status": 401,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 7100,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -895,7 +925,7 @@
       "expected_status": 401,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1375,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -906,7 +936,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1107,
+      "duration_ms": 0,
       "diffs": []
     },
     {
@@ -917,7 +947,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1659,
+      "duration_ms": 1847,
       "diffs": []
     },
     {
@@ -928,7 +958,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1709,
+      "duration_ms": 1014,
       "diffs": []
     },
     {
@@ -939,7 +969,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2869,
+      "duration_ms": 983,
       "diffs": []
     },
     {
@@ -950,7 +980,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1154,
+      "duration_ms": 1014,
       "diffs": []
     },
     {
@@ -961,7 +991,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1198,
+      "duration_ms": 716,
       "diffs": []
     },
     {
@@ -972,7 +1002,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1410,
+      "duration_ms": 1335,
       "diffs": []
     },
     {
@@ -983,7 +1013,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3185,
+      "duration_ms": 1068,
       "diffs": []
     },
     {
@@ -994,7 +1024,7 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1133,
+      "duration_ms": 1100,
       "diffs": []
     },
     {
@@ -1005,19 +1035,24 @@
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1727,
+      "duration_ms": 1320,
       "diffs": []
     },
     {
       "case": "stream_tool_call",
       "group": "v1.responses",
-      "verdict": "PASS",
+      "verdict": "FAIL",
       "status": 200,
       "expected_status": 200,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2321,
-      "diffs": []
+      "duration_ms": 2013,
+      "diffs": [
+        "distinct_events: golden=['response.completed', 'response.created', 'response.function_call_arguments.delta', 'response.function_call_arguments.done', 'response.in_progress', 'response.output_item.added', 'response.output_item.done'] actual=['response.completed', 'response.content_part.added', 'response.content_part.done', 'response.created', 'response.in_progress', 'response.output_item.added', 'response.output_item.done', 'response.output_text.delta', 'response.output_text.done']",
+        "data_type_values: golden=['response.completed', 'response.created', 'response.function_call_arguments.delta', 'response.function_call_arguments.done', 'response.in_progress', 'response.output_item.added', 'response.output_item.done'] actual=['response.completed', 'response.content_part.added', 'response.content_part.done', 'response.created', 'response.in_progress', 'response.output_item.added', 'response.output_item.done', 'response.output_text.delta', 'response.output_text.done']",
+        "缺少事件 'response.function_call_arguments.delta'",
+        "缺少事件 'response.function_call_arguments.done'"
+      ]
     },
     {
       "case": "stream_upstream_error",
@@ -1027,7 +1062,7 @@
       "expected_status": 400,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 3552,
+      "duration_ms": 639,
       "diffs": []
     },
     {
@@ -1038,7 +1073,7 @@
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 2763,
+      "duration_ms": 3715,
       "diffs": []
     },
     {
@@ -1049,7 +1084,7 @@
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1569,
+      "duration_ms": 701,
       "diffs": []
     },
     {
@@ -1060,7 +1095,7 @@
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 1146,
+      "duration_ms": 2837,
       "diffs": []
     },
     {
@@ -1071,7 +1106,7 @@
       "expected_status": 404,
       "branch": "primary",
       "warnings": [],
-      "duration_ms": 4369,
+      "duration_ms": 781,
       "diffs": []
     }
   ]
