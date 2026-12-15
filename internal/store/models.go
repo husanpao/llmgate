@@ -21,12 +21,15 @@ type APIKey struct {
 	UserID        *string
 	AllowedRoutes []string // empty and All=false means no route
 	AllRoutes     bool
-	MaxTokens     *int64
-	Enabled       bool
-	ExpiresAt     *int64
-	Tags          []string
-	Options       map[string]any
-	CreatedAt     int64
+	// Unrestricted marks the console playground key, which bypasses the route
+	// access list even when a route restricts access to specific keys.
+	Unrestricted bool
+	MaxTokens    *int64
+	Enabled      bool
+	ExpiresAt    *int64
+	Tags         []string
+	Options      map[string]any
+	CreatedAt    int64
 }
 
 // Session is a console login session, keyed by the token hash.

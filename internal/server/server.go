@@ -39,6 +39,7 @@ import (
 	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/routing"
+	"github.com/husanpao/llmgate/internal/store"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 	"github.com/husanpao/llmgate/internal/webui"
@@ -410,9 +411,39 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		r.Post("/api/redact/preview", a.RedactPreview)
 		r.Post("/api/config/export", a.ConfigExport)
 		r.Post("/api/config/import", a.ConfigImport)
+		r.Post("/api/otlp/test", a.OTLPTest)
+		r.Post("/api/otlp/test-metric", a.OTLPTestMetric)
 		r.HandleFunc("/api/*", a.NotImplemented)
 	})
 
+	// Console playground: the admin session replaces the gateway key and the
+	// request runs the full routing chain (lg_web_llm playground source).
+	playground := func(target http.HandlerFunc, path string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			user, status, msg := a.PlaygroundAdmin(r)
+			if status != 0 {
+				gateway.WriteError(w, status, "authentication_error", msg)
+				return
+			}
+			key := store.APIKey{
+				ID: "playground", Prefix: "playground", Name: "Playground",
+				UserID: &user.ID, AllRoutes: true, Unrestricted: true, Enabled: true,
+			}
+			ctx := gateway.WithPrincipal(r.Context(), gateway.Principal{Key: key, Source: "playground"})
+			next := r.Clone(ctx)
+			next.URL.Path = path
+			target(w, next)
+		}
+	}
+	r.Post("/api/playground/chat", playground(gw.ChatCompletions, "/v1/chat/completions"))
+	r.Post("/api/playground/messages", playground(gw.Messages, "/v1/messages"))
+	r.Post("/api/playground/responses", playground(gw.Responses, "/v1/responses"))
+	r.Post("/api/playground/images", playground(gw.Ops, "/v1/images/generations"))
+	r.Post("/api/playground/speech", playground(gw.Ops, "/v1/audio/speech"))
+	r.Post("/api/playground/systemone", playground(gw.Ops, "/v1/systemone"))
+
+	r.HandleFunc("/v1/live", gw.LiveCreate)
+	r.HandleFunc("/v1/live/{callId}", gw.LiveSideband)
 	r.HandleFunc("/v1/chat/completions", gw.ChatCompletions)
 	r.HandleFunc("/v1/messages", gw.Messages)
 	r.HandleFunc("/v1/responses", gw.Responses)

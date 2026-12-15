@@ -283,6 +283,9 @@ func (t *Table) Match(name string) (route.Route, string, bool) {
 
 // allowed mirrors lg_router_plan:allowed/2.
 func allowed(key store.APIKey, r route.Route) bool {
+	if key.Unrestricted {
+		return true
+	}
 	if !key.AllRoutes {
 		found := false
 		for _, n := range key.AllowedRoutes {

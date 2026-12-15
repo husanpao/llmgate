@@ -139,6 +139,8 @@ type Handler struct {
 	mw       *middleware.Service
 	redact   *redact.Service
 	client   *http.Client
+	// calls is the Realtime call registry used by the sideband socket.
+	calls callRegistry
 }
 
 // New builds the handler.
@@ -195,7 +197,10 @@ type requestState struct {
 	key       store.APIKey
 	tags      []string
 	client    string
+	source    string
 	attempts  []map[string]any
+	// attemptsN counts tries for endpoints that do not record attempt lists.
+	attemptsN int
 
 	estimatedTokens int
 
@@ -231,7 +236,11 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		startedAt: time.Now().UnixMilli(),
 		format:    f,
 		client:    "other",
+		source:    "gateway",
 		status:    200,
+	}
+	if p, ok := principalOf(r); ok {
+		state.source = p.Source
 	}
 	w.Header().Set("x-request-id", state.id)
 
@@ -543,6 +552,7 @@ func (h *Handler) syncProxy(w http.ResponseWriter, r *http.Request, st *requestS
 				st.finishReason = finishReasonOf(shape, out)
 				h.settle(nil, cand)
 				st.status = status
+				h.playgroundHeaders(w, st)
 				h.writeBody(w, redact.RestoreJSON(out, st.redactReverse), status)
 				h.record(st, body, responseText(shape, out))
 				return
@@ -862,6 +872,7 @@ func (h *Handler) fail(w http.ResponseWriter, st *requestState, body map[string]
 	if e.RetryAfter > 0 {
 		w.Header().Set("Retry-After", itoa(e.RetryAfter))
 	}
+	h.playgroundHeaders(w, st)
 	w.Header().Set("content-type", "application/json")
 	w.WriteHeader(e.Status)
 	_, _ = w.Write(renderError(st.format, e))
@@ -921,7 +932,7 @@ func (h *Handler) logDoc(st *requestState) map[string]any {
 		"format":      st.format.String(),
 		"stream":      st.stream,
 		"status":      st.status,
-		"source":      "gateway",
+		"source":      st.source,
 		"route":       st.route,
 		"model":       st.model,
 		"key_id":      st.key.ID,
@@ -987,6 +998,9 @@ func (h *Handler) messages(st *requestState, body map[string]any, text string) m
 
 // authenticate resolves the gateway key from Authorization or x-api-key.
 func (h *Handler) authenticate(r *http.Request) (store.APIKey, *APIError) {
+	if p, ok := principalOf(r); ok {
+		return p.Key, nil
+	}
 	key := ""
 	if h := r.Header.Get("Authorization"); strings.HasPrefix(h, "Bearer ") || strings.HasPrefix(h, "bearer ") {
 		key = strings.TrimSpace(h[len("Bearer "):])

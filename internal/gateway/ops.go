@@ -27,7 +27,11 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 		startedAt: time.Now().UnixMilli(),
 		format:    FormatOpenAI,
 		client:    "other",
+		source:    "gateway",
 		status:    200,
+	}
+	if p, ok := principalOf(r); ok {
+		state.source = p.Source
 	}
 	if path == "/v1/messages/count_tokens" {
 		state.format = FormatAnthropic
@@ -180,6 +184,7 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 			candPath = "/image_generation"
 		}
 		status, respBody, contentType, upErr := h.postRaw(r, cand, op, candPath, reqBody, state.format)
+		state.attemptsN++
 		if upErr == nil && status >= 200 && status < 300 && minimax {
 			respBody, contentType, upErr = minimaxImageResponse(respBody, imageFormat)
 			if upErr != nil {
@@ -199,12 +204,14 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 		}
 		if status >= 200 && status < 300 {
 			state.credential = cand.Credential.ID
+			state.lastCredName = cand.Credential.Name
 			state.upstreamModel = cand.UpstreamModel
 			state.status = status
 			h.settle(nil, cand)
 			if contentType != "" {
 				w.Header().Set("content-type", contentType)
 			}
+			h.playgroundHeaders(w, state)
 			w.WriteHeader(status)
 			if len(respBody) > 0 {
 				_, _ = w.Write(redact.RestoreJSON(respBody, state.redactReverse))

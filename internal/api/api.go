@@ -194,6 +194,27 @@ func (a *API) Middleware(next http.Handler) http.Handler {
 	})
 }
 
+// PlaygroundAdmin resolves the console admin behind a playground request
+// without writing a response (lg_api:console_admin/1). status is non-zero on
+// failure and carries the message to render.
+func (a *API) PlaygroundAdmin(r *http.Request) (store.User, int, string) {
+	if !a.cfg.Bool("console_auth") {
+		return auth.LocalAdmin(), 0, ""
+	}
+	token := sessionToken(r)
+	if token == "" {
+		return store.User{}, http.StatusUnauthorized, "Login required"
+	}
+	u, err := a.auth.Session(token)
+	if err != nil {
+		return store.User{}, http.StatusUnauthorized, "Session expired"
+	}
+	if u.Role != "admin" {
+		return store.User{}, http.StatusForbidden, "Admin only"
+	}
+	return u, 0, ""
+}
+
 // authorized mirrors lg_api:authorized/2: admins may call anything, users are
 // limited to their own console resources.
 func authorized(u store.User, path string) bool {

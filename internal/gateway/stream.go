@@ -147,6 +147,7 @@ func (h *Handler) streamProxy(w http.ResponseWriter, r *http.Request, st *reques
 
 	hold := time.Duration(h.cfg.Int("stream_hold_ms")) * time.Millisecond
 	keepalive := time.Duration(h.cfg.Int("keepalive_ms")) * time.Millisecond
+	h.playgroundHeaders(w, st)
 	sw := newStreamWriter(w, hold, keepalive)
 	go sw.run()
 	defer sw.stop()
