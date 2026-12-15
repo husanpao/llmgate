@@ -112,7 +112,7 @@ func run() error {
 	plansSvc := plans.New(db, keyring, cfg, logger)
 	balanceSvc := balance.New(db, keyring, cfg, logger)
 	liveHub := live.New()
-	catalogSvc.Start(ctx)
+	go catalogSvc.Start(ctx)
 	plansSvc.Start(ctx)
 	balanceSvc.Start(ctx)
 
