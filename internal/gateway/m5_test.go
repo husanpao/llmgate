@@ -308,3 +308,31 @@ func TestRedactionMasksRequestAndRestoresResponse(t *testing.T) {
 		t.Fatalf("response not restored: %s", body)
 	}
 }
+
+// TestAnthropicNativeMaxTokensDefaulted mirrors the golden
+// /v1/messages max_tokens_defaulted case: the client omits max_tokens, the
+// native Anthropic request still reaches the upstream with the 4096 default.
+func TestAnthropicNativeMaxTokensDefaulted(t *testing.T) {
+	env := newTestEnv(t)
+	var seen map[string]any
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(data, &seen)
+		w.Header().Set("content-type", "application/json")
+		_, _ = w.Write([]byte(`{"id":"msg_1","type":"message","role":"assistant","model":"up-anthropic","content":[{"type":"text","text":"hi"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":1,"output_tokens":1}}`))
+	}))
+	defer up.Close()
+	env.addRoute(t, "native-anthropic", "anthropic", up.URL, "up-anthropic", nil)
+
+	resp, body := env.post(t, "/v1/messages", map[string]any{
+		"model": "native-anthropic", "messages": []any{
+			map[string]any{"role": "user", "content": "hi"},
+		},
+	}, map[string]string{"anthropic-version": "2023-06-01"})
+	if resp.StatusCode != 200 {
+		t.Fatalf("status %d: %s", resp.StatusCode, body)
+	}
+	if seen["max_tokens"] != float64(4096) && seen["max_tokens"] != json.Number("4096") {
+		t.Fatalf("max_tokens not defaulted: %v", seen)
+	}
+}

@@ -40,6 +40,7 @@ type Candidate struct {
 	Route         string
 	Credential    store.Credential
 	UpstreamModel string
+	ModelRef      []string
 }
 
 // Key is the dedupe key: one {credential, upstream model} is tried once.
@@ -578,7 +579,8 @@ func (t *Table) tiered(s *snapshot, r route.Route, rest string, depth int, visit
 				}
 				model = rest
 			}
-			out = append(out, Candidate{Route: r.Name, Credential: cred, UpstreamModel: model})
+			out = append(out, Candidate{Route: r.Name, Credential: cred, UpstreamModel: model,
+				ModelRef: tgt.ModelRef})
 		}
 	}
 	return out

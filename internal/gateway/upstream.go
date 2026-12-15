@@ -101,6 +101,10 @@ func (h *Handler) prepare(f Format, body map[string]any, cand routing.Candidate,
 			if stream {
 				bodyMap["stream"] = true
 			}
+		} else if n, ok := asInt(bodyMap["max_tokens"]); !ok || n <= 0 {
+			// Anthropic requires max_tokens; the reference fills in the catalog
+			// output limit (or 4096) when the client omits it.
+			bodyMap["max_tokens"] = h.defaultMaxTokens(cand)
 		}
 		mergeExtraBody(cred, bodyMap)
 		req.SameProtocol = true

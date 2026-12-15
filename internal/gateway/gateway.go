@@ -1084,6 +1084,25 @@ func clampMaxTokens(f Format, body map[string]any, cap int64) {
 	body[field] = cap
 }
 
+// defaultMaxTokens is the max_tokens injected into a native Anthropic request
+// when the client omits it: the catalog output limit capped at 16384, else 4096
+// (lg_router:default_max_tokens/1).
+func (h *Handler) defaultMaxTokens(cand routing.Candidate) int64 {
+	if len(cand.ModelRef) == 2 && h.catalog != nil {
+		if info, ok, err := h.catalog.Model(cand.ModelRef[0], cand.ModelRef[1]); err == nil && ok {
+			if lim, ok := info["limit"].(map[string]any); ok {
+				if n, ok := asInt(lim["output"]); ok && n > 0 {
+					if n > 16384 {
+						n = 16384
+					}
+					return int64(n)
+				}
+			}
+		}
+	}
+	return 4096
+}
+
 func asInt(v any) (int, bool) {
 	switch x := v.(type) {
 	case json.Number:
