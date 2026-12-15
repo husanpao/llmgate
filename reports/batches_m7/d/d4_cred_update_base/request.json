@@ -1,0 +1,6 @@
+{
+  "step": "d4_cred_update_base",
+  "method": "PUT",
+  "path": "/api/credentials/cred_06H7N3RTRS376N9M19J4YRH6EW",
+  "auth": "admin"
+}

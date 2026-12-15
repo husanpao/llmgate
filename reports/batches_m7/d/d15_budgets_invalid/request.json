@@ -1,0 +1,6 @@
+{
+  "step": "d15_budgets_invalid",
+  "method": "PUT",
+  "path": "/api/budgets",
+  "auth": "admin"
+}

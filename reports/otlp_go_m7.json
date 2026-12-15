@@ -1,0 +1,43 @@
+{
+  "target": "http://127.0.0.1:4113",
+  "total": 7,
+  "pass": 7,
+  "fail": 0,
+  "results": [
+    {
+      "name": "f1_default_off_no_export",
+      "pass": true,
+      "detail": "traces=0"
+    },
+    {
+      "name": "f2_trace_per_request",
+      "pass": true,
+      "detail": "payloads=2 request_spans=3"
+    },
+    {
+      "name": "f3_attempt_span",
+      "pass": true,
+      "detail": "attempt_spans=3"
+    },
+    {
+      "name": "f4_genai_langfuse_attrs",
+      "pass": true,
+      "detail": "parent.langfuse.trace.name + attempt.gen_ai.*"
+    },
+    {
+      "name": "f5_periodic_metrics",
+      "pass": true,
+      "detail": "metrics_payloads=1"
+    },
+    {
+      "name": "f6_collector_500_client_ok",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "f7_disable_stops_export",
+      "pass": true,
+      "detail": "payloads=0"
+    }
+  ]
+}

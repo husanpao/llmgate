@@ -1,0 +1,6 @@
+{
+  "step": "c3_me_admin",
+  "method": "GET",
+  "path": "/api/auth/me",
+  "auth": "admin"
+}

@@ -1,0 +1,6 @@
+{
+  "step": "d10_key_put_missing",
+  "method": "PUT",
+  "path": "/api/keys/key_golden_tmp_missing",
+  "auth": "admin"
+}

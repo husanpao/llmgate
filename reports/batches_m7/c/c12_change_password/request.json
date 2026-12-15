@@ -1,0 +1,6 @@
+{
+  "step": "c12_change_password",
+  "method": "PUT",
+  "path": "/api/auth/password",
+  "auth": "var"
+}

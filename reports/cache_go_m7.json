@@ -1,0 +1,68 @@
+{
+  "target": "http://127.0.0.1:4113",
+  "total": 12,
+  "pass": 12,
+  "fail": 0,
+  "results": [
+    {
+      "name": "e1a_miss",
+      "pass": true,
+      "detail": "status=200 header=None"
+    },
+    {
+      "name": "e1b_hit",
+      "pass": true,
+      "detail": "status=200 header=hit"
+    },
+    {
+      "name": "e1c_hit_body_identical",
+      "pass": true,
+      "detail": "297B vs 297B"
+    },
+    {
+      "name": "e2a_no_cache_bypass",
+      "pass": true,
+      "detail": "status=200 header=None"
+    },
+    {
+      "name": "e2b_no_store_bypass",
+      "pass": true,
+      "detail": "status=200 header=None"
+    },
+    {
+      "name": "e2c_cache_kept",
+      "pass": true,
+      "detail": "header=hit"
+    },
+    {
+      "name": "e3a_stream_not_cached",
+      "pass": true,
+      "detail": "200/200 headers=None/None"
+    },
+    {
+      "name": "e3b_stream_did_not_fill_cache",
+      "pass": true,
+      "detail": "header=None"
+    },
+    {
+      "name": "e4_ttl_expiry",
+      "pass": true,
+      "detail": "200/200 headers=None/None"
+    },
+    {
+      "name": "e5_upstream_error_not_cached",
+      "pass": true,
+      "detail": "502/502 headers=None/None"
+    },
+    {
+      "name": "e6_embeddings_cache",
+      "pass": true,
+      "detail": "200/200 header=hit"
+    },
+    {
+      "name": "e7_cache_metrics",
+      "pass": true,
+      "detail": "litegate_cache_requests_total 存在"
+    }
+  ]
+}

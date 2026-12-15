@@ -1,0 +1,6 @@
+{
+  "step": "b4_playground_images",
+  "method": "POST",
+  "path": "/api/playground/images",
+  "auth": "admin"
+}

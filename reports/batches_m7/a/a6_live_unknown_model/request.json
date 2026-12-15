@@ -1,0 +1,6 @@
+{
+  "step": "a6_live_unknown_model",
+  "method": "POST",
+  "path": "/v1/live",
+  "auth": "gateway"
+}

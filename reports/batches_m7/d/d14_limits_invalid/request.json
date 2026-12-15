@@ -1,0 +1,6 @@
+{
+  "step": "d14_limits_invalid",
+  "method": "PUT",
+  "path": "/api/limits",
+  "auth": "admin"
+}

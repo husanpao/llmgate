@@ -1,0 +1,15 @@
+{
+  "deleted": {
+    "routes": [],
+    "credentials": [
+      "golden-tmp-cred"
+    ],
+    "keys": [
+      "golden-tmp-gw",
+      "golden-tmp-key"
+    ],
+    "users": []
+  },
+  "leftovers": {},
+  "ok": true
+}

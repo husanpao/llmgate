@@ -1,0 +1,6 @@
+{
+  "step": "c7_user_disable",
+  "method": "PUT",
+  "path": "/api/users/user_06H7N3RSKYV8K862BGM26N8SGR",
+  "auth": "admin"
+}
