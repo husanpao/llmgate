@@ -391,6 +391,9 @@ func (s *Service) Stats() map[string]any {
 
 func (s *Service) count(id string, us int64, slow bool) {
 	s.mu.Lock()
+	if s.stats == nil {
+		s.stats = map[string]*Stat{}
+	}
 	st := s.stats[id]
 	if st == nil {
 		st = &Stat{}
@@ -406,6 +409,9 @@ func (s *Service) count(id string, us int64, slow bool) {
 
 func (s *Service) failed(id, hook string, why string) {
 	s.mu.Lock()
+	if s.stats == nil {
+		s.stats = map[string]*Stat{}
+	}
 	st := s.stats[id]
 	if st == nil {
 		st = &Stat{}

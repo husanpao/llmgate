@@ -114,7 +114,7 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 	for i, cand := range filtered {
 		reqBody := cloneBody(body)
 		reqBody["model"] = cand.UpstreamModel
-		status, respBody, contentType, upErr := h.postRaw(r, cand, upstreamPath, reqBody, state.format)
+		status, respBody, contentType, upErr := h.postRaw(r, cand, op, upstreamPath, reqBody, state.format)
 		if upErr != nil {
 			lastErr = upErr
 			h.settle(upErr, cand)
@@ -196,7 +196,7 @@ func opsPath(op, requestPath string) string {
 }
 
 // postRaw sends one candidate attempt for a raw operation.
-func (h *Handler) postRaw(r *http.Request, cand routing.Candidate, path string, body map[string]any,
+func (h *Handler) postRaw(r *http.Request, cand routing.Candidate, op, path string, body map[string]any,
 	clientFormat Format) (int, []byte, string, *upstreamError) {
 
 	apiKey, err := h.credentialKey(cand.Credential)
@@ -206,9 +206,10 @@ func (h *Handler) postRaw(r *http.Request, cand routing.Candidate, path string, 
 	}
 	base := strings.TrimSuffix(cand.Credential.BaseURL, "/")
 	url := base + path
-	if opURL := strings.TrimSuffix(cand.Credential.BaseURL, "/"); strings.HasSuffix(opURL, "/v1") &&
-		strings.HasPrefix(path, "/v1/") {
-		url = opURL + strings.TrimPrefix(path, "/v1")
+	if op == "count_tokens" {
+		url = endpoint("anthropic", base) + "/count_tokens"
+	} else if strings.HasSuffix(base, "/v1") && strings.HasPrefix(path, "/v1/") {
+		url = base + strings.TrimPrefix(path, "/v1")
 	}
 	payload, err := json.Marshal(body)
 	if err != nil {

@@ -205,7 +205,7 @@ func (e *Exchange) exportRoutes(tx *sql.Tx, _ []byte) ([]any, error) {
 			"fallbacks":  decodeAny(fallbacks, []any{}),
 			"access":     decodeAny(access, "all"),
 			"options":    decodeObject(options),
-			"aliases":    aliases[name],
+			"aliases":    aliasesOrEmpty(aliases[name]),
 			"enabled":    enabled,
 			"created_at": createdAt,
 			"updated_at": updatedAt,
@@ -814,7 +814,7 @@ func (e *Exchange) importRoutes(tx *sql.Tx, stats map[string]*counts, list func(
 	for _, in := range parsed {
 		first := map[string]any{}
 		for _, key := range []string{"targets", "access", "enabled", "options", "aliases"} {
-			if v, ok := in.m[key]; ok {
+			if v, ok := in.m[key]; ok && v != nil {
 				first[key] = v
 			}
 		}
@@ -840,7 +840,7 @@ func (e *Exchange) importRoutes(tx *sql.Tx, stats map[string]*counts, list func(
 	for _, in := range parsed {
 		second := map[string]any{}
 		for _, key := range []string{"targets", "access", "enabled", "options", "aliases", "fallbacks"} {
-			if v, ok := in.m[key]; ok {
+			if v, ok := in.m[key]; ok && v != nil {
 				second[key] = v
 			}
 		}
