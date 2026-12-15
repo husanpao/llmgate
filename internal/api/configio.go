@@ -20,7 +20,7 @@ func (a *API) ConfigExport(w http.ResponseWriter, r *http.Request) {
 	passphrase, _ := body["passphrase"].(string)
 	data, err := a.exchange.Export(passphrase)
 	if err != nil {
-		a.exchangeError(w, err)
+		a.exchangeError(w, r, err)
 		return
 	}
 	name := "litegate-config-" + time.Now().UTC().Format("2006-01-02T15:04:05.000Z") + ".json"
@@ -54,7 +54,7 @@ func (a *API) ConfigImport(w http.ResponseWriter, r *http.Request) {
 	dryRun, _ := body["dry_run"].(bool)
 	stats, err := a.exchange.Import(body["data"], passphrase, mode, dryRun)
 	if err != nil {
-		a.exchangeError(w, err)
+		a.exchangeError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, stats)
@@ -63,10 +63,14 @@ func (a *API) ConfigImport(w http.ResponseWriter, r *http.Request) {
 // exchangeError maps an exchange failure to the console error envelope: all
 // validation and decryption failures are 400 invalid_request with the reference
 // message.
-func (a *API) exchangeError(w http.ResponseWriter, err error) {
+func (a *API) exchangeError(w http.ResponseWriter, r *http.Request, err error) {
 	var invalid *exchange.Error
 	if errors.As(err, &invalid) {
-		writeError(w, http.StatusBadRequest, "invalid_request", invalid.Msg)
+		message := invalid.Msg
+		if len(invalid.Unknown) > 0 {
+			message = unknownFieldsMessage(invalid.Unknown, lang(r))
+		}
+		writeError(w, http.StatusBadRequest, "invalid_request", message)
 		return
 	}
 	a.internal(w, err)

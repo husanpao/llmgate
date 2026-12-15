@@ -35,3 +35,19 @@ type Session struct {
 	UserID    string
 	ExpiresAt int64
 }
+
+// Credential is one upstream account. APIKeyEnc is the sealed API key; Headers
+// are the extra request headers in their original order.
+type Credential struct {
+	ID        string
+	Name      string
+	Protocol  string // openai | anthropic
+	BaseURL   string
+	APIKeyEnc *string
+	Headers   [][2]string
+	Provider  *string
+	Options   map[string]any
+	Enabled   bool
+	CreatedAt int64
+	UpdatedAt int64
+}

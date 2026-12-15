@@ -20,7 +20,9 @@ import (
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
+	"github.com/husanpao/llmgate/internal/credential"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/store"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
@@ -28,28 +30,32 @@ import (
 
 // Options configures the API.
 type Options struct {
-	Config   *config.Resolver
-	Store    *sqlite.DB
-	Auth     *auth.Service
-	Logs     *logs.Writer
-	Exchange *exchange.Exchange
-	Metrics  *metrics.Registry
-	Version  string
-	Commit   string
-	Logger   *slog.Logger
+	Config      *config.Resolver
+	Store       *sqlite.DB
+	Auth        *auth.Service
+	Logs        *logs.Writer
+	Exchange    *exchange.Exchange
+	Routes      *routeadmin.Service
+	Credentials *credential.Service
+	Metrics     *metrics.Registry
+	Version     string
+	Commit      string
+	Logger      *slog.Logger
 }
 
 // API serves the management endpoints.
 type API struct {
-	cfg      *config.Resolver
-	db       *sqlite.DB
-	auth     *auth.Service
-	logs     *logs.Writer
-	exchange *exchange.Exchange
-	metrics  *metrics.Registry
-	version  string
-	commit   string
-	log      *slog.Logger
+	cfg         *config.Resolver
+	db          *sqlite.DB
+	auth        *auth.Service
+	logs        *logs.Writer
+	exchange    *exchange.Exchange
+	routes      *routeadmin.Service
+	credentials *credential.Service
+	metrics     *metrics.Registry
+	version     string
+	commit      string
+	log         *slog.Logger
 
 	// documented maps "METHOD segment-count" to path templates so the
 	// not-implemented check never scans the whole document per request.
@@ -83,6 +89,8 @@ func New(opts Options) *API {
 		auth:        opts.Auth,
 		logs:        opts.Logs,
 		exchange:    opts.Exchange,
+		routes:      opts.Routes,
+		credentials: opts.Credentials,
 		metrics:     reg,
 		version:     opts.Version,
 		commit:      opts.Commit,

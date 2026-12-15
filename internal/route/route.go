@@ -14,7 +14,12 @@ import (
 const MaxNesting = 3
 
 // Error is a validation failure whose message is the one the API returns.
-type Error struct{ Msg string }
+// Unknown carries the rejected top-level fields so the API can localise the
+// message (lg_api:describe/2 has an English and a Chinese variant).
+type Error struct {
+	Msg     string
+	Unknown []string
+}
 
 func (e *Error) Error() string { return e.Msg }
 
@@ -40,6 +45,7 @@ type Route struct {
 	Fallbacks []string
 	Access    any // "all" or a sorted []string
 	Options   map[string]any
+	Aliases   []string
 	Enabled   bool
 	CreatedAt int64
 	UpdatedAt int64
@@ -60,38 +66,72 @@ type Options struct {
 	CheckRefs bool
 	// Aliases are the alias names the route should end up with.
 	Aliases []string
+	// Existing is the stored route for a partial update: omitted fields keep
+	// their current value and options are merged (lg_routes:update/2).
+	Existing *Route
+}
+
+// routeFields are the top-level keys a route document may carry. Unknown keys
+// are rejected instead of silently dropped (lg_routes build/2), so a misplaced
+// rules / classifier block cannot look saved.
+var routeFields = map[string]bool{
+	"name": true, "targets": true, "fallbacks": true, "access": true,
+	"options": true, "aliases": true, "enabled": true,
+}
+
+// UnknownFieldsMessage formats the rejection message (English variant).
+func UnknownFieldsMessage(fields []string) string {
+	return "Unknown top-level fields: " + strings.Join(fields, ", ") +
+		" (extension settings such as rules/classifier belong under options)"
 }
 
 // Build validates one route document. name is the route key (import uses the
 // name field, the API the path).
 func Build(input map[string]any, name string, q Query, opts Options) (Route, []string, error) {
 	r := Route{Name: name, Access: "all", Enabled: true}
+	if opts.Existing != nil {
+		r = *opts.Existing
+		r.Name = name
+		opts.Aliases = append([]string(nil), r.Aliases...)
+	}
 
-	rawTargets, ok := input["targets"]
-	if !ok {
-		return r, nil, fail("Missing field: targets")
+	var unknown []string
+	for key := range input {
+		if !routeFields[key] {
+			unknown = append(unknown, key)
+		}
 	}
-	list, ok := rawTargets.([]any)
-	if !ok || len(list) == 0 {
-		return r, nil, fail("Invalid field: targets")
+	if len(unknown) > 0 {
+		sort.Strings(unknown)
+		return r, nil, &Error{Msg: UnknownFieldsMessage(unknown), Unknown: unknown}
 	}
-	hasWildcardModel := false
-	for _, item := range list {
-		t, ok := item.(map[string]any)
-		if !ok {
+
+	if rawTargets, ok := input["targets"]; ok {
+		list, ok := rawTargets.([]any)
+		if !ok || len(list) == 0 {
 			return r, nil, fail("Invalid field: targets")
 		}
-		target, wildcard, err := buildTarget(name, t, q, opts.CheckRefs)
-		if err != nil {
-			return r, nil, err
+		r.Targets = nil
+		hasWildcardModel := false
+		for _, item := range list {
+			t, ok := item.(map[string]any)
+			if !ok {
+				return r, nil, fail("Invalid field: targets")
+			}
+			target, wildcard, err := buildTarget(name, t, q, opts.CheckRefs)
+			if err != nil {
+				return r, nil, err
+			}
+			hasWildcardModel = hasWildcardModel || wildcard
+			r.Targets = append(r.Targets, target)
 		}
-		hasWildcardModel = hasWildcardModel || wildcard
-		r.Targets = append(r.Targets, target)
-	}
-	// A wildcard upstream model is only allowed on wildcard routes: the match
-	// itself already decides the model.
-	if hasWildcardModel && !IsWildcard(name) {
-		return r, nil, fail("Invalid field: upstream_model")
+		// A wildcard upstream model is only allowed on wildcard routes: the match
+		// itself already decides the model.
+		if hasWildcardModel && !IsWildcard(name) {
+			return r, nil, fail("Invalid field: upstream_model")
+		}
+	} else if opts.Existing == nil {
+		return r, nil, fail("Missing field: targets")
 	}
 
 	if raw, ok := input["fallbacks"]; ok {
@@ -99,6 +139,7 @@ func Build(input map[string]any, name string, q Query, opts Options) (Route, []s
 		if !ok {
 			return r, nil, fail("Invalid field: fallbacks")
 		}
+		r.Fallbacks = nil
 		for _, item := range fallbacks {
 			f, ok := item.(string)
 			if !ok || f == name {
@@ -123,6 +164,7 @@ func Build(input map[string]any, name string, q Query, opts Options) (Route, []s
 			if v != "all" {
 				return r, nil, fail("Invalid field: access")
 			}
+			r.Access = "all"
 		case []any:
 			access := make([]string, 0, len(v))
 			for _, item := range v {
@@ -144,7 +186,7 @@ func Build(input map[string]any, name string, q Query, opts Options) (Route, []s
 		if !ok {
 			return r, nil, fail("Invalid field: options")
 		}
-		merged, err := MergeOptions(RouteSpec, options)
+		merged, err := MergeOptions(RouteSpec, options, r.Options)
 		if err != nil {
 			return r, nil, err
 		}
@@ -418,4 +460,93 @@ func dedupe(list []string) []string {
 		}
 	}
 	return out
+}
+
+// Map renders one target in the management API shape (lg_routes:target_out/1).
+// model_ref is always present and null when unset.
+func (t Target) Map() map[string]any {
+	if t.Route != "" {
+		return map[string]any{
+			"route":    t.Route,
+			"weight":   t.Weight,
+			"priority": t.Priority,
+			"enabled":  t.Enabled,
+		}
+	}
+	var ref any
+	if t.ModelRef != nil {
+		ref = t.ModelRef
+	}
+	return map[string]any{
+		"credential":     t.Credential,
+		"upstream_model": t.UpstreamModel,
+		"model_ref":      ref,
+		"weight":         t.Weight,
+		"priority":       t.Priority,
+		"enabled":        t.Enabled,
+	}
+}
+
+// WireTargets renders targets in the stored / exported shape.
+func WireTargets(targets []Target) []map[string]any {
+	out := make([]map[string]any, 0, len(targets))
+	for _, t := range targets {
+		out = append(out, t.Map())
+	}
+	return out
+}
+
+// ToMap renders a route for the management API (lg_routes:to_map/1).
+func ToMap(r Route) map[string]any {
+	targets := WireTargets(r.Targets)
+	access := r.Access
+	if access == nil {
+		access = "all"
+	}
+	options := r.Options
+	if options == nil {
+		options = map[string]any{}
+	}
+	aliases := r.Aliases
+	if aliases == nil {
+		aliases = []string{}
+	}
+	fallbacks := r.Fallbacks
+	if fallbacks == nil {
+		fallbacks = []string{}
+	}
+	return map[string]any{
+		"name":       r.Name,
+		"targets":    targets,
+		"fallbacks":  fallbacks,
+		"access":     access,
+		"options":    options,
+		"aliases":    aliases,
+		"enabled":    r.Enabled,
+		"created_at": r.CreatedAt,
+		"updated_at": r.UpdatedAt,
+	}
+}
+
+// DecodeAccess parses the stored access column: "all" or a JSON array.
+func DecodeAccess(raw []byte) any {
+	var value any
+	if err := json.Unmarshal(raw, &value); err != nil {
+		return "all"
+	}
+	switch v := value.(type) {
+	case string:
+		if v == "all" {
+			return "all"
+		}
+	case []any:
+		out := make([]string, 0, len(v))
+		for _, item := range v {
+			if s, ok := item.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	return "all"
 }

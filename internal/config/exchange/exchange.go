@@ -24,7 +24,12 @@ import (
 )
 
 // Error is a validation failure whose message is what the API returns.
-type Error struct{ Msg string }
+// Unknown carries the rejected top-level route fields so the API can localise
+// the message, like it does for the routes endpoint.
+type Error struct {
+	Msg     string
+	Unknown []string
+}
 
 func (e *Error) Error() string { return e.Msg }
 
@@ -752,7 +757,7 @@ func (e *Exchange) importCredentials(tx *sql.Tx, key []byte, stats map[string]*c
 		if !ok {
 			return fail("Invalid field: options")
 		}
-		merged, err := route.MergeOptions(route.CredentialSpec, options)
+		merged, err := route.MergeOptions(route.CredentialSpec, options, nil)
 		if err != nil {
 			return wrapRoute(err)
 		}
@@ -829,9 +834,17 @@ func (e *Exchange) importRoutes(tx *sql.Tx, stats map[string]*counts, list func(
 		}
 		bump(stats["routes"], existed)
 	}
-	// Second pass: add fallbacks, now that every imported route exists.
+	// Second pass: add fallbacks, now that every imported route exists. Only the
+	// route document fields are passed on (lg_config_io:route_in/2); the export
+	// carries timestamps and aliases that build/2 must not see.
 	for _, in := range parsed {
-		r, aliases, err := route.Build(in.m, in.name, q, route.Options{CheckRefs: true})
+		second := map[string]any{}
+		for _, key := range []string{"targets", "access", "enabled", "options", "aliases", "fallbacks"} {
+			if v, ok := in.m[key]; ok {
+				second[key] = v
+			}
+		}
+		r, aliases, err := route.Build(second, in.name, q, route.Options{CheckRefs: true})
 		if err != nil {
 			return wrapRoute(err)
 		}
@@ -846,7 +859,7 @@ func (e *Exchange) importRoutes(tx *sql.Tx, stats map[string]*counts, list func(
 }
 
 func writeRoute(tx *sql.Tx, r route.Route, createdAt, updatedAt int64) error {
-	targets, err := json.Marshal(wireTargets(r.Targets))
+	targets, err := json.Marshal(route.WireTargets(r.Targets))
 	if err != nil {
 		return err
 	}
@@ -951,7 +964,7 @@ func checkGraph(tx *sql.Tx) error {
 func wrapRoute(err error) error {
 	var invalid *route.Error
 	if errors.As(err, &invalid) {
-		return fail("%s", invalid.Msg)
+		return &Error{Msg: invalid.Msg, Unknown: invalid.Unknown}
 	}
 	return err
 }
@@ -981,7 +994,7 @@ func (e *Exchange) importAPIKeys(tx *sql.Tx, stats map[string]*counts, list func
 		if !ok {
 			return fail("Invalid field: api_keys")
 		}
-		merged, err := route.MergeOptions(route.KeySpec, options)
+		merged, err := route.MergeOptions(route.KeySpec, options, nil)
 		if err != nil {
 			return fail("Invalid field: api_keys")
 		}
@@ -1654,34 +1667,6 @@ func nonNilStrings(list []string) []string {
 		return []string{}
 	}
 	return list
-}
-
-func wireTargets(targets []route.Target) []map[string]any {
-	out := make([]map[string]any, 0, len(targets))
-	for _, t := range targets {
-		if t.Route != "" {
-			out = append(out, map[string]any{
-				"route":    t.Route,
-				"weight":   t.Weight,
-				"priority": t.Priority,
-				"enabled":  t.Enabled,
-			})
-			continue
-		}
-		var ref any
-		if t.ModelRef != nil {
-			ref = []string{t.ModelRef[0], t.ModelRef[1]}
-		}
-		out = append(out, map[string]any{
-			"credential":     t.Credential,
-			"upstream_model": t.UpstreamModel,
-			"model_ref":      ref,
-			"weight":         t.Weight,
-			"priority":       t.Priority,
-			"enabled":        t.Enabled,
-		})
-	}
-	return out
 }
 
 func scopeToMap(scopeType, a, b string) (map[string]any, bool) {

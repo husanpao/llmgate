@@ -20,8 +20,10 @@ import (
 	"github.com/husanpao/llmgate/internal/buildinfo"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
+	"github.com/husanpao/llmgate/internal/credential"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/platform/secret"
+	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/server"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
@@ -95,6 +97,8 @@ func run() error {
 	}()
 
 	exchangeSvc := exchange.New(db, keyring, cfg)
+	routeSvc := routeadmin.New(db)
+	credentialSvc := credential.New(db, keyring)
 
 	svc := auth.New(db,
 		auth.WithTTL(func() int64 { return cfg.Int("session_ttl_ms") }),
@@ -119,15 +123,17 @@ func run() error {
 	}
 
 	srv, err := server.New(server.Options{
-		Config:   cfg,
-		Store:    db,
-		Auth:     svc,
-		Logs:     writer,
-		Exchange: exchangeSvc,
-		Metrics:  registry,
-		Version:  buildinfo.Version,
-		Commit:   buildinfo.Commit,
-		Logger:   logger,
+		Config:      cfg,
+		Store:       db,
+		Auth:        svc,
+		Logs:        writer,
+		Exchange:    exchangeSvc,
+		Routes:      routeSvc,
+		Credentials: credentialSvc,
+		Metrics:     registry,
+		Version:     buildinfo.Version,
+		Commit:      buildinfo.Commit,
+		Logger:      logger,
 	})
 	if err != nil {
 		return err

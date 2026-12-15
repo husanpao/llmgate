@@ -20,7 +20,9 @@ import (
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
+	"github.com/husanpao/llmgate/internal/credential"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 	"github.com/husanpao/llmgate/internal/webui"
@@ -28,15 +30,17 @@ import (
 
 // Options are the server dependencies.
 type Options struct {
-	Config   *config.Resolver
-	Store    *sqlite.DB
-	Auth     *auth.Service
-	Logs     *logs.Writer
-	Exchange *exchange.Exchange
-	Metrics  *metrics.Registry
-	Version  string
-	Commit   string
-	Logger   *slog.Logger
+	Config      *config.Resolver
+	Store       *sqlite.DB
+	Auth        *auth.Service
+	Logs        *logs.Writer
+	Exchange    *exchange.Exchange
+	Routes      *routeadmin.Service
+	Credentials *credential.Service
+	Metrics     *metrics.Registry
+	Version     string
+	Commit      string
+	Logger      *slog.Logger
 }
 
 // Server owns the listeners.
@@ -89,15 +93,17 @@ func Router(opts Options) http.Handler {
 
 func router(opts Options, log *slog.Logger) http.Handler {
 	a := api.New(api.Options{
-		Config:   opts.Config,
-		Store:    opts.Store,
-		Auth:     opts.Auth,
-		Logs:     opts.Logs,
-		Exchange: opts.Exchange,
-		Metrics:  opts.Metrics,
-		Version:  opts.Version,
-		Commit:   opts.Commit,
-		Logger:   log,
+		Config:      opts.Config,
+		Store:       opts.Store,
+		Auth:        opts.Auth,
+		Logs:        opts.Logs,
+		Exchange:    opts.Exchange,
+		Routes:      opts.Routes,
+		Credentials: opts.Credentials,
+		Metrics:     opts.Metrics,
+		Version:     opts.Version,
+		Commit:      opts.Commit,
+		Logger:      log,
 	})
 	console := webui.Handler()
 
@@ -131,6 +137,17 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		r.Post("/api/keys", a.CreateKey)
 		r.Put("/api/keys/{id}", a.UpdateKey)
 		r.Delete("/api/keys/{id}", a.DeleteKey)
+		r.Get("/api/routes", a.ListRoutes)
+		r.Post("/api/routes", a.CreateRoute)
+		r.Get("/api/routes/{name}", a.GetRoute)
+		r.Put("/api/routes/{name}", a.UpdateRoute)
+		r.Delete("/api/routes/{name}", a.DeleteRoute)
+		r.Get("/api/credentials", a.ListCredentials)
+		r.Post("/api/credentials", a.CreateCredential)
+		r.Post("/api/credentials/from-provider", a.CredentialFromProvider)
+		r.Get("/api/credentials/{id}", a.GetCredential)
+		r.Put("/api/credentials/{id}", a.UpdateCredential)
+		r.Delete("/api/credentials/{id}", a.DeleteCredential)
 		r.Get("/api/settings", a.Settings)
 		r.Put("/api/settings/{key}", a.UpdateSetting)
 		r.Get("/api/logs", a.ListLogs)

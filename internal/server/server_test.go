@@ -15,8 +15,10 @@ import (
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
+	"github.com/husanpao/llmgate/internal/credential"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/platform/secret"
+	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 	"github.com/husanpao/llmgate/internal/webui"
@@ -60,15 +62,17 @@ func newTestEnv(t *testing.T, consoleAuth bool) *testEnv {
 	})
 	t.Cleanup(func() { _ = writer.Close() })
 	handler := Router(Options{
-		Config:   cfg,
-		Store:    db,
-		Auth:     svc,
-		Logs:     writer,
-		Exchange: exchange.New(db, keyring, cfg),
-		Metrics:  registry,
-		Version:  "1.7.4",
-		Commit:   "dev",
-		Logger:   slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Config:      cfg,
+		Store:       db,
+		Auth:        svc,
+		Logs:        writer,
+		Exchange:    exchange.New(db, keyring, cfg),
+		Routes:      routeadmin.New(db),
+		Credentials: credential.New(db, keyring),
+		Metrics:     registry,
+		Version:     "1.7.4",
+		Commit:      "dev",
+		Logger:      slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
@@ -131,6 +135,15 @@ func decode(t *testing.T, body string) map[string]any {
 	var out map[string]any
 	if err := json.Unmarshal([]byte(body), &out); err != nil {
 		t.Fatalf("invalid JSON %q: %v", body, err)
+	}
+	return out
+}
+
+func decodeArray(t *testing.T, body string) []any {
+	t.Helper()
+	var out []any
+	if err := json.Unmarshal([]byte(body), &out); err != nil {
+		t.Fatalf("invalid JSON array %q: %v", body, err)
 	}
 	return out
 }
@@ -455,9 +468,16 @@ func TestConsoleAuthRequiresAdmin(t *testing.T) {
 func TestUnimplementedAndUnknownEndpoints(t *testing.T) {
 	env := newTestEnv(t, false)
 
-	status, _, body := env.do(t, http.MethodGet, "/api/routes", nil)
+	status, _, body := env.do(t, http.MethodGet, "/api/catalog/providers", nil)
 	if status != 501 || errCode(t, body) != "not_implemented" {
 		t.Fatalf("documented but unimplemented: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/routes", nil)
+	if status != 200 {
+		t.Fatalf("routes list: %d %s", status, body)
+	}
+	if list := decodeArray(t, body); len(list) != 0 {
+		t.Fatalf("routes list must start empty: %s", body)
 	}
 	status, _, body = env.do(t, http.MethodGet, "/api/nope", nil)
 	if status != 404 || errCode(t, body) != "not_found" {
@@ -546,5 +566,128 @@ func TestChangePasswordInvalidatesSession(t *testing.T) {
 	}
 	if _, _, err := env.auth.Login("admin", "newpassword", ""); err != nil {
 		t.Fatalf("new password rejected: %v", err)
+	}
+}
+
+func TestRoutesAndCredentialsCRUD(t *testing.T) {
+	env := newTestEnv(t, false)
+
+	status, _, body := env.do(t, http.MethodPost, "/api/credentials", map[string]any{
+		"name": "openai", "protocol": "openai", "base_url": "https://api.openai.com/v1",
+		"api_key": "sk-secret-12345678", "headers": map[string]any{"X-Test": "1"},
+	})
+	if status != 200 {
+		t.Fatalf("create credential: %d %s", status, body)
+	}
+	cred := decode(t, body)
+	credID, _ := cred["id"].(string)
+	if credID == "" || cred["api_key_hint"] != "...5678" || cred["provider"] != nil {
+		t.Fatalf("credential payload: %s", body)
+	}
+	headers, _ := cred["headers"].(map[string]any)
+	if headers["x-test"] != "1" {
+		t.Fatalf("headers must be lowercased: %s", body)
+	}
+	if opts, _ := cred["options"].(map[string]any); len(opts) != 0 {
+		t.Fatalf("options must default to {}: %s", body)
+	}
+
+	// Deep option validation on credentials.
+	status, _, body = env.do(t, http.MethodPut, "/api/credentials/"+credID,
+		map[string]any{"options": map[string]any{"plan": map[string]any{"kind": "glm", "reserve_pct": 90}}})
+	if status != 200 {
+		t.Fatalf("valid plan: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPut, "/api/credentials/"+credID,
+		map[string]any{"options": map[string]any{"plan": map[string]any{"kind": "nope"}}})
+	if status != 400 || !strings.Contains(body, "Invalid field: options.plan") {
+		t.Fatalf("invalid plan: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPut, "/api/credentials/"+credID,
+		map[string]any{"options": map[string]any{"balance": map[string]any{"kind": "deepseek", "alert_below": -1}}})
+	if status != 400 || !strings.Contains(body, "Invalid field: options.balance") {
+		t.Fatalf("invalid balance: %d %s", status, body)
+	}
+
+	status, _, body = env.do(t, http.MethodPost, "/api/routes", map[string]any{
+		"name":    "gpt-4o",
+		"targets": []any{map[string]any{"credential": credID, "upstream_model": "gpt-4o"}},
+		"options": map[string]any{"strategy": "usage"},
+	})
+	if status != 200 {
+		t.Fatalf("create route: %d %s", status, body)
+	}
+	route := decode(t, body)
+	if route["name"] != "gpt-4o" || route["access"] != "all" || route["enabled"] != true {
+		t.Fatalf("route payload: %s", body)
+	}
+	if aliases, _ := route["aliases"].([]any); len(aliases) != 0 {
+		t.Fatalf("aliases must default to []: %s", body)
+	}
+
+	// Partial update keeps the earlier options.
+	status, _, body = env.do(t, http.MethodPut, "/api/routes/gpt-4o",
+		map[string]any{"options": map[string]any{"loop_guard": true}})
+	if status != 200 {
+		t.Fatalf("partial update: %d %s", status, body)
+	}
+	opts, _ := decode(t, body)["options"].(map[string]any)
+	if opts["strategy"] != "usage" || opts["loop_guard"] != true {
+		t.Fatalf("options must be merged: %s", body)
+	}
+
+	// Misplaced extension settings are rejected, not dropped (English message
+	// when the caller asks for it).
+	status, _, body = env.do(t, http.MethodPost, "/api/routes?lang=en", map[string]any{
+		"name":    "bad",
+		"targets": []any{map[string]any{"credential": credID, "upstream_model": "m"}},
+		"rules":   []any{},
+	})
+	if status != 400 || !strings.Contains(body, "Unknown top-level fields: rules") {
+		t.Fatalf("unknown fields: %d %s", status, body)
+	}
+
+	// Alias conflicts use the reference message.
+	status, _, body = env.do(t, http.MethodPost, "/api/routes", map[string]any{
+		"name":    "a",
+		"targets": []any{map[string]any{"credential": credID, "upstream_model": "m"}},
+		"aliases": []any{"shared"},
+	})
+	if status != 200 {
+		t.Fatalf("route a: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPost, "/api/routes", map[string]any{
+		"name":    "b",
+		"targets": []any{map[string]any{"credential": credID, "upstream_model": "m"}},
+	})
+	if status != 200 {
+		t.Fatalf("route b: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPost, "/api/routes", map[string]any{
+		"name":    "c",
+		"targets": []any{map[string]any{"credential": credID, "upstream_model": "m"}},
+		"aliases": []any{"shared"},
+	})
+	if status != 400 || !strings.Contains(body, "Alias already used by a route or another alias: shared") {
+		t.Fatalf("alias conflict: %d %s", status, body)
+	}
+
+	// A referenced route and a referenced credential cannot be deleted.
+	status, _, body = env.do(t, http.MethodDelete, "/api/routes/gpt-4o", nil)
+	if status != 200 {
+		t.Fatalf("delete route: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodDelete, "/api/credentials/"+credID, nil)
+	if status != 400 || !strings.Contains(body, "In use by: a, b") {
+		t.Fatalf("credential in use: %d %s", status, body)
+	}
+	for _, name := range []string{"a", "b"} {
+		if status, _, body := env.do(t, http.MethodDelete, "/api/routes/"+name, nil); status != 200 {
+			t.Fatalf("delete route %s: %d %s", name, status, body)
+		}
+	}
+	status, _, body = env.do(t, http.MethodDelete, "/api/credentials/"+credID, nil)
+	if status != 200 {
+		t.Fatalf("delete credential: %d %s", status, body)
 	}
 }
