@@ -84,6 +84,17 @@ func (g *Guard) Success(username, ip string) {
 	delete(g.entries, guardKey(username, ip))
 }
 
+// Count reports the failures recorded inside the current window.
+func (g *Guard) Count(username, ip string) int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	e, ok := g.entries[guardKey(username, ip)]
+	if !ok || g.now() >= e.since+guardWindowMS {
+		return 0
+	}
+	return e.count
+}
+
 // Reset drops all state (tests).
 func (g *Guard) Reset() {
 	g.mu.Lock()

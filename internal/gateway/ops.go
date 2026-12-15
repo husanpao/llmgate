@@ -4,10 +4,14 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"math"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
+	"github.com/husanpao/llmgate/internal/middleware"
+	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/store/logs"
 )
@@ -58,6 +62,58 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 	state.route = model
 	state.tags = mergeTags(r.Header.Get("x-litegate-tags"), nil, key.Tags)
 	stripTags(body)
+	op := opForPath(path)
+
+	// Middleware on_request applies to every chat kind; count_tokens and
+	// systemone skip it (lg_web_llm:call/4).
+	mwRoute := model
+	var routeOpts map[string]any
+	if rr, _, ok := h.routes.Match(model); ok {
+		mwRoute = rr.Name
+		routeOpts = rr.Options
+	}
+	if h.mw != nil && op != "count_tokens" && op != "systemone" {
+		run := h.mw.BeginRun(mwRoute, middleware.Context{
+			Route: mwRoute, Model: model, Format: state.format.String(),
+			Client: state.client, KeyName: key.Name, Tags: state.tags,
+		})
+		if h.mw.Has(run, "on_request") {
+			res := h.mw.Request(run, body)
+			if res.RejectStatus != 0 {
+				h.fail(w, state, body, &APIError{Status: res.RejectStatus,
+					Type: middlewareErrorType(res.RejectStatus), Message: res.RejectMessage}, false)
+				return
+			}
+			if res.Changed {
+				body = res.Body
+				if next, ok := body["model"].(string); ok && next != "" {
+					model = next
+					state.model = next
+				}
+			}
+		}
+		state.mwRun = run
+	}
+
+	// Redaction covers chat and count_tokens; other kinds never redact.
+	if h.redact != nil && op == "count_tokens" && h.redactEnabled(key, routeOpts) {
+		engine := h.redact.Engine()
+		reverse := map[string]string{}
+		stats := redact.NewStats()
+		body = h.scanBody(engine, body, map[string]string{}, reverse, &stats)
+		if blocked := stats.BlockedKinds(); len(blocked) > 0 {
+			h.fail(w, state, body, &APIError{Status: http.StatusBadRequest,
+				Type: "invalid_request_error",
+				Message: "Request blocked by the redaction policy (types: " +
+					strings.Join(blocked, ", ") + ")"}, false)
+			return
+		}
+		state.redactReverse = reverse
+		state.redaction = stats.Summary(engine)
+		if state.redaction == nil {
+			state.redactReverse = nil
+		}
+	}
 
 	res, err := h.routes.Resolve(key, model)
 	if err != nil {
@@ -84,7 +140,6 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func() { release(state.usage) }()
 
-	op := opForPath(path)
 	wantProtocol := "openai"
 	if op == "count_tokens" {
 		wantProtocol = "anthropic"
@@ -110,11 +165,27 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 	}
 
 	upstreamPath := opsPath(op, path)
+	imageFormat := "url"
+	if v, ok := body["response_format"].(string); ok && v == "b64_json" {
+		imageFormat = "base64"
+	}
 	var lastErr *upstreamError
 	for i, cand := range filtered {
 		reqBody := cloneBody(body)
 		reqBody["model"] = cand.UpstreamModel
-		status, respBody, contentType, upErr := h.postRaw(r, cand, op, upstreamPath, reqBody, state.format)
+		candPath := upstreamPath
+		minimax := op == "images" && mediaAPI(cand) == "minimax"
+		if minimax {
+			reqBody = minimaxImageRequest(body, cand.UpstreamModel)
+			candPath = "/image_generation"
+		}
+		status, respBody, contentType, upErr := h.postRaw(r, cand, op, candPath, reqBody, state.format)
+		if upErr == nil && status >= 200 && status < 300 && minimax {
+			respBody, contentType, upErr = minimaxImageResponse(respBody, imageFormat)
+			if upErr != nil {
+				status = upErr.Status
+			}
+		}
 		if upErr != nil {
 			lastErr = upErr
 			h.settle(upErr, cand)
@@ -136,7 +207,7 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 			}
 			w.WriteHeader(status)
 			if len(respBody) > 0 {
-				_, _ = w.Write(respBody)
+				_, _ = w.Write(redact.RestoreJSON(respBody, state.redactReverse))
 			}
 			h.record(state, body, "")
 			return
@@ -303,4 +374,124 @@ func writeJSONBody(w http.ResponseWriter, status int, body map[string]any) {
 	w.Header().Set("content-type", "application/json")
 	w.WriteHeader(status)
 	_, _ = w.Write(data)
+}
+
+// mediaAPI selects the media dialect from the credential options (lg_media).
+func mediaAPI(cand routing.Candidate) string {
+	if v, ok := cand.Credential.Options["media_api"].(string); ok && v == "minimax" {
+		return "minimax"
+	}
+	return "openai"
+}
+
+// minimaxImageRequest converts an OpenAI image request to MiniMax's dialect.
+func minimaxImageRequest(body map[string]any, model string) map[string]any {
+	format := "url"
+	if v, ok := body["response_format"].(string); ok && v == "b64_json" {
+		format = "base64"
+	}
+	n := any(1)
+	if v, ok := body["n"]; ok && v != nil {
+		n = v
+	}
+	prompt := ""
+	if v, ok := body["prompt"].(string); ok {
+		prompt = v
+	}
+	out := map[string]any{
+		"model": model, "prompt": prompt, "n": n,
+		"aspect_ratio": aspectRatio(body["size"]), "response_format": format,
+	}
+	return out
+}
+
+// aspectRatio maps an OpenAI size to the closest MiniMax aspect ratio.
+func aspectRatio(size any) string {
+	s, ok := size.(string)
+	if !ok {
+		return "1:1"
+	}
+	parts := strings.Split(strings.ToLower(s), "x")
+	if len(parts) != 2 {
+		return "1:1"
+	}
+	w, errW := strconv.Atoi(strings.TrimSpace(parts[0]))
+	h, errH := strconv.Atoi(strings.TrimSpace(parts[1]))
+	if errW != nil || errH != nil || w <= 0 || h <= 0 {
+		return "1:1"
+	}
+	ratio := float64(w) / float64(h)
+	best := "1:1"
+	bestDelta := 1.0
+	for _, item := range []struct {
+		name  string
+		ratio float64
+	}{
+		{"1:1", 1}, {"16:9", 16.0 / 9}, {"4:3", 4.0 / 3}, {"3:2", 1.5},
+		{"2:3", 2.0 / 3}, {"3:4", 0.75}, {"9:16", 9.0 / 16}, {"21:9", 21.0 / 9},
+	} {
+		delta := math.Abs(item.ratio - ratio)
+		if delta < bestDelta {
+			best, bestDelta = item.name, delta
+		}
+	}
+	return best
+}
+
+// minimaxImageResponse converts MiniMax's reply to the OpenAI shape and maps
+// the business error carried inside a 200 response.
+func minimaxImageResponse(data []byte, format string) ([]byte, string, *upstreamError) {
+	var doc map[string]any
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return nil, "", badResponseError("Upstream response is not valid JSON")
+	}
+	if base, ok := doc["base_resp"].(map[string]any); ok {
+		if code, ok := asInt(base["status_code"]); ok && code != 0 {
+			msg, _ := base["status_msg"].(string)
+			upErr := minimaxError(code, msg)
+			return nil, "", upErr
+		}
+	}
+	inner, _ := doc["data"].(map[string]any)
+	items := []any{}
+	if format == "base64" {
+		for _, raw := range asList(inner["image_base64"]) {
+			items = append(items, map[string]any{"b64_json": raw})
+		}
+	} else {
+		for _, raw := range asList(inner["image_urls"]) {
+			items = append(items, map[string]any{"url": raw})
+		}
+	}
+	out, err := encodeJSON(map[string]any{
+		"created": time.Now().Unix(),
+		"data":    items,
+	})
+	if err != nil {
+		return nil, "", badResponseError("Upstream response encoding failed")
+	}
+	return out, "application/json", nil
+}
+
+// minimaxError maps a MiniMax business code to an upstream error
+// (lg_media:minimax_error/2).
+func minimaxError(code int, message string) *upstreamError {
+	status := http.StatusBadGateway
+	switch code {
+	case 1004:
+		status = http.StatusUnauthorized
+	case 1008:
+		status = http.StatusPaymentRequired
+	case 1002, 1039, 2056:
+		status = http.StatusTooManyRequests
+	case 2013, 1026:
+		status = http.StatusBadRequest
+	}
+	raw, _ := json.Marshal(map[string]any{"error": map[string]any{"message": message, "code": code}})
+	return classifyHTTP(status, raw)
+}
+
+func asList(v any) []any {
+	list, _ := v.([]any)
+	return list
 }

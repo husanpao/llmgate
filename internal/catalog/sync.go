@@ -159,6 +159,12 @@ func (s *Service) saveStatus(state map[string]any, source string, start int64) {
 	if err := s.writeStatus(out); err != nil {
 		s.log.Warn("catalog status write failed", "error", err)
 	}
+	s.cbMu.RLock()
+	cb := s.onSync
+	s.cbMu.RUnlock()
+	if cb != nil {
+		cb(out)
+	}
 }
 
 func (s *Service) storedStatus() (map[string]any, bool) {

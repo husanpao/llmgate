@@ -65,6 +65,7 @@ type Service struct {
 
 	cbMu        sync.RWMutex
 	onRecovered func(credID string)
+	onStatus    func(credID, name string, windows []map[string]any)
 }
 
 type entry struct {
@@ -270,6 +271,14 @@ func (s *Service) OnRecovered(f func(credID string)) {
 	s.cbMu.Unlock()
 }
 
+// OnStatus registers a callback receiving the windows of every successful
+// quota query (the plan_quota alert hook). It may be nil.
+func (s *Service) OnStatus(f func(credID, name string, windows []map[string]any)) {
+	s.cbMu.Lock()
+	s.onStatus = f
+	s.cbMu.Unlock()
+}
+
 func (s *Service) poll() {
 	creds, err := s.db.ListCredentials()
 	if err != nil {
@@ -433,6 +442,27 @@ func (s *Service) fetchAndStore(cp credPlan) {
 			cb(cp.cred.ID)
 		}
 	}
+	if err == nil {
+		s.cbMu.RLock()
+		cb := s.onStatus
+		s.cbMu.RUnlock()
+		if cb != nil {
+			cb(cp.cred.ID, cp.cred.Name, windowMaps(e.windows))
+		}
+	}
+}
+
+// windowMaps renders quota windows for the alert hook.
+func windowMaps(windows []Window) []map[string]any {
+	out := make([]map[string]any, 0, len(windows))
+	for _, w := range windows {
+		item := map[string]any{"name": w.Name, "used_pct": w.UsedPct}
+		if w.ResetsAt != nil {
+			item["resets_at"] = *w.ResetsAt
+		}
+		out = append(out, item)
+	}
+	return out
 }
 
 func (e *entry) statusMap() map[string]any {

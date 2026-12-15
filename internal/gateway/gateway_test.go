@@ -12,11 +12,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/husanpao/llmgate/internal/alerts"
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/middleware"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/platform/secret"
+	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/store/logs"
@@ -33,6 +36,9 @@ type testEnv struct {
 	client     *http.Client
 	routeTable *routing.Table
 	logs       *logs.Writer
+	mw         *middleware.Service
+	redactSvc  *redact.Service
+	alertsSvc  *alerts.Service
 }
 
 func newTestEnv(t *testing.T) *testEnv {
@@ -62,20 +68,26 @@ func newTestEnv(t *testing.T) *testEnv {
 	routes := routeadmin.New(db)
 	creds.SetOnChange(routeTable.Invalidate)
 	routes.SetOnChange(routeTable.Invalidate)
+	mw := middleware.New(db, cfg, nil)
+	redactSvc := redact.New(cfg)
+	alertsSvc := alerts.New(db, keyring, nil)
 	h := New(Deps{
 		Config: cfg, Auth: authSvc, Keyring: keyring, Routes: routeTable,
 		Logs: writer, Metrics: registry,
-		Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Logger:     slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Middleware: mw, Redact: redactSvc, Alerts: alertsSvc,
 	})
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/chat/completions", h.ChatCompletions)
 	mux.HandleFunc("/v1/messages", h.Messages)
 	mux.HandleFunc("/v1/responses", h.Responses)
 	mux.HandleFunc("/v1/models", h.Models)
+	mux.HandleFunc("/v1/", h.Ops)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return &testEnv{url: srv.URL, key: plain, db: db, auth: authSvc, creds: creds, routes: routes,
-		client: srv.Client(), routeTable: routeTable, logs: writer}
+		client: srv.Client(), routeTable: routeTable, logs: writer, mw: mw,
+		redactSvc: redactSvc, alertsSvc: alertsSvc}
 }
 
 // addRoute creates a credential and a route pointing at the mock upstream.

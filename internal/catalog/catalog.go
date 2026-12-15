@@ -40,6 +40,17 @@ type Service struct {
 	log *slog.Logger
 
 	mu sync.Mutex // held by Sync and Import
+
+	cbMu   sync.RWMutex
+	onSync func(status map[string]any)
+}
+
+// OnSync registers a callback invoked after every status write (the
+// catalog_sync_failed alert hook).
+func (s *Service) OnSync(f func(status map[string]any)) {
+	s.cbMu.Lock()
+	s.onSync = f
+	s.cbMu.Unlock()
 }
 
 // New returns a service over db. Background synchronisation is opt-in via Start.

@@ -3,6 +3,7 @@ package redact
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"sort"
@@ -46,6 +47,37 @@ func (s Stats) Map() map[string]any {
 // Empty reports whether nothing matched.
 func (s Stats) Empty() bool {
 	return len(s.Types) == 0 && len(s.Warned) == 0 && len(s.Blocked) == 0
+}
+
+// Summary renders the per-request log document, adding the group totals
+// (lg_redact:summary/2). It returns nil when nothing matched.
+func (s Stats) Summary(e *Engine) map[string]any {
+	if s.Empty() {
+		return nil
+	}
+	out := s.Map()
+	groups := map[string]int64{}
+	for kind, n := range s.Types {
+		groups[e.Groups[kind]] += n
+	}
+	for kind, n := range s.Warned {
+		groups[e.Groups[kind]] += n
+	}
+	out["groups"] = groups
+	return out
+}
+
+// BlockedKinds lists the blocked types in ascending order.
+func (s Stats) BlockedKinds() []string {
+	if len(s.Blocked) == 0 {
+		return nil
+	}
+	out := make([]string, 0, len(s.Blocked))
+	for kind := range s.Blocked {
+		out = append(out, kind)
+	}
+	sort.Strings(out)
+	return out
 }
 
 type detector struct {
@@ -439,4 +471,69 @@ func Restore(text string, reverse map[string]string) string {
 		text = strings.ReplaceAll(text, k, reverse[k])
 	}
 	return text
+}
+
+// skipKeys are document keys whose values are upstream-signed or inline data
+// and must not be rewritten (lg_redact ?SKIP_KEYS).
+var skipKeys = map[string]bool{"signature": true, "encrypted_content": true, "data": true}
+
+// ScanValue walks a decoded JSON document and rewrites every string, skipping
+// signed content and data: URLs. It mirrors lg_redact:scan/2.
+func (e *Engine) ScanValue(v any, forward, reverse map[string]string, stats *Stats) any {
+	switch x := v.(type) {
+	case map[string]any:
+		if t, ok := x["type"].(string); ok && (t == "thinking" || t == "redacted_thinking") {
+			return x
+		}
+		out := make(map[string]any, len(x))
+		for k, item := range x {
+			if skipKeys[k] {
+				out[k] = item
+				continue
+			}
+			out[k] = e.ScanValue(item, forward, reverse, stats)
+		}
+		return out
+	case []any:
+		out := make([]any, 0, len(x))
+		for _, item := range x {
+			out = append(out, e.ScanValue(item, forward, reverse, stats))
+		}
+		return out
+	case string:
+		if strings.HasPrefix(x, "data:") {
+			return x
+		}
+		return e.ScanText(x, forward, reverse, stats)
+	default:
+		return v
+	}
+}
+
+// RestoreJSON replaces placeholders inside a JSON document with the JSON-escaped
+// original values (lg_redact:restore_json/2).
+func RestoreJSON(data []byte, reverse map[string]string) []byte {
+	if len(reverse) == 0 || !strings.Contains(string(data), "[[LG_") {
+		return data
+	}
+	text := string(data)
+	for ph, value := range reverse {
+		if !strings.Contains(text, ph) {
+			continue
+		}
+		encoded, err := jsonMarshalString(value)
+		if err != nil {
+			continue
+		}
+		text = strings.ReplaceAll(text, ph, encoded)
+	}
+	return []byte(text)
+}
+
+func jsonMarshalString(value string) (string, error) {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return "", err
+	}
+	return string(raw[1 : len(raw)-1]), nil
 }

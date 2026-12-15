@@ -69,6 +69,7 @@ type Options struct {
 type Server struct {
 	cfg  *config.Resolver
 	log  *slog.Logger
+	logs *logs.Writer
 	main *http.Server
 	tls  *http.Server
 
@@ -85,8 +86,9 @@ func New(opts Options) (*Server, error) {
 	handler := router(opts, log)
 
 	s := &Server{
-		cfg: opts.Config,
-		log: log,
+		cfg:  opts.Config,
+		log:  log,
+		logs: opts.Logs,
 	}
 	// idle_timeout must stay above the upstream timeout: a non-streaming
 	// request keeps the connection quiet while waiting for the upstream.
@@ -176,6 +178,26 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	})
 
 	alertsSvc := alerts.New(opts.Store, opts.Keyring, log)
+	if opts.Plans != nil {
+		opts.Plans.OnStatus(func(credID, name string, windows []map[string]any) {
+			alertsSvc.PlanStatus(credID, name, windows)
+		})
+	}
+	if opts.Balance != nil {
+		opts.Balance.OnStatus(func(credID, name string, amount float64, currency string, alertBelow float64) {
+			alertsSvc.BalanceStatus(credID, name, amount, currency, alertBelow)
+		})
+	}
+	if opts.Catalog != nil {
+		opts.Catalog.OnSync(func(status map[string]any) {
+			if status["status"] != "error" {
+				return
+			}
+			msg, _ := status["error"].(string)
+			at, _ := status["at"].(int64)
+			alertsSvc.CatalogFailed(msg, at, status["source"])
+		})
+	}
 	backupSvc := backup.New(backup.Options{
 		Config: opts.Config, Store: opts.Store, Logger: log,
 		Export: func(passphrase string) (map[string]any, error) {
@@ -418,6 +440,16 @@ func (s *Server) Run(ctx context.Context) error {
 	}
 	s.clearLn = netutil.LimitListener(ln, int(s.cfg.Int("http_max_connections")))
 	s.log.Info("LiteGate listening", "bind", bind, "port", port)
+
+	// Logs written by earlier builds carry no session identity; derive it once
+	// the listener is up so /api/sessions shows the traffic already stored.
+	if s.logs != nil {
+		go func() {
+			if err := s.logs.BackfillSessions(); err != nil {
+				s.log.Warn("session backfill failed", "error", err)
+			}
+		}()
+	}
 
 	errCh := make(chan error, 2)
 	go func() {

@@ -343,7 +343,7 @@ func (h *Handler) pump(ctx context.Context, resp *http.Response, cancel context.
 
 	frames := h.finishStream(st, body, protoStream, responses, native, false)
 	if len(frames) > 0 {
-		_ = sw.write(frames)
+		_ = sw.write(st.restoreFrames(frames))
 	}
 	st.status = 200
 	h.record(st, body, streamText(protoStream, native))
@@ -385,6 +385,9 @@ func (h *Handler) relayEvents(events []sse.Event, st *pstream.Stream, rs *respSt
 			frames = append(frames, out...)
 		}
 		h.noteTTFT(state, st.OutputStarted())
+	}
+	if state != nil {
+		frames = state.restoreFrames(frames)
 	}
 	return frames, nil
 }

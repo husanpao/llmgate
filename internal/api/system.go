@@ -25,6 +25,14 @@ func (a *API) Login(w http.ResponseWriter, r *http.Request) {
 	}
 	token, user, err := a.auth.Login(username, password, clientIP(r))
 	if err != nil {
+		// Brute-force alert: fired once the per-user/IP cooldown begins
+		// (lg_login_guard → lg_alert:login_brute_force/3).
+		if a.alerts != nil {
+			ip := clientIP(r)
+			if n := a.auth.Guard().Count(username, ip); n >= 3 {
+				a.alerts.LoginFailure(username, ip, n)
+			}
+		}
 		a.fail(w, err)
 		return
 	}

@@ -57,6 +57,7 @@ type Service struct {
 	cbMu        sync.RWMutex
 	onEmpty     func(credID string)
 	onRecovered func(credID string)
+	onStatus    func(credID, name string, amount float64, currency string, alertBelow float64)
 }
 
 type flight struct {
@@ -400,8 +401,9 @@ func (s *Service) fetchAndStore(cb credBalance) {
 		return
 	}
 	var onEmpty, onRecovered func(string)
+	var onStatus func(string, string, float64, string, float64)
 	s.cbMu.RLock()
-	onEmpty, onRecovered = s.onEmpty, s.onRecovered
+	onEmpty, onRecovered, onStatus = s.onEmpty, s.onRecovered, s.onStatus
 	s.cbMu.RUnlock()
 	if *st.Amount <= 0 {
 		if onEmpty != nil {
@@ -410,6 +412,20 @@ func (s *Service) fetchAndStore(cb credBalance) {
 	} else if onRecovered != nil {
 		onRecovered(cb.cred.ID)
 	}
+	if onStatus != nil {
+		if below, ok := number(cb.opt["alert_below"]); ok {
+			currency, _ := derefString(st.Currency).(string)
+			onStatus(cb.cred.ID, cb.cred.Name, *st.Amount, currency, below)
+		}
+	}
+}
+
+// OnStatus registers a callback receiving every non-nil balance whose
+// credential declares alert_below (the balance_low alert hook).
+func (s *Service) OnStatus(f func(credID, name string, amount float64, currency string, alertBelow float64)) {
+	s.cbMu.Lock()
+	s.onStatus = f
+	s.cbMu.Unlock()
 }
 
 func (st *Status) statusMap() map[string]any {

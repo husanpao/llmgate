@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/husanpao/llmgate/internal/config"
 )
@@ -84,10 +85,30 @@ type Config struct {
 // Service resolves configuration from the setting store.
 type Service struct {
 	cfg *config.Resolver
+
+	mu     sync.Mutex
+	key    string
+	engine *Engine
 }
 
 // New builds the service.
 func New(cfg *config.Resolver) *Service { return &Service{cfg: cfg} }
+
+// Engine compiles (and caches) the engine for the current settings.
+func (s *Service) Engine() *Engine {
+	key := s.cfg.Str("redact_config") + "\x00" + s.cfg.Str("redact_pii") + "\x00" +
+		s.cfg.Str("redact_rules") + "\x00" + s.cfg.Str("redact_ner") + "\x00" +
+		s.cfg.Str("redact_ner_timeout_ms") + "\x00" + s.cfg.Str("redact_ner_on_fail")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.engine != nil && s.key == key {
+		return s.engine
+	}
+	_, cfg := s.Get()
+	s.engine = Build(cfg)
+	s.key = key
+	return s.engine
+}
 
 // Get returns (source, config): "saved" when redact_config parses, otherwise
 // "legacy" derived from the old settings.

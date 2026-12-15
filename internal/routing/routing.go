@@ -376,14 +376,56 @@ func (t *Table) Plan(res Resolution, maxAttempts int, strategy string) ([]Candid
 	if err != nil {
 		return nil, err
 	}
-	own := t.tiered(s, res.Route, res.Rest, 0, map[string]bool{res.Route.Name: true})
+	return t.planRoute(s, res.Route, res.Rest, maxAttempts), nil
+}
+
+// PlanWithRule applies a matched rule to the plan: a "use" rule puts that
+// route's candidates first (the matched route follows), a "skip" rule drops
+// candidates by credential id or nested route name
+// (lg_router:apply_rule/6).
+func (t *Table) PlanWithRule(res Resolution, decision RuleDecision, maxAttempts int) ([]Candidate, error) {
+	s, err := t.view()
+	if err != nil {
+		return nil, err
+	}
+	base := t.planRoute(s, res.Route, res.Rest, maxAttempts)
+	if !decision.Matched {
+		return base, nil
+	}
+	if decision.Use != "" && decision.Use != res.Route.Name {
+		if r2, ok := s.routes[decision.Use]; ok && r2.Enabled {
+			first := t.planRoute(s, r2, res.Rest, maxAttempts)
+			if len(first) > 0 {
+				base = dedupe(append(first, base...))
+				if maxAttempts > 0 && len(base) > maxAttempts {
+					base = base[:maxAttempts]
+				}
+			}
+		}
+	}
+	if len(decision.Skip) > 0 {
+		kept := make([]Candidate, 0, len(base))
+		for _, cand := range base {
+			if !containsString(decision.Skip, cand.Credential.ID) &&
+				!containsString(decision.Skip, cand.Route) {
+				kept = append(kept, cand)
+			}
+		}
+		base = kept
+	}
+	return base, nil
+}
+
+// planRoute builds one route's ordered candidates with its fallbacks.
+func (t *Table) planRoute(s *snapshot, r route.Route, rest string, maxAttempts int) []Candidate {
+	own := t.tiered(s, r, rest, 0, map[string]bool{r.Name: true})
 	all := own
-	for _, fb := range res.Route.Fallbacks {
+	for _, fb := range r.Fallbacks {
 		fr, ok := s.routes[fb]
 		if !ok || !fr.Enabled {
 			continue
 		}
-		all = append(all, t.tiered(s, fr, res.Rest, 0, map[string]bool{res.Route.Name: true, fb: true})...)
+		all = append(all, t.tiered(s, fr, rest, 0, map[string]bool{r.Name: true, fb: true})...)
 	}
 	all = dedupe(all)
 	// Plan quota exhausted targets cannot serve; normal targets come before
@@ -401,7 +443,16 @@ func (t *Table) Plan(res Resolution, maxAttempts int, strategy string) ([]Candid
 	if maxAttempts > 0 && len(all) > maxAttempts {
 		all = all[:maxAttempts]
 	}
-	return all, nil
+	return all
+}
+
+func containsString(list []string, want string) bool {
+	for _, s := range list {
+		if s == want {
+			return true
+		}
+	}
+	return false
 }
 
 const (

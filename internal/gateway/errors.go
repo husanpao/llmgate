@@ -377,20 +377,63 @@ func clientType(f Format, e *upstreamError) string {
 }
 
 // toAPIError renders one upstream failure for the client. The upstream message
-// is explained and the vendor code/param survive (lg_llm_error:render/5).
+// is explained; a same-protocol 4xx body of a request-level kind is forwarded
+// with only its message replaced, so the vendor code and param survive
+// (lg_llm_error:to_client/4 + keep/4). Other failures are rebuilt in the client
+// protocol shape, where only OpenAI carries code/param.
 func toAPIError(f Format, sameProtocol bool, e *upstreamError) *APIError {
-	_ = sameProtocol
+	msg := explainMessage(e)
+	if sameProtocol && e.UpstreamStatus >= 400 && e.UpstreamStatus < 500 &&
+		len(e.Body) > 0 && keepsBody(e.Kind) {
+		if raw, ok := keepBody(e.Body, msg); ok {
+			return &APIError{Status: e.Status, Type: clientType(f, e), Message: msg, Raw: raw}
+		}
+	}
 	api := &APIError{
 		Status:  e.Status,
 		Type:    clientType(f, e),
-		Message: explainMessage(e),
-		Code:    e.VendorCode,
-		Param:   e.Param,
+		Message: msg,
+	}
+	if f == FormatOpenAI {
+		api.Code = e.VendorCode
+		api.Param = e.Param
 	}
 	if e.RetryAfterMs > 0 {
 		api.RetryAfter = int((e.RetryAfterMs + 999) / 1000)
 	}
 	return api
+}
+
+// keepsBody lists the kinds whose same-protocol 4xx body is forwarded
+// (lg_llm_error:to_client/4 explained/4).
+func keepsBody(kind string) bool {
+	switch kind {
+	case "client", "rate_limit", "credit", "quota", "unserved":
+		return true
+	}
+	return false
+}
+
+// keepBody replaces error.message in an upstream error body of the client
+// protocol shape, leaving every other field untouched (lg_llm_error:keep/4).
+func keepBody(body []byte, msg string) ([]byte, bool) {
+	var doc map[string]any
+	if json.Unmarshal(body, &doc) != nil {
+		return nil, false
+	}
+	obj, ok := doc["error"].(map[string]any)
+	if !ok {
+		return nil, false
+	}
+	if _, ok := obj["message"].(string); !ok {
+		return nil, false
+	}
+	obj["message"] = msg
+	out, err := encodeJSON(doc)
+	if err != nil {
+		return nil, false
+	}
+	return out, true
 }
 
 // explainMessage renders lg_llm_explain:message/2's first line: the upstream

@@ -107,6 +107,17 @@ type Service struct {
 	mu   sync.Mutex
 	send chan notification
 	down map[string]int
+
+	// fired / plan / low deduplicate threshold events; catalogAt stamps the
+	// last failing sync that was reported.
+	fired     map[string]int64
+	plan      map[string]bool
+	low       map[string]bool
+	catalogAt int64
+
+	ruleMu     sync.RWMutex
+	cachedRule []Rule
+	ruleLoaded bool
 }
 
 type notification struct {
@@ -127,8 +138,44 @@ func New(db *sqlite.DB, keyring *secret.Keyring, log *slog.Logger) *Service {
 		client: &http.Client{Timeout: 10 * time.Second},
 		now:    func() int64 { return time.Now().UnixMilli() },
 		down:   map[string]int{},
+		fired:  map[string]int64{},
+		plan:   map[string]bool{},
+		low:    map[string]bool{},
 	}
+	s.refreshRules()
 	return s
+}
+
+// refreshRules reloads the in-memory rule snapshot used on hot paths.
+func (s *Service) refreshRules() {
+	rules, err := s.Rules()
+	if err != nil {
+		return
+	}
+	s.ruleMu.Lock()
+	s.cachedRule = rules
+	s.ruleLoaded = true
+	s.ruleMu.Unlock()
+}
+
+// rulesCached returns the enabled rules without touching the database.
+func (s *Service) rulesCached() []Rule {
+	s.ruleMu.RLock()
+	defer s.ruleMu.RUnlock()
+	if !s.ruleLoaded {
+		return nil
+	}
+	return s.cachedRule
+}
+
+// HasRules reports whether an event has at least one enabled rule.
+func (s *Service) HasRules(event string) bool {
+	for _, r := range s.rulesCached() {
+		if r.Enabled && r.Event == event {
+			return true
+		}
+	}
+	return false
 }
 
 // Start launches the delivery worker; it stops when ctx is done.
@@ -440,6 +487,7 @@ func (s *Service) CreateRule(in map[string]any) (Rule, error) {
 	if err := s.saveRule(r); err != nil {
 		return Rule{}, err
 	}
+	s.refreshRules()
 	return r, nil
 }
 
@@ -456,6 +504,7 @@ func (s *Service) UpdateRule(rid string, in map[string]any) (Rule, error) {
 	if err := s.saveRule(r); err != nil {
 		return Rule{}, err
 	}
+	s.refreshRules()
 	return r, nil
 }
 
@@ -464,8 +513,11 @@ func (s *Service) DeleteRule(rid string) error {
 	if _, err := s.rule(rid); err != nil {
 		return err
 	}
-	_, err := s.db.SQLDB().Exec(`DELETE FROM alert_rule WHERE id = ?`, rid)
-	return err
+	if _, err := s.db.SQLDB().Exec(`DELETE FROM alert_rule WHERE id = ?`, rid); err != nil {
+		return err
+	}
+	s.refreshRules()
+	return nil
 }
 
 func (s *Service) applyRule(r *Rule, in map[string]any, create bool) error {
@@ -574,12 +626,11 @@ func (s *Service) TestChannel(cid string) (bool, string, error) {
 
 // Notify queues one event notification if an enabled rule matches it.
 func (s *Service) Notify(event, level, title, text string, data map[string]any) {
-	rules, err := s.Rules()
-	if err != nil {
+	if !s.HasRules(event) {
 		return
 	}
 	channels := []string{}
-	for _, r := range rules {
+	for _, r := range s.rulesCached() {
 		if r.Enabled && r.Event == event {
 			channels = append(channels, r.Channels...)
 		}
@@ -604,11 +655,7 @@ func (s *Service) Notify(event, level, title, text string, data map[string]any) 
 
 // Threshold reports the first enabled rule threshold for an event.
 func (s *Service) Threshold(event string) (float64, bool) {
-	rules, err := s.Rules()
-	if err != nil {
-		return 0, false
-	}
-	for _, r := range rules {
+	for _, r := range s.rulesCached() {
 		if r.Enabled && r.Event == event && r.Threshold != nil {
 			return *r.Threshold, true
 		}
@@ -645,12 +692,8 @@ func (s *Service) TargetResult(credential, model, outcome, message string) {
 }
 
 func (s *Service) deliver(n notification) {
-	rules, err := s.Rules()
-	if err != nil {
-		return
-	}
 	targets := []string{}
-	for _, r := range rules {
+	for _, r := range s.rulesCached() {
 		if r.Enabled && r.Event == n.Event {
 			targets = append(targets, r.Channels...)
 		}

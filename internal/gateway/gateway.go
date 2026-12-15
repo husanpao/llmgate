@@ -28,6 +28,7 @@ import (
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routing"
+	"github.com/husanpao/llmgate/internal/session"
 	"github.com/husanpao/llmgate/internal/store"
 	"github.com/husanpao/llmgate/internal/store/logs"
 )
@@ -210,6 +211,18 @@ type requestState struct {
 	status        int
 	errKind       string
 	errMessage    string
+
+	// session is the conversation identity derived from the request
+	// (lg_session); newTurn marks the first request of a user turn.
+	session       string
+	sessionSource string
+	newTurn       bool
+
+	// mwRun is the route's middleware chain; redactReverse maps placeholders to
+	// the original values and redaction is the per-request log counters.
+	mwRun         *middleware.Run
+	redactReverse map[string]string
+	redaction     map[string]any
 }
 
 func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
@@ -251,6 +264,66 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 	state.tags = mergeTags(r.Header.Get("x-litegate-tags"), bodyTags(f, body), key.Tags)
 	stripTags(body)
 	state.stream = isStream(body)
+	// Session identity and turn detection drive rule routing, session affinity
+	// and the session summaries (lg_web_llm:call/4 + lg_session).
+	if sid, source, ok := session.ID(r.Header, body, key.ID); ok {
+		state.session = sid
+		state.sessionSource = source
+	}
+	state.newTurn = session.NewTurn(f.String(), body)
+
+	// Middleware on_request runs on the matched route before routing, like
+	// lg_web_llm:call/4; count_tokens and systemone never pass middleware.
+	mwRoute := model
+	var routeOpts map[string]any
+	if rr, _, ok := h.routes.Match(model); ok {
+		mwRoute = rr.Name
+		routeOpts = rr.Options
+	}
+	if h.mw != nil {
+		run := h.mw.BeginRun(mwRoute, middleware.Context{
+			Route: mwRoute, Model: model, Format: f.String(), Stream: state.stream,
+			Client: state.client, KeyName: key.Name, Tags: state.tags,
+		})
+		if h.mw.Has(run, "on_request") {
+			res := h.mw.Request(run, body)
+			if res.RejectStatus != 0 {
+				h.fail(w, state, body, &APIError{Status: res.RejectStatus,
+					Type: middlewareErrorType(res.RejectStatus), Message: res.RejectMessage}, state.stream)
+				return
+			}
+			if res.Changed {
+				body = res.Body
+				if next, ok := body["model"].(string); ok && next != "" {
+					model = next
+					state.model = next
+				}
+				state.stream = isStream(body)
+			}
+		}
+		state.mwRun = run
+	}
+
+	// Redaction opt-in: scope off / opt_in (key or route option) / all.
+	if h.redact != nil && h.redactEnabled(key, routeOpts) {
+		engine := h.redact.Engine()
+		forward := map[string]string{}
+		reverse := map[string]string{}
+		stats := redact.NewStats()
+		body = h.scanBody(engine, body, forward, reverse, &stats)
+		if blocked := stats.BlockedKinds(); len(blocked) > 0 {
+			h.fail(w, state, body, &APIError{Status: http.StatusBadRequest,
+				Type: "invalid_request_error",
+				Message: "Request blocked by the redaction policy (types: " +
+					strings.Join(blocked, ", ") + ")"}, state.stream)
+			return
+		}
+		state.redactReverse = reverse
+		state.redaction = stats.Summary(engine)
+		if state.redaction == nil {
+			state.redactReverse = nil
+		}
+	}
 
 	if f == FormatResponses {
 		if prev, ok := body["previous_response_id"].(string); ok && prev != "" {
@@ -266,16 +339,31 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		return
 	}
 	state.route = res.Route.Name
-	if h.live != nil {
-		h.live.Decision(state.id, map[string]any{"route": state.route, "model": model})
-	}
 
-	strategy, _ := res.Route.Options["strategy"].(string)
-	candidates, err := h.routes.Plan(res, int(h.cfg.Int("route_max_attempts")), strategy)
+	decision := routing.DecideRule(res.Route, routing.RuleFacts{
+		Client:      f.String(),
+		Tool:        state.client,
+		Tags:        state.tags,
+		Tokens:      estimateTokens(body),
+		Images:      session.HasImages(body),
+		Thinking:    session.Thinking(f.String(), body),
+		TZOffsetMin: int(h.cfg.Int("timezone_offset_min")),
+	})
+	candidates, err := h.routes.PlanWithRule(res, decision, int(h.cfg.Int("route_max_attempts")))
 	if err != nil {
 		h.fail(w, state, body, &APIError{Status: http.StatusInternalServerError,
 			Type: "api_error", Message: "Internal server error"}, state.stream)
 		return
+	}
+	if h.live != nil {
+		info := map[string]any{"route": state.route, "model": model}
+		if decision.Matched {
+			info["rule"] = decision.Index
+		}
+		if decision.Use != "" {
+			info["routed_to"] = decision.Use
+		}
+		h.live.Decision(state.id, info)
 	}
 	if len(candidates) == 0 {
 		h.fail(w, state, body, noTargetError(), state.stream)
@@ -455,7 +543,7 @@ func (h *Handler) syncProxy(w http.ResponseWriter, r *http.Request, st *requestS
 				st.finishReason = finishReasonOf(shape, out)
 				h.settle(nil, cand)
 				st.status = status
-				h.writeBody(w, out, status)
+				h.writeBody(w, redact.RestoreJSON(out, st.redactReverse), status)
 				h.record(st, body, responseText(shape, out))
 				return
 			}
@@ -601,6 +689,114 @@ func (h *Handler) liveAttemptEnd(st *requestState, info map[string]any) {
 	h.live.AttemptEnd(st.id, info)
 }
 
+// middlewareErrorType maps a rejection status to the protocol error type
+// (lg_web_llm_error:response/3).
+func middlewareErrorType(status int) string {
+	switch {
+	case status == 401:
+		return "authentication_error"
+	case status == 403:
+		return "permission_error"
+	case status == 429:
+		return "rate_limit_error"
+	case status >= 500:
+		return "api_error"
+	}
+	return "invalid_request_error"
+}
+
+// redactEnabled reports whether redaction applies to this request.
+func (h *Handler) redactEnabled(key store.APIKey, routeOpts map[string]any) bool {
+	switch h.redact.Engine().Scope {
+	case "off":
+		return false
+	case "all":
+		return true
+	}
+	if v, ok := key.Options["redact"].(bool); ok && v {
+		return true
+	}
+	if v, ok := routeOpts["redact"].(bool); ok && v {
+		return true
+	}
+	return false
+}
+
+// restoreFrames replaces placeholders in client-facing SSE frames.
+func (st *requestState) restoreFrames(frames [][]byte) [][]byte {
+	if len(st.redactReverse) == 0 || len(frames) == 0 {
+		return frames
+	}
+	for i, frame := range frames {
+		frames[i] = redact.RestoreJSON(frame, st.redactReverse)
+	}
+	return frames
+}
+
+// scanBody runs the redaction pass, passing the body through unchanged if the
+// engine panics.
+func (h *Handler) scanBody(engine *redact.Engine, body map[string]any,
+	forward, reverse map[string]string, stats *redact.Stats) (out map[string]any) {
+
+	defer func() {
+		if r := recover(); r != nil {
+			h.log.Error("redaction pass failed", "error", r)
+			if h.alerts != nil {
+				h.alerts.RedactFailure("error", "rules")
+			}
+			out = body
+		}
+	}()
+	if scrubbed, ok := engine.ScanValue(body, forward, reverse, stats).(map[string]any); ok {
+		return scrubbed
+	}
+	return body
+}
+
+// budgetAlerts feeds the budget event after a priced request
+// (lg_budget:add/3 → lg_alert:budget/4).
+func (h *Handler) budgetAlerts(st *requestState) {
+	if h.alerts == nil || h.limits == nil || st.cost <= 0 || !h.alerts.HasRules("budget") {
+		return
+	}
+	scopes := []limits.Scope{{Type: "key", KeyID: st.key.ID}}
+	if st.key.UserID != nil && *st.key.UserID != "" {
+		scopes = append(scopes, limits.Scope{Type: "user", UserID: *st.key.UserID})
+	}
+	for _, tag := range st.tags {
+		scopes = append(scopes, limits.Scope{Type: "tag", Tag: tag})
+	}
+	for _, scope := range scopes {
+		status, ok, err := h.limits.BudgetStatus(scope)
+		if err != nil || !ok {
+			continue
+		}
+		max, _ := asFloat(status["max_usd"])
+		inner, _ := status["status"].(map[string]any)
+		spent, _ := asFloat(inner["spent_usd"])
+		resets, _ := asInt(inner["resets_at"])
+		period, _ := status["period"].(string)
+		scopeMap, _ := status["scope"].(map[string]any)
+		h.alerts.Budget(scopeMap, period, spent, max, int64(resets))
+	}
+}
+
+func asFloat(v any) (float64, bool) {
+	switch x := v.(type) {
+	case float64:
+		return x, true
+	case int:
+		return float64(x), true
+	case int64:
+		return float64(x), true
+	case json.Number:
+		n, err := x.Float64()
+		return n, err == nil
+	default:
+		return 0, false
+	}
+}
+
 // finishLive publishes request_end and books the spend against budgets.
 func (h *Handler) finishLive(st *requestState) {
 	if h.limits != nil && st.cost > 0 {
@@ -609,6 +805,7 @@ func (h *Handler) finishLive(st *requestState) {
 			user = *st.key.UserID
 		}
 		h.limits.Spend().Add(time.Now().UnixMilli(), st.key.ID, user, st.tags, st.cost)
+		h.budgetAlerts(st)
 	}
 	if h.live == nil {
 		return
@@ -737,6 +934,13 @@ func (h *Handler) logDoc(st *requestState) map[string]any {
 	if st.key.UserID != nil {
 		doc["user_id"] = *st.key.UserID
 	}
+	if st.session != "" {
+		doc["session"] = st.session
+		doc["session_source"] = st.sessionSource
+	}
+	if st.newTurn {
+		doc["new_turn"] = true
+	}
 	if st.credential != "" {
 		doc["credential"] = st.credential
 		doc["upstream_model"] = st.upstreamModel
@@ -749,6 +953,9 @@ func (h *Handler) logDoc(st *requestState) map[string]any {
 	}
 	if len(st.attempts) > 0 {
 		doc["attempt_list"] = st.attempts
+	}
+	if st.redaction != nil {
+		doc["redaction"] = st.redaction
 	}
 	if st.hasTTFT {
 		doc["ttft_ms"] = st.ttftMs
