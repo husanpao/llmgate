@@ -54,6 +54,9 @@ type AdmitRequest struct {
 	Route           string
 	Tags            []string
 	EstimatedTokens int
+	// Protocol is the client protocol ("openai" | "anthropic" | "responses"),
+	// used to pick the error type (insufficient_quota only for openai).
+	Protocol string
 }
 
 // Admitter is the flow-control integration point (rate limits, budgets and
@@ -62,6 +65,15 @@ type AdmitRequest struct {
 // A LimitError is rendered with the client protocol's error envelope.
 type Admitter interface {
 	Admit(ctx context.Context, req AdmitRequest) (release func(usage Usage), err error)
+}
+
+// CandidateAdmitter is an optional extension of Admitter: it reserves
+// per-upstream capacity (outbound rate, then credential concurrency, like
+// lg_router_attempt) right before one candidate attempt. The release function
+// returns the concurrency slot; a LimitError means "skip this candidate" while
+// others remain, or the client error when it is the last one.
+type CandidateAdmitter interface {
+	AdmitCandidate(ctx context.Context, req AdmitRequest, cand routing.Candidate) (release func(usage Usage), err error)
 }
 
 // LimitError reports a rejected request from the flow-control layer.
@@ -145,6 +157,8 @@ type requestState struct {
 	tags      []string
 	client    string
 	attempts  []map[string]any
+
+	estimatedTokens int
 
 	credential    string
 	upstreamModel string
@@ -253,12 +267,14 @@ func (h *Handler) admit(ctx context.Context, st *requestState, route string, bod
 	if st.key.UserID != nil {
 		userID = *st.key.UserID
 	}
+	st.estimatedTokens = estimateTokens(body)
 	release, err := h.admitter.Admit(ctx, AdmitRequest{
 		KeyID:           st.key.ID,
 		UserID:          userID,
 		Route:           route,
 		Tags:            st.tags,
-		EstimatedTokens: estimateTokens(body),
+		EstimatedTokens: st.estimatedTokens,
+		Protocol:        st.format.String(),
 	})
 	if err != nil {
 		var le *LimitError
@@ -273,6 +289,54 @@ func (h *Handler) admit(ctx context.Context, st *requestState, route string, bod
 		release = func(Usage) {}
 	}
 	return release, nil
+}
+
+// admitCandidate reserves per-candidate capacity when the admitter supports it.
+// The returned release is never nil.
+func (h *Handler) admitCandidate(ctx context.Context, st *requestState, cand routing.Candidate) (func(Usage), *APIError) {
+	ca, ok := h.admitter.(CandidateAdmitter)
+	if h.admitter == nil || !ok {
+		return func(Usage) {}, nil
+	}
+	userID := ""
+	if st.key.UserID != nil {
+		userID = *st.key.UserID
+	}
+	release, err := ca.AdmitCandidate(ctx, AdmitRequest{
+		KeyID:           st.key.ID,
+		UserID:          userID,
+		Route:           st.route,
+		Tags:            st.tags,
+		EstimatedTokens: st.estimatedTokens,
+		Protocol:        st.format.String(),
+	}, cand)
+	if err != nil {
+		var le *LimitError
+		if errors.As(err, &le) {
+			return nil, &APIError{Status: le.Status, Type: le.Type, Message: le.Message, RetryAfter: le.RetryAfter}
+		}
+		h.log.Error("candidate admission failed", "error", err)
+		return nil, &APIError{Status: http.StatusInternalServerError, Type: "api_error",
+			Message: "Internal server error"}
+	}
+	if release == nil {
+		release = func(Usage) {}
+	}
+	return release, nil
+}
+
+// busyAttempt records a locally rejected candidate (no upstream call).
+func busyAttempt(cand routing.Candidate, apiErr *APIError) map[string]any {
+	return map[string]any{
+		"route":          cand.Route,
+		"credential":     cand.Credential.ID,
+		"upstream_model": cand.UpstreamModel,
+		"duration_ms":    0,
+		"ok":             false,
+		"busy":           true,
+		"kind":           "rate_limit",
+		"status":         apiErr.Status,
+	}
 }
 
 // attempt runs one candidate and reports the outcome. The caller decides whether
@@ -314,7 +378,21 @@ func (h *Handler) syncProxy(w http.ResponseWriter, r *http.Request, st *requestS
 	for round := 0; ; round++ {
 		busy := true
 		for i, cand := range cands {
+			release, apiErr := h.admitCandidate(r.Context(), st, cand)
+			if apiErr != nil {
+				st.attempts = append(st.attempts, busyAttempt(cand, apiErr))
+				lastErr = &upstreamError{Kind: "rate_limit", Status: apiErr.Status,
+					Message: apiErr.Message, RetryAfterMs: int64(apiErr.RetryAfter) * 1000}
+				h.log.Warn("route target throttled locally", "route", st.route,
+					"credential", cand.Credential.ID, "model", cand.UpstreamModel,
+					"reason", apiErr.Type, "remaining", len(cands)-i-1)
+				if i < len(cands)-1 {
+					continue
+				}
+				break
+			}
 			status, out, shape, upErr, apiErr := h.attemptSync(r.Context(), st.format, body, cand, clientHeaders, st)
+			release(st.usage)
 			if apiErr != nil {
 				h.fail(w, st, body, apiErr, false)
 				return

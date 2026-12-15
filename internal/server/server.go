@@ -21,6 +21,7 @@ import (
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/flowgateway"
 	"github.com/husanpao/llmgate/internal/gateway"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/platform/secret"
@@ -120,14 +121,21 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	if opts.Credentials != nil {
 		opts.Credentials.SetOnChange(routingTable.Invalidate)
 	}
-	gw := gateway.New(gateway.Deps{
-		Config:  opts.Config,
-		Auth:    opts.Auth,
-		Keyring: opts.Keyring,
-		Routes:  routingTable,
-		Logs:    opts.Logs,
+	// Flow control: budgets / limits / concurrency / outbound rate. Providers are
+	// optional today (nothing configured = unlimited, like lg_db not_found).
+	admitter := flowgateway.New(flowgateway.Options{
 		Metrics: opts.Metrics,
 		Logger:  log,
+	})
+	gw := gateway.New(gateway.Deps{
+		Config:   opts.Config,
+		Auth:     opts.Auth,
+		Keyring:  opts.Keyring,
+		Routes:   routingTable,
+		Logs:     opts.Logs,
+		Metrics:  opts.Metrics,
+		Logger:   log,
+		Admitter: admitter,
 	})
 
 	r := chi.NewRouter()
