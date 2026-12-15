@@ -1,0 +1,6 @@
+{
+  "step": "c11_me_temp",
+  "method": "GET",
+  "path": "/api/auth/me",
+  "auth": "var"
+}

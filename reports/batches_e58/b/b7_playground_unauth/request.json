@@ -1,0 +1,6 @@
+{
+  "step": "b7_playground_unauth",
+  "method": "POST",
+  "path": "/api/playground/chat",
+  "auth": "none"
+}

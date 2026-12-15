@@ -1,0 +1,6 @@
+{
+  "step": "a8_live_call_unauth",
+  "method": "GET",
+  "path": "/v1/live/golden-tmp-nope",
+  "auth": "none"
+}

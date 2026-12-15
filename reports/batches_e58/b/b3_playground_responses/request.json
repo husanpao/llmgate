@@ -1,0 +1,6 @@
+{
+  "step": "b3_playground_responses",
+  "method": "POST",
+  "path": "/api/playground/responses",
+  "auth": "admin"
+}

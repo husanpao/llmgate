@@ -1,0 +1,6 @@
+{
+  "step": "d11_key_dup",
+  "method": "POST",
+  "path": "/api/keys",
+  "auth": "admin"
+}

@@ -1,0 +1,6 @@
+{
+  "step": "c2_login_admin",
+  "method": "POST",
+  "path": "/api/auth/login",
+  "auth": "none"
+}

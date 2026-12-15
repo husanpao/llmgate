@@ -1,0 +1,6 @@
+{
+  "step": "b6_playground_systemone",
+  "method": "POST",
+  "path": "/api/playground/systemone",
+  "auth": "admin"
+}

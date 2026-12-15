@@ -1,0 +1,6 @@
+{
+  "step": "c17_user_put_missing",
+  "method": "PUT",
+  "path": "/api/users/golden-tmp-missing",
+  "auth": "admin"
+}

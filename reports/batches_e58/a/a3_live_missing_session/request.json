@@ -1,0 +1,6 @@
+{
+  "step": "a3_live_missing_session",
+  "method": "POST",
+  "path": "/v1/live",
+  "auth": "gateway"
+}
