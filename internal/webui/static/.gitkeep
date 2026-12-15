@@ -1,0 +1,2 @@
+# Keeps internal/webui/static in git so `go build` works before the console is
+# built; `make web` overwrites the directory with the real bundle.
