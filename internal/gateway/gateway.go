@@ -15,8 +15,13 @@ import (
 	"time"
 
 	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/balance"
+	"github.com/husanpao/llmgate/internal/catalog"
 	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/limits"
+	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/store"
@@ -84,6 +89,11 @@ type Deps struct {
 	Metrics  *metrics.Registry
 	Logger   *slog.Logger
 	Admitter Admitter
+	Catalog  *catalog.Service
+	Limits   *limits.Service
+	Plans    *plans.Service
+	Balance  *balance.Service
+	Live     *live.Hub
 }
 
 // Handler serves the /v1 endpoints.
@@ -96,6 +106,11 @@ type Handler struct {
 	metrics  *metrics.Registry
 	log      *slog.Logger
 	admitter Admitter
+	catalog  *catalog.Service
+	limits   *limits.Service
+	plans    *plans.Service
+	balance  *balance.Service
+	live     *live.Hub
 	client   *http.Client
 }
 
@@ -114,6 +129,11 @@ func New(d Deps) *Handler {
 		metrics:  d.Metrics,
 		log:      log,
 		admitter: d.Admitter,
+		catalog:  d.Catalog,
+		limits:   d.Limits,
+		plans:    d.Plans,
+		balance:  d.Balance,
+		live:     d.Live,
 		client:   newHTTPClient(),
 	}
 }
@@ -148,6 +168,8 @@ type requestState struct {
 
 	credential    string
 	upstreamModel string
+	provider      string
+	cost          float64
 	usage         Usage
 	finishReason  string
 	ttftMs        int64
@@ -178,6 +200,7 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		return
 	}
 	state.key = key
+	h.liveStart(state)
 
 	body, apiErr := h.readBody(w, r)
 	if apiErr != nil {
@@ -210,6 +233,9 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		return
 	}
 	state.route = res.Route.Name
+	if h.live != nil {
+		h.live.Decision(state.id, map[string]any{"route": state.route, "model": model})
+	}
 
 	strategy, _ := res.Route.Options["strategy"].(string)
 	candidates, err := h.routes.Plan(res, int(h.cfg.Int("route_max_attempts")), strategy)
@@ -286,8 +312,14 @@ func (h *Handler) attemptSync(ctx context.Context, f Format, body map[string]any
 	}
 	timeout := time.Duration(h.cfg.Int("upstream_timeout_ms")) * time.Millisecond
 	started := time.Now().UnixMilli()
+	h.liveAttemptStart(st, cand)
 	status, respBody, err := h.doJSON(ctx, req, timeout)
-	st.attempts = append(st.attempts, attemptInfo(cand, status, err, time.Now().UnixMilli()-started, true))
+	info := attemptInfo(cand, status, err, time.Now().UnixMilli()-started, true)
+	h.liveAttemptEnd(st, info)
+	st.attempts = append(st.attempts, info)
+	if cand.Credential.Provider != nil {
+		st.provider = *cand.Credential.Provider
+	}
 	if err != nil {
 		return status, nil, "", err, nil
 	}
@@ -375,10 +407,33 @@ func (h *Handler) settle(err *upstreamError, cand routing.Candidate) {
 	cd := h.routes.Cooldown()
 	if err == nil {
 		cd.Succeeded(cand.Credential.ID, cand.UpstreamModel)
+		if h.plans != nil {
+			h.plans.Touched(cand.Credential.ID)
+		}
+		if h.balance != nil {
+			h.balance.Touched(cand.Credential.ID)
+		}
 		return
 	}
 	base := h.cfg.Int("route_cooldown_ms")
 	cd.Mark(cand.Credential.ID, cand.UpstreamModel, err.Kind, base, err.RetryAfterMs)
+	switch err.Kind {
+	case "quota":
+		if h.plans != nil {
+			h.plans.Exhausted(cand.Credential.ID)
+		}
+	case "credit":
+		if h.plans != nil {
+			h.plans.Exhausted(cand.Credential.ID)
+		}
+		if h.balance != nil {
+			h.balance.Exhausted(cand.Credential.ID)
+		}
+	case "rate_limit":
+		if h.plans != nil {
+			h.plans.QuotaError(cand.Credential.ID)
+		}
+	}
 }
 
 func attemptInfo(cand routing.Candidate, status int, err *upstreamError, duration int64, ok bool) map[string]any {
@@ -403,6 +458,69 @@ func attemptInfo(cand routing.Candidate, status int, err *upstreamError, duratio
 }
 
 // fail records the request and writes the client error envelope.
+// liveStart registers the in-flight request for the console.
+func (h *Handler) liveStart(st *requestState) {
+	if h.live == nil {
+		return
+	}
+	user := ""
+	if st.key.UserID != nil {
+		user = *st.key.UserID
+	}
+	h.live.RequestStart(st.id, map[string]any{
+		"route": st.route, "model": st.model, "client": st.client,
+		"key_id": st.key.ID, "key_name": st.key.Name, "user_id": user,
+	})
+}
+
+func (h *Handler) liveAttemptStart(st *requestState, cand routing.Candidate) {
+	if h.live == nil {
+		return
+	}
+	h.live.AttemptStart(st.id, map[string]any{
+		"route": cand.Route, "credential": cand.Credential.ID,
+		"credential_name": cand.Credential.Name, "upstream_model": cand.UpstreamModel,
+	})
+}
+
+func (h *Handler) liveAttemptEnd(st *requestState, info map[string]any) {
+	if h.live == nil {
+		return
+	}
+	h.live.AttemptEnd(st.id, info)
+}
+
+// finishLive publishes request_end and books the spend against budgets.
+func (h *Handler) finishLive(st *requestState) {
+	if h.limits != nil && st.cost > 0 {
+		user := ""
+		if st.key.UserID != nil {
+			user = *st.key.UserID
+		}
+		h.limits.Spend().Add(time.Now().UnixMilli(), st.key.ID, user, st.tags, st.cost)
+	}
+	if h.live == nil {
+		return
+	}
+	user := ""
+	if st.key.UserID != nil {
+		user = *st.key.UserID
+	}
+	info := map[string]any{
+		"route": st.route, "client": st.client, "key_name": st.key.Name,
+		"key_id": st.key.ID, "user_id": user, "status": st.status,
+		"attempts": len(st.attempts), "usage": st.usage.Map(), "cost": st.cost,
+		"duration_ms": time.Now().UnixMilli() - st.startedAt,
+	}
+	if st.errMessage != "" {
+		info["error"] = map[string]any{"kind": st.errKind, "message": st.errMessage}
+	}
+	if st.hasTTFT {
+		info["ttft_ms"] = st.ttftMs
+	}
+	h.live.RequestEnd(st.id, info)
+}
+
 func (h *Handler) fail(w http.ResponseWriter, st *requestState, body map[string]any, e *APIError, stream bool) {
 	st.status = e.Status
 	st.errKind = e.Type
@@ -424,9 +542,11 @@ func (h *Handler) writeBody(w http.ResponseWriter, body []byte, status int) {
 
 // record stores the request log and increments the Prometheus series.
 func (h *Handler) record(st *requestState, body map[string]any, text string) {
+	st.cost = h.costOf(st)
 	if h.logs != nil {
 		h.logs.Record(&logs.Entry{ID: st.id, Log: h.logDoc(st), Messages: h.messages(st, body, text)})
 	}
+	h.finishLive(st)
 	if h.metrics == nil {
 		return
 	}
@@ -448,6 +568,20 @@ func (h *Handler) record(st *requestState, body map[string]any, text string) {
 	}
 }
 
+// costOf prices one request from the catalog (lg_usage:cost/2).
+func (h *Handler) costOf(st *requestState) float64 {
+	if h.catalog == nil || st.provider == "" || st.upstreamModel == "" {
+		return 0
+	}
+	price, ok, err := h.catalog.Pricing(st.provider, st.upstreamModel)
+	if err != nil || !ok {
+		return 0
+	}
+	u := st.usage
+	return (float64(u.Input)*price.Input + float64(u.Output)*price.Output +
+		float64(u.CacheRead)*price.CacheRead + float64(u.CacheWrite)*price.CacheWrite) / 1e6
+}
+
 func (h *Handler) logDoc(st *requestState) map[string]any {
 	doc := map[string]any{
 		"id":          st.id,
@@ -461,7 +595,7 @@ func (h *Handler) logDoc(st *requestState) map[string]any {
 		"attempts":    len(st.attempts),
 		"duration_ms": time.Now().UnixMilli() - st.startedAt,
 		"usage":       st.usage.Map(),
-		"cost":        0.0,
+		"cost":        st.cost,
 		"client":      st.client,
 	}
 	if st.key.UserID != nil {

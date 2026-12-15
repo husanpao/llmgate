@@ -1,6 +1,7 @@
 package api
 
 import (
+	"github.com/husanpao/llmgate/internal/limits"
 	"net/http"
 	"strings"
 
@@ -19,6 +20,11 @@ func (a *API) ListUsers(w http.ResponseWriter, _ *http.Request) {
 	for _, u := range users {
 		m := auth.UserToMap(u)
 		m["budget"] = nil
+		if a.limits != nil {
+			if status, ok, err := a.limits.BudgetStatus(limits.Scope{Type: "user", UserID: u.ID}); err == nil && ok {
+				m["budget"] = status["status"]
+			}
+		}
 		out = append(out, m)
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -80,6 +86,12 @@ func (a *API) DeleteUser(w http.ResponseWriter, r *http.Request) {
 		a.fail(w, err)
 		return
 	}
+	if a.limits != nil {
+		if err := a.limits.PurgeUser(id); err != nil {
+			a.internal(w, err)
+			return
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
@@ -97,7 +109,7 @@ func (a *API) ListKeys(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]map[string]any, 0, len(keys))
 	for _, k := range keys {
-		out = append(out, keyOut(k))
+		out = append(out, a.keyOut(k))
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -117,7 +129,7 @@ func (a *API) CreateKey(w http.ResponseWriter, r *http.Request) {
 		a.fail(w, err)
 		return
 	}
-	out := keyOut(k)
+	out := a.keyOut(k)
 	out["key"] = plain
 	writeJSON(w, http.StatusOK, out)
 }
@@ -141,7 +153,7 @@ func (a *API) UpdateKey(w http.ResponseWriter, r *http.Request) {
 		a.fail(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, keyOut(k))
+	writeJSON(w, http.StatusOK, a.keyOut(k))
 }
 
 // DeleteKey implements DELETE /api/keys/{id}.
@@ -154,6 +166,12 @@ func (a *API) DeleteKey(w http.ResponseWriter, r *http.Request) {
 	if err := a.auth.DeleteKey(id); err != nil {
 		a.fail(w, err)
 		return
+	}
+	if a.limits != nil {
+		if err := a.limits.PurgeKey(id); err != nil {
+			a.internal(w, err)
+			return
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
@@ -171,10 +189,19 @@ func (a *API) ownKey(w http.ResponseWriter, keyID, userID, role string) bool {
 	return true
 }
 
-func keyOut(k store.APIKey) map[string]any {
+func (a *API) keyOut(k store.APIKey) map[string]any {
 	out := auth.KeyToMap(k)
 	out["limit"] = nil
 	out["budget"] = nil
+	if a.limits == nil {
+		return out
+	}
+	if limit, ok, err := a.limits.LimitFields(limits.Scope{Type: "key", KeyID: k.ID}); err == nil && ok {
+		out["limit"] = limit
+	}
+	if status, ok, err := a.limits.BudgetStatus(limits.Scope{Type: "key", KeyID: k.ID}); err == nil && ok {
+		out["budget"] = status["status"]
+	}
 	return out
 }
 

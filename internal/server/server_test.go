@@ -13,10 +13,15 @@ import (
 	"testing"
 
 	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/balance"
+	"github.com/husanpao/llmgate/internal/catalog"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/limits"
+	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/store/logs"
@@ -69,6 +74,12 @@ func newTestEnv(t *testing.T, consoleAuth bool) *testEnv {
 		Exchange:    exchange.New(db, keyring, cfg),
 		Routes:      routeadmin.New(db),
 		Credentials: credential.New(db, keyring),
+		Keyring:     keyring,
+		Limits:      limits.New(db),
+		Catalog:     catalog.New(db, cfg, nil),
+		Plans:       plans.New(db, keyring, cfg, nil),
+		Balance:     balance.New(db, keyring, cfg, nil),
+		Live:        live.New(),
 		Metrics:     registry,
 		Version:     "1.7.4",
 		Commit:      "dev",
@@ -503,6 +514,97 @@ func TestUnimplementedAndUnknownEndpoints(t *testing.T) {
 	status, _, body = env.do(t, http.MethodPost, "/v1/embeddings", map[string]any{"model": "x"})
 	if status != 501 {
 		t.Fatalf("undocumented v1 endpoint must stay 501: %d %s", status, body)
+	}
+}
+
+func TestLimitsBudgetsCatalogAndLive(t *testing.T) {
+	env := newTestEnv(t, false)
+
+	status, _, body := env.do(t, http.MethodPut, "/api/limits", map[string]any{
+		"scope": map[string]any{"type": "key", "key_id": "k1"}, "rpm": float64(10),
+	})
+	if status != http.StatusOK {
+		t.Fatalf("set limit: %d %s", status, body)
+	}
+	if rpm, ok := decode(t, body)["rpm"].(float64); !ok || rpm != 10 {
+		t.Fatalf("limit body: %s", body)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/limits", nil)
+	if status != http.StatusOK || len(decodeArray(t, body)) != 1 {
+		t.Fatalf("list limits: %d %s", status, body)
+	}
+
+	status, _, body = env.do(t, http.MethodPut, "/api/budgets", map[string]any{
+		"scope": map[string]any{"type": "key", "key_id": "k1"}, "period": "day", "max_usd": 2.5,
+	})
+	if status != http.StatusOK {
+		t.Fatalf("set budget: %d %s", status, body)
+	}
+	budget := decode(t, body)
+	inner, _ := budget["status"].(map[string]any)
+	if inner["spent_usd"] != float64(0) || inner["max_usd"] != 2.5 {
+		t.Fatalf("budget status: %s", body)
+	}
+	status, _, body = env.do(t, http.MethodPut, "/api/budgets", map[string]any{
+		"scope": map[string]any{"type": "route", "route": "r"}, "max_usd": 1,
+	})
+	if status != http.StatusBadRequest {
+		t.Fatalf("route budget scope must be rejected: %d %s", status, body)
+	}
+
+	importBody := map[string]any{"acme": map[string]any{
+		"name": "Acme", "npm": "@ai-sdk/openai-compatible",
+		"models": map[string]any{"m1": map[string]any{
+			"name": "M1", "limit": map[string]any{"context": float64(1000), "output": float64(100)},
+			"cost": map[string]any{"input": 1.0, "output": 2.0},
+		}},
+	}}
+	status, _, body = env.do(t, http.MethodPost, "/api/catalog/import", importBody)
+	if status != http.StatusOK {
+		t.Fatalf("catalog import: %d %s", status, body)
+	}
+	if decode(t, body)["models"] != float64(1) {
+		t.Fatalf("import stats: %s", body)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/catalog/models", nil)
+	if status != http.StatusOK || decode(t, body)["total"] != float64(1) {
+		t.Fatalf("catalog models: %d %s", status, body)
+	}
+
+	status, _, body = env.do(t, http.MethodPost, "/api/credentials", map[string]any{
+		"name": "acme", "protocol": "openai", "base_url": "http://127.0.0.1:1",
+		"api_key": "secret", "provider": "acme",
+	})
+	if status != http.StatusOK {
+		t.Fatalf("credential: %d %s", status, body)
+	}
+	credID := decode(t, body)["id"].(string)
+	status, _, body = env.do(t, http.MethodPost, "/api/routes", map[string]any{
+		"name": "r1",
+		"targets": []any{map[string]any{
+			"credential": credID, "upstream_model": "m1", "weight": float64(1), "enabled": true,
+		}},
+	})
+	if status != http.StatusOK {
+		t.Fatalf("route: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/routes/r1/capabilities", nil)
+	if status != http.StatusOK {
+		t.Fatalf("capabilities: %d %s", status, body)
+	}
+	capsOut := decode(t, body)
+	summary, _ := capsOut["summary"].(map[string]any)
+	if summary["context"] != float64(1000) || summary["output"] != float64(100) {
+		t.Fatalf("capabilities summary: %s", body)
+	}
+	targets, _ := capsOut["targets"].([]any)
+	if len(targets) != 1 {
+		t.Fatalf("capabilities targets: %s", body)
+	}
+
+	status, _, body = env.do(t, http.MethodGet, "/api/live/state", nil)
+	if status != http.StatusOK {
+		t.Fatalf("live state: %d %s", status, body)
 	}
 }
 

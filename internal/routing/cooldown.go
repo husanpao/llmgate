@@ -21,7 +21,12 @@ type Cooldown struct {
 	now func() int64
 
 	mu    sync.RWMutex
-	until map[string]int64 // "credential\x00model" -> unix ms
+	until map[string]entry // "credential\x00model" -> cooldown
+}
+
+type entry struct {
+	until int64
+	kind  string
 }
 
 // NewCooldown builds an empty table.
@@ -29,7 +34,7 @@ func NewCooldown(now func() int64) *Cooldown {
 	if now == nil {
 		now = func() int64 { return time.Now().UnixMilli() }
 	}
-	return &Cooldown{now: now, until: map[string]int64{}}
+	return &Cooldown{now: now, until: map[string]entry{}}
 }
 
 func coolKey(credID, model string) string { return credID + "\x00" + model }
@@ -62,8 +67,8 @@ func (c *Cooldown) Mark(credID, model, kind string, base, retryAfterMs int64) {
 	}
 	until := c.now() + d.Milliseconds()
 	c.mu.Lock()
-	if until > c.until[key] {
-		c.until[key] = until
+	if until > c.until[key].until {
+		c.until[key] = entry{until: until, kind: kind}
 	}
 	c.mu.Unlock()
 }
@@ -87,11 +92,11 @@ func (c *Cooldown) Cooling(credID, model string) bool {
 	now := c.now()
 	c.mu.RLock()
 	defer c.mu.RUnlock()
-	if until, ok := c.until[coolKey(credID, model)]; ok && until > now {
+	if e, ok := c.until[coolKey(credID, model)]; ok && e.until > now {
 		return true
 	}
-	until, ok := c.until[coolKey(credID, "*")]
-	return ok && until > now
+	e, ok := c.until[coolKey(credID, "*")]
+	return ok && e.until > now
 }
 
 // Succeeded clears the target's own cooldown (a credential-wide one stays).
@@ -101,12 +106,33 @@ func (c *Cooldown) Succeeded(credID, model string) {
 	c.mu.Unlock()
 }
 
+// Info reports the cooldown covering a target (lg_cooldown:info/1).
+func (c *Cooldown) Info(credID, model string) map[string]any {
+	now := c.now()
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	best := entry{}
+	scope := ""
+	for _, k := range []struct {
+		key   string
+		scope string
+	}{{coolKey(credID, model), "target"}, {coolKey(credID, "*"), "credential"}} {
+		if e, ok := c.until[k.key]; ok && e.until > now && e.until > best.until {
+			best, scope = e, k.scope
+		}
+	}
+	if scope == "" {
+		return nil
+	}
+	return map[string]any{"remaining_ms": best.until - now, "kind": best.kind, "scope": scope}
+}
+
 // Sweep drops expired entries; the server calls it periodically.
 func (c *Cooldown) Sweep() {
 	now := c.now()
 	c.mu.Lock()
-	for k, until := range c.until {
-		if until <= now {
+	for k, e := range c.until {
+		if e.until <= now {
 			delete(c.until, k)
 		}
 	}

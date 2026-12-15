@@ -51,3 +51,24 @@ type Credential struct {
 	CreatedAt int64
 	UpdatedAt int64
 }
+
+// Limit is one rate limit scope: key, route or key_route (A is the key id, B
+// the route name).
+type Limit struct {
+	ScopeType   string // key | route | key_route
+	A           string
+	B           string
+	RPM         *int64
+	TPM         *int64
+	MaxParallel *int64
+	UpdatedAt   int64
+}
+
+// Budget is a spend cap for a key, user or tag scope.
+type Budget struct {
+	ScopeType string // key | user | tag
+	A         string
+	Period    string // day | week | month
+	MaxUSD    float64
+	UpdatedAt int64
+}

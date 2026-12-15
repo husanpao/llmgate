@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"github.com/husanpao/llmgate/internal/limits"
 	"net/http"
 	"strings"
 
@@ -23,6 +24,17 @@ func (a *API) ListRoutes(w http.ResponseWriter, _ *http.Request) {
 		m := route.ToMap(r)
 		m["limit"] = nil
 		m["key_limits"] = []any{}
+		if a.limits != nil {
+			if limit, ok, err := a.limits.LimitFields(limits.Scope{Type: "route", Route: r.Name}); err == nil && ok {
+				m["limit"] = limit
+			}
+			keyLimits, err := a.limits.KeyLimits(r.Name)
+			if err != nil {
+				a.internal(w, err)
+				return
+			}
+			m["key_limits"] = keyLimits
+		}
 		out = append(out, m)
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -68,9 +80,16 @@ func (a *API) UpdateRoute(w http.ResponseWriter, r *http.Request) {
 
 // DeleteRoute implements DELETE /api/routes/{name}.
 func (a *API) DeleteRoute(w http.ResponseWriter, r *http.Request) {
-	if err := a.routes.Delete(pathParam(r, "/api/routes/")); err != nil {
+	name := pathParam(r, "/api/routes/")
+	if err := a.routes.Delete(name); err != nil {
 		a.routeError(w, r, err)
 		return
+	}
+	if a.limits != nil {
+		if err := a.limits.PurgeRoute(name); err != nil {
+			a.internal(w, err)
+			return
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

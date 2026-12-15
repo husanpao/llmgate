@@ -17,11 +17,16 @@ import (
 	"time"
 
 	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/balance"
 	"github.com/husanpao/llmgate/internal/buildinfo"
+	"github.com/husanpao/llmgate/internal/catalog"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/limits"
+	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/server"
@@ -96,9 +101,20 @@ func run() error {
 		}
 	}()
 
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	exchangeSvc := exchange.New(db, keyring, cfg)
 	routeSvc := routeadmin.New(db)
 	credentialSvc := credential.New(db, keyring)
+	catalogSvc := catalog.New(db, cfg, logger)
+	limitsSvc := limits.New(db)
+	plansSvc := plans.New(db, keyring, cfg, logger)
+	balanceSvc := balance.New(db, keyring, cfg, logger)
+	liveHub := live.New()
+	catalogSvc.Start(ctx)
+	plansSvc.Start(ctx)
+	balanceSvc.Start(ctx)
 
 	svc := auth.New(db,
 		auth.WithTTL(func() int64 { return cfg.Int("session_ttl_ms") }),
@@ -131,6 +147,11 @@ func run() error {
 		Routes:      routeSvc,
 		Credentials: credentialSvc,
 		Keyring:     keyring,
+		Limits:      limitsSvc,
+		Catalog:     catalogSvc,
+		Plans:       plansSvc,
+		Balance:     balanceSvc,
+		Live:        liveHub,
 		Metrics:     registry,
 		Version:     buildinfo.Version,
 		Commit:      buildinfo.Commit,
@@ -139,9 +160,6 @@ func run() error {
 	if err != nil {
 		return err
 	}
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	go writer.StartJanitor(ctx.Done(),
 		func() int64 { return cfg.Int("log_retention_days") },

@@ -63,8 +63,9 @@ type Table struct {
 	db *sqlite.DB
 	cd *Cooldown
 
-	mu   sync.Mutex
-	snap *snapshot
+	mu        sync.Mutex
+	snap      *snapshot
+	planState func(credID string) (kind string, resetAt *int64)
 }
 
 // NewTable builds an empty table; the first lookup loads it.
@@ -74,6 +75,38 @@ func NewTable(db *sqlite.DB) *Table {
 
 // Cooldown exposes the target cooldown table (README: lg_cooldown).
 func (t *Table) Cooldown() *Cooldown { return t.cd }
+
+// SetPlanState installs the subscription quota hook: kind is normal, reserve or
+// exhausted (lg_plan:state/1).
+func (t *Table) SetPlanState(fn func(credID string) (string, *int64)) {
+	t.mu.Lock()
+	t.planState = fn
+	t.mu.Unlock()
+}
+
+// Credential returns one stored credential.
+func (t *Table) Credential(id string) (store.Credential, bool) {
+	s, err := t.view()
+	if err != nil {
+		return store.Credential{}, false
+	}
+	c, ok := s.creds[id]
+	return c, ok
+}
+
+// Routes lists every stored route.
+func (t *Table) Routes() []route.Route {
+	s, err := t.view()
+	if err != nil {
+		return nil
+	}
+	out := make([]route.Route, 0, len(s.routes))
+	for _, r := range s.routes {
+		out = append(out, r)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
 
 // Invalidate drops the cached snapshot; the next request reloads it.
 func (t *Table) Invalidate() {
@@ -221,6 +254,32 @@ func (t *Table) Resolve(key store.APIKey, name string) (Resolution, error) {
 	return Resolution{}, ErrRouteNotFound
 }
 
+// Match resolves a model name without visibility filtering (lg_routes:match/1),
+// used by capabilities and the live console.
+func (t *Table) Match(name string) (route.Route, string, bool) {
+	s, err := t.view()
+	if err != nil {
+		return route.Route{}, "", false
+	}
+	if r, ok := s.routes[name]; ok && r.Enabled {
+		return r, "", true
+	}
+	if routeName, ok := s.aliases[name]; ok {
+		if r, ok := s.routes[routeName]; ok && r.Enabled {
+			return r, "", true
+		}
+	}
+	for _, w := range s.wildcards {
+		if len(name) <= len(w.prefix) || !strings.HasPrefix(name, w.prefix) {
+			continue
+		}
+		if r, ok := s.routes[w.route]; ok && r.Enabled {
+			return r, name[len(w.prefix):], true
+		}
+	}
+	return route.Route{}, "", false
+}
+
 // allowed mirrors lg_router_plan:allowed/2.
 func allowed(key store.APIKey, r route.Route) bool {
 	if !key.AllRoutes {
@@ -327,19 +386,95 @@ func (t *Table) Plan(res Resolution, maxAttempts int, strategy string) ([]Candid
 		all = append(all, t.tiered(s, fr, res.Rest, 0, map[string]bool{res.Route.Name: true, fb: true})...)
 	}
 	all = dedupe(all)
+	// Plan quota exhausted targets cannot serve; normal targets come before
+	// reserve, cooling or both (lg_router_plan:tier/2, tier_rank/1).
+	kept := all[:0]
+	for _, cand := range all {
+		if t.tier(cand) != tierExhausted {
+			kept = append(kept, cand)
+		}
+	}
+	all = kept
+	sort.SliceStable(all, func(i, j int) bool {
+		return tierRank(t.tier(all[i])) < tierRank(t.tier(all[j]))
+	})
 	if maxAttempts > 0 && len(all) > maxAttempts {
 		all = all[:maxAttempts]
 	}
-	// Hot targets first; cooling ones stay as the last resort.
-	sort.SliceStable(all, func(i, j int) bool {
-		ci := t.cd.Cooling(all[i].Credential.ID, all[i].UpstreamModel)
-		cj := t.cd.Cooling(all[j].Credential.ID, all[j].UpstreamModel)
-		if ci != cj {
-			return !ci
-		}
-		return false
-	})
 	return all, nil
+}
+
+const (
+	tierHot = iota
+	tierReserve
+	tierCold
+	tierColdReserve
+	tierExhausted
+)
+
+func tierRank(tier int) int {
+	switch tier {
+	case tierHot:
+		return 0
+	case tierReserve:
+		return 1
+	case tierCold:
+		return 2
+	case tierColdReserve:
+		return 3
+	default:
+		return 4
+	}
+}
+
+func (t *Table) tier(cand Candidate) int {
+	cold := t.cd.Cooling(cand.Credential.ID, cand.UpstreamModel)
+	state := "normal"
+	if t.planState != nil {
+		state, _ = t.planState(cand.Credential.ID)
+	}
+	switch {
+	case state == "exhausted":
+		return tierExhausted
+	case state == "reserve" && cold:
+		return tierColdReserve
+	case state == "reserve":
+		return tierReserve
+	case cold:
+		return tierCold
+	default:
+		return tierHot
+	}
+}
+
+// Candidates renders one route's targets for the live console view, including
+// targets skipped because their quota is exhausted.
+func (t *Table) Candidates(name string) []map[string]any {
+	s, err := t.view()
+	if err != nil {
+		return nil
+	}
+	r, ok := s.routes[name]
+	if !ok {
+		return nil
+	}
+	out := []map[string]any{}
+	for _, cand := range dedupe(t.tiered(s, r, "", 0, map[string]bool{name: true})) {
+		state := "idle"
+		if t.cd.Cooling(cand.Credential.ID, cand.UpstreamModel) {
+			state = "cooling"
+		}
+		if t.tier(cand) == tierExhausted {
+			state = "exhausted"
+		}
+		out = append(out, map[string]any{
+			"route": name, "credential": cand.Credential.ID, "credential_name": cand.Credential.Name,
+			"upstream_model": cand.UpstreamModel, "state": state,
+			"cooldown":    t.cd.Info(cand.Credential.ID, cand.UpstreamModel),
+			"concurrency": nil, "note": nil,
+		})
+	}
+	return out
 }
 
 // tiered expands one route: enabled targets by priority group, strategy order,

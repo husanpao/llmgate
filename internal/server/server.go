@@ -18,11 +18,17 @@ import (
 
 	"github.com/husanpao/llmgate/internal/api"
 	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/balance"
+	"github.com/husanpao/llmgate/internal/caps"
+	"github.com/husanpao/llmgate/internal/catalog"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
 	"github.com/husanpao/llmgate/internal/gateway"
+	"github.com/husanpao/llmgate/internal/limits"
+	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/routing"
@@ -41,6 +47,11 @@ type Options struct {
 	Routes      *routeadmin.Service
 	Credentials *credential.Service
 	Keyring     *secret.Keyring
+	Limits      *limits.Service
+	Catalog     *catalog.Service
+	Plans       *plans.Service
+	Balance     *balance.Service
+	Live        *live.Hub
 	Metrics     *metrics.Registry
 	Version     string
 	Commit      string
@@ -96,21 +107,6 @@ func Router(opts Options) http.Handler {
 }
 
 func router(opts Options, log *slog.Logger) http.Handler {
-	a := api.New(api.Options{
-		Config:      opts.Config,
-		Store:       opts.Store,
-		Auth:        opts.Auth,
-		Logs:        opts.Logs,
-		Exchange:    opts.Exchange,
-		Routes:      opts.Routes,
-		Credentials: opts.Credentials,
-		Metrics:     opts.Metrics,
-		Version:     opts.Version,
-		Commit:      opts.Commit,
-		Logger:      log,
-	})
-	console := webui.Handler()
-
 	// The gateway reads routes and credentials from an in-memory snapshot; the
 	// management API invalidates it after every write.
 	routingTable := routing.NewTable(opts.Store)
@@ -120,6 +116,40 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	if opts.Credentials != nil {
 		opts.Credentials.SetOnChange(routingTable.Invalidate)
 	}
+	if opts.Plans != nil {
+		routingTable.SetPlanState(func(credID string) (string, *int64) {
+			state := opts.Plans.State(credID)
+			return state.Kind, state.ResetAt
+		})
+	}
+	if opts.Live != nil {
+		opts.Live.SetTargets(routingTable.Candidates)
+	}
+	var capsSvc *caps.Service
+	if opts.Catalog != nil {
+		capsSvc = caps.New(routingTable, opts.Catalog)
+	}
+	a := api.New(api.Options{
+		Config:      opts.Config,
+		Store:       opts.Store,
+		Auth:        opts.Auth,
+		Logs:        opts.Logs,
+		Exchange:    opts.Exchange,
+		Routes:      opts.Routes,
+		Credentials: opts.Credentials,
+		Metrics:     opts.Metrics,
+		Limits:      opts.Limits,
+		Catalog:     opts.Catalog,
+		Plans:       opts.Plans,
+		Balance:     opts.Balance,
+		Live:        opts.Live,
+		Caps:        capsSvc,
+		Version:     opts.Version,
+		Commit:      opts.Commit,
+		Logger:      log,
+	})
+	console := webui.Handler()
+
 	gw := gateway.New(gateway.Deps{
 		Config:  opts.Config,
 		Auth:    opts.Auth,
@@ -128,6 +158,11 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		Logs:    opts.Logs,
 		Metrics: opts.Metrics,
 		Logger:  log,
+		Catalog: opts.Catalog,
+		Limits:  opts.Limits,
+		Plans:   opts.Plans,
+		Balance: opts.Balance,
+		Live:    opts.Live,
 	})
 
 	r := chi.NewRouter()
@@ -163,6 +198,7 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		r.Get("/api/routes", a.ListRoutes)
 		r.Post("/api/routes", a.CreateRoute)
 		r.Get("/api/routes/{name}", a.GetRoute)
+		r.Get("/api/routes/{name}/capabilities", a.RouteCapabilities)
 		r.Put("/api/routes/{name}", a.UpdateRoute)
 		r.Delete("/api/routes/{name}", a.DeleteRoute)
 		r.Get("/api/credentials", a.ListCredentials)
@@ -181,6 +217,24 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		r.Get("/api/overview", a.Overview)
 		r.Get("/api/store", a.StoreStatus)
 		r.Post("/api/store/cleanup", a.StoreCleanup)
+		r.Get("/api/limits", a.Limits)
+		r.Put("/api/limits", a.SetLimit)
+		r.Get("/api/budgets", a.Budgets)
+		r.Put("/api/budgets", a.SetBudget)
+		r.Get("/api/catalog/providers", a.CatalogProviders)
+		r.Get("/api/catalog/models", a.CatalogModels)
+		r.Get("/api/catalog/models/{provider}/{model}", a.CatalogModel)
+		r.Put("/api/catalog/models/{provider}/{model}", a.PutCatalogModel)
+		r.Delete("/api/catalog/models/{provider}/{model}", a.DeleteCatalogModel)
+		r.Get("/api/catalog/sync", a.CatalogSyncStatus)
+		r.Post("/api/catalog/sync", a.CatalogSync)
+		r.Post("/api/catalog/import", a.CatalogImport)
+		r.Get("/api/plans", a.Plans)
+		r.Post("/api/plans/refresh", a.PlansRefresh)
+		r.Get("/api/balances", a.Balances)
+		r.Post("/api/balances/refresh", a.BalancesRefresh)
+		r.Get("/api/live/state", a.LiveState)
+		r.Get("/api/live/stream", a.LiveStream)
 		r.Post("/api/config/export", a.ConfigExport)
 		r.Post("/api/config/import", a.ConfigImport)
 		r.HandleFunc("/api/*", a.NotImplemented)

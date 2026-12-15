@@ -19,9 +19,9 @@ func (a *API) ListCredentials(w http.ResponseWriter, _ *http.Request) {
 	out := make([]map[string]any, 0, len(creds))
 	for _, c := range creds {
 		m := a.credentials.ToMap(c)
-		m["plan_status"] = nil
-		m["balance_status"] = nil
-		m["balance_suggest"] = credential.BalanceSuggest(c.BaseURL)
+		m["plan_status"] = a.planStatus(c.ID)
+		m["balance_status"] = a.balanceStatus(c.ID)
+		m["balance_suggest"] = a.balanceSuggest(c.BaseURL)
 		out = append(out, m)
 	}
 	writeJSON(w, http.StatusOK, out)

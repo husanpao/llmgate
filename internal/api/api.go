@@ -18,10 +18,16 @@ import (
 
 	"github.com/husanpao/llmgate/internal/api/openapi"
 	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/balance"
+	"github.com/husanpao/llmgate/internal/caps"
+	"github.com/husanpao/llmgate/internal/catalog"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/limits"
+	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/store"
 	"github.com/husanpao/llmgate/internal/store/logs"
@@ -38,6 +44,12 @@ type Options struct {
 	Routes      *routeadmin.Service
 	Credentials *credential.Service
 	Metrics     *metrics.Registry
+	Limits      *limits.Service
+	Catalog     *catalog.Service
+	Plans       *plans.Service
+	Balance     *balance.Service
+	Live        *live.Hub
+	Caps        *caps.Service
 	Version     string
 	Commit      string
 	Logger      *slog.Logger
@@ -53,6 +65,12 @@ type API struct {
 	routes      *routeadmin.Service
 	credentials *credential.Service
 	metrics     *metrics.Registry
+	limits      *limits.Service
+	catalog     *catalog.Service
+	plans       *plans.Service
+	balance     *balance.Service
+	live        *live.Hub
+	caps        *caps.Service
 	version     string
 	commit      string
 	log         *slog.Logger
@@ -92,6 +110,12 @@ func New(opts Options) *API {
 		routes:      opts.Routes,
 		credentials: opts.Credentials,
 		metrics:     reg,
+		limits:      opts.Limits,
+		catalog:     opts.Catalog,
+		plans:       opts.Plans,
+		balance:     opts.Balance,
+		live:        opts.Live,
+		caps:        opts.Caps,
 		version:     opts.Version,
 		commit:      opts.Commit,
 		log:         log,

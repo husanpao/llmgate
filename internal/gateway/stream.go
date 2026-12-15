@@ -163,10 +163,13 @@ func (h *Handler) streamProxy(w http.ResponseWriter, r *http.Request, st *reques
 			h.fail(w, st, body, apiErr, true)
 			return
 		}
+		h.liveAttemptStart(st, cand)
 		resp, cancel, upErr := h.openStream(r.Context(), req)
 		if upErr != nil {
 			upErr.SameProtocol = sameProtocol(st.format, cand.Credential)
-			st.attempts = append(st.attempts, attemptInfo(cand, 0, upErr, 0, false))
+			info := attemptInfo(cand, 0, upErr, 0, false)
+			h.liveAttemptEnd(st, info)
+			st.attempts = append(st.attempts, info)
 			if upErr.Kind == "client_closed" {
 				h.recordClientClosed(st)
 				return
@@ -180,9 +183,13 @@ func (h *Handler) streamProxy(w http.ResponseWriter, r *http.Request, st *reques
 			}
 			continue
 		}
+		h.liveAttemptEnd(st, attemptInfo(cand, 200, nil, 0, true))
 		h.settle(nil, cand)
 		st.credential = cand.Credential.ID
 		st.upstreamModel = cand.UpstreamModel
+		if cand.Credential.Provider != nil {
+			st.provider = *cand.Credential.Provider
+		}
 		st.attempts = append(st.attempts, attemptInfo(cand, 200, nil, 0, true))
 		h.gaugeActiveStreams(true)
 		err := h.pump(r.Context(), resp, cancel, st, body, cand, sw)
