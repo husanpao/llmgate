@@ -1,0 +1,112 @@
+{
+  "case": "stream_tool_call",
+  "group": "v1.responses",
+  "method": "POST",
+  "path": "/v1/responses",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "text/event-stream",
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "mode": "sse",
+  "sse": {
+    "frame_count": 7,
+    "protocol_frame_count": 7,
+    "keepalive_count": 0,
+    "event_sequence": [
+      "response.created",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.function_call_arguments.delta",
+      "response.function_call_arguments.done",
+      "response.output_item.done",
+      "response.completed"
+    ],
+    "first_event": "response.created",
+    "last_event": "response.completed",
+    "distinct_events": [
+      "response.completed",
+      "response.created",
+      "response.function_call_arguments.delta",
+      "response.function_call_arguments.done",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.output_item.done"
+    ],
+    "per_event_top_keys": {
+      "response.completed": [
+        "response",
+        "sequence_number",
+        "type"
+      ],
+      "response.created": [
+        "response",
+        "sequence_number",
+        "type"
+      ],
+      "response.function_call_arguments.delta": [
+        "delta",
+        "item_id",
+        "output_index",
+        "sequence_number",
+        "type"
+      ],
+      "response.function_call_arguments.done": [
+        "arguments",
+        "item_id",
+        "output_index",
+        "sequence_number",
+        "type"
+      ],
+      "response.in_progress": [
+        "response",
+        "sequence_number",
+        "type"
+      ],
+      "response.output_item.added": [
+        "item",
+        "output_index",
+        "sequence_number",
+        "type"
+      ],
+      "response.output_item.done": [
+        "item",
+        "output_index",
+        "sequence_number",
+        "type"
+      ]
+    },
+    "data_type_values": [
+      "response.completed",
+      "response.created",
+      "response.function_call_arguments.delta",
+      "response.function_call_arguments.done",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.output_item.done"
+    ],
+    "delta_keys": [],
+    "has_done": false
+  },
+  "texts": {
+    "frame[4].arguments": {
+      "len": 16,
+      "sha1": "e90b431dc9ca"
+    },
+    "frame[5].item.arguments": {
+      "len": 16,
+      "sha1": "e90b431dc9ca"
+    },
+    "frame[6].response.output[].arguments": {
+      "len": 16,
+      "sha1": "e90b431dc9ca"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

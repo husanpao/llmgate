@@ -1,0 +1,44 @@
+{
+  "case_id": "auth_via_x_api_key",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2967,
+  "ttft_ms": 2967,
+  "bytes": 580,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:43:12 GMT",
+    "content-type": "application/json",
+    "content-length": "580",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d52d27f674100000922",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=dCw3jSlIsPYjeuCOd3o6uTvSLhexyBNPH6r4lBNumw6IU68rJT6jNGtFBzkPPNIi5D9ixYXgdahkzsBIrpIGqQO18NmO%2FepXJ%2B3NE6zqePyZ8P2LVT5AFpxAPMeqDMYDCJCLiIAyTTz%2BGw%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a638203bda6687-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "OpenAI 端点亦接受 x-api-key（双协议共用鉴权）",
+  "tags": [
+    "nonstream",
+    "compat"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

@@ -1,0 +1,43 @@
+{
+  "case_id": "max_tokens_defaulted",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1560,
+  "ttft_ms": 1560,
+  "bytes": 506,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:08:38 GMT",
+    "content-type": "application/json",
+    "content-length": "506",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d534e2392ee000004f2",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=lFpteS58duupPrkRnJEn%2BvedzPtw22ZFUf1x8FBU%2FGHOx2K6Eeu7WQZXDgzm619sl0f%2BR8RnErtTUi7rWym%2FaEfFX9Z0nE4qjz26f3VXClbkxQUO4M1ft11GeaNSwtxjNDLKDI9UQodBiw%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a6057b7a7472cd-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "expected_error_type": null,
+  "notes": "Anthropic 请求缺 max_tokens 时网关补 default_max_tokens，不报错（apps/lg_provider/src/lg_conv_req.erl:41-44）",
+  "tags": [
+    "nonstream",
+    "default"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

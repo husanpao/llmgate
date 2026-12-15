@@ -1,0 +1,46 @@
+{
+  "case": "max_tokens_defaulted",
+  "group": "v1.messages",
+  "method": "POST",
+  "path": "/v1/messages",
+  "status": 200,
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.content": "array",
+    "$.content[]": "object",
+    "$.content[].signature": "str",
+    "$.content[].thinking": "str",
+    "$.content[].type": "str",
+    "$.content[].text": "str",
+    "$.id": "str",
+    "$.model": "str",
+    "$.role": "str",
+    "$.stop_reason": "str",
+    "$.stop_sequence": "null",
+    "$.type": "str",
+    "$.usage": "object",
+    "$.usage.cache_read_input_tokens": "int",
+    "$.usage.input_tokens": "int",
+    "$.usage.output_tokens": "int"
+  },
+  "texts": {
+    "content[].thinking": {
+      "len": 129,
+      "sha1": "39e36ebf6fed"
+    },
+    "content[].text": {
+      "len": 51,
+      "sha1": "98f311fe5fdc"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "<ID>",
+  "object": "chat.completion",
+  "created": 0,
+  "model": "qwen4-35b-a3b",
+  "system_fingerprint": null,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "reasoning_content": null,
+        "refusal": null,
+        "tool_calls": [
+          {
+            "id": "<ID>",
+            "type": "function",
+            "function": {
+              "name": "get_weather",
+              "arguments": "<TEXT>"
+            }
+          }
+        ]
+      },
+      "logprobs": null,
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

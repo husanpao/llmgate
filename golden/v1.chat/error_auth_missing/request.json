@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "query": "",
+  "auth": "none",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"max_tokens\": 16}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "max_tokens": 16
+  },
+  "stream": false
+}

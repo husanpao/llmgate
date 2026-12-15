@@ -1,0 +1,70 @@
+{
+  "case": "logs",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/logs?limit=2",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.items": "array",
+    "$.items[]": "object",
+    "$.items[].attempt_list": "array",
+    "$.items[].attempt_list[]": "object",
+    "$.items[].attempt_list[].credential": "str",
+    "$.items[].attempt_list[].duration_ms": "int",
+    "$.items[].attempt_list[].kind": "str",
+    "$.items[].attempt_list[].message": "str",
+    "$.items[].attempt_list[].ok": "bool",
+    "$.items[].attempt_list[].route": "str",
+    "$.items[].attempt_list[].started_at": "int",
+    "$.items[].attempt_list[].upstream_model": "str",
+    "$.items[].attempts": "int",
+    "$.items[].client": "str",
+    "$.items[].credential": "str",
+    "$.items[].duration_ms": "int",
+    "$.items[].error": "object",
+    "$.items[].error.code": "int",
+    "$.items[].error.kind": "str",
+    "$.items[].error.message": "str",
+    "$.items[].error.upstream_status": "int",
+    "$.items[].format": "str",
+    "$.items[].id": "str",
+    "$.items[].key_id": "str",
+    "$.items[].model": "str",
+    "$.items[].route": "str",
+    "$.items[].source": "str",
+    "$.items[].status": "int",
+    "$.items[].stream": "bool",
+    "$.items[].tags": "array",
+    "$.items[].tags[]": "str",
+    "$.items[].ts": "int",
+    "$.items[].upstream_model": "str",
+    "$.items[].user_agent": "str",
+    "$.items[].user_id": "null",
+    "$.next_cursor": "str"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [
+      "items",
+      "next_cursor"
+    ],
+    "scalar_types": {
+      "next_cursor": "str"
+    },
+    "array_keys": [
+      "items"
+    ],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

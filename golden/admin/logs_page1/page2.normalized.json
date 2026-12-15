@@ -1,0 +1,83 @@
+{
+  "items": [
+    {
+      "error": {
+        "code": 404,
+        "message": "no route for POST /v1/images/generations",
+        "kind": "client",
+        "upstream_status": 0
+      },
+      "id": "<ID>",
+      "status": 404,
+      "stream": false,
+      "format": "images",
+      "source": "gateway",
+      "key_id": "<ID>",
+      "route": "qwen4-35b-a3b",
+      "user_id": null,
+      "tags": [
+        "test:golden-baseline"
+      ],
+      "user_agent": "litegate-golden-recorder/1.0",
+      "client": "other",
+      "ts": 0,
+      "model": "qwen4-35b-a3b",
+      "duration_ms": 0,
+      "attempts": 0,
+      "upstream_model": "qwen4-35b-a3b",
+      "credential": "<ID>",
+      "attempt_list": [
+        {
+          "message": "no route for POST /v1/images/generations",
+          "ok": false,
+          "started_at": 0,
+          "route": "qwen4-35b-a3b",
+          "duration_ms": 0,
+          "kind": "client",
+          "upstream_model": "qwen4-35b-a3b",
+          "credential": "<ID>"
+        }
+      ]
+    },
+    {
+      "error": {
+        "code": 404,
+        "message": "no route for POST /v1/embeddings",
+        "kind": "client",
+        "upstream_status": 0
+      },
+      "id": "<ID>",
+      "status": 404,
+      "stream": false,
+      "format": "embeddings",
+      "source": "gateway",
+      "key_id": "<ID>",
+      "route": "qwen4-35b-a3b",
+      "user_id": null,
+      "tags": [
+        "test:golden-baseline"
+      ],
+      "user_agent": "litegate-golden-recorder/1.0",
+      "client": "other",
+      "ts": 0,
+      "model": "qwen4-35b-a3b",
+      "duration_ms": 0,
+      "attempts": 0,
+      "upstream_model": "qwen4-35b-a3b",
+      "credential": "<ID>",
+      "attempt_list": [
+        {
+          "message": "no route for POST /v1/embeddings",
+          "ok": false,
+          "started_at": 0,
+          "route": "qwen4-35b-a3b",
+          "duration_ms": 0,
+          "kind": "client",
+          "upstream_model": "qwen4-35b-a3b",
+          "credential": "<ID>"
+        }
+      ]
+    }
+  ],
+  "next_cursor": "<ID>"
+}

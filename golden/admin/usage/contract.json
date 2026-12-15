@@ -1,0 +1,47 @@
+{
+  "case": "usage",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/usage",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "array",
+    "$[]": "object",
+    "$[].cache_hits": "int",
+    "$[].cache_read": "int",
+    "$[].cache_write": "int",
+    "$[].chars": "int",
+    "$[].cost": "int",
+    "$[].duration_ms": "int",
+    "$[].errors": "int",
+    "$[].images": "int",
+    "$[].input": "int",
+    "$[].output": "int",
+    "$[].p50_ms": "int",
+    "$[].p95_ms": "int",
+    "$[].plan_requests": "int",
+    "$[].plan_usd": "int",
+    "$[].requests": "int",
+    "$[].saved_usd": "int",
+    "$[].streams": "int",
+    "$[].ttft_p50_ms": "int",
+    "$[].ttft_p95_ms": "int"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

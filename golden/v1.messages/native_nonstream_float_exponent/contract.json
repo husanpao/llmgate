@@ -1,0 +1,47 @@
+{
+  "case": "native_nonstream_float_exponent",
+  "group": "v1.messages",
+  "method": "POST",
+  "path": "/v1/messages",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.content": "array",
+    "$.content[]": "object",
+    "$.content[].signature": "str",
+    "$.content[].thinking": "str",
+    "$.content[].type": "str",
+    "$.content[].text": "str",
+    "$.id": "str",
+    "$.model": "str",
+    "$.role": "str",
+    "$.stop_reason": "str",
+    "$.stop_sequence": "null",
+    "$.type": "str",
+    "$.usage": "object",
+    "$.usage.cache_read_input_tokens": "int",
+    "$.usage.input_tokens": "int",
+    "$.usage.output_tokens": "int"
+  },
+  "texts": {
+    "content[].thinking": {
+      "len": 47,
+      "sha1": "75e6779e68aa"
+    },
+    "content[].text": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

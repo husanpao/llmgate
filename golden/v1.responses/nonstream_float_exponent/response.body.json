@@ -1,0 +1,53 @@
+{
+  "created_at": 1797343743,
+  "error": null,
+  "id": "resp_73975b53bb157405a531c0af",
+  "incomplete_details": null,
+  "instructions": null,
+  "max_output_tokens": 32,
+  "metadata": {},
+  "model": "qwen4-35b-a3b",
+  "object": "response",
+  "output": [
+    {
+      "content": [
+        {
+          "annotations": [],
+          "text": "PONG",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_d0e006ee39c2846f09631a7a",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "previous_response_id": null,
+  "reasoning": {
+    "effort": "none"
+  },
+  "status": "completed",
+  "store": true,
+  "temperature": 1e-07,
+  "text": {
+    "format": {
+      "type": "text"
+    }
+  },
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": 0.5,
+  "usage": {
+    "input_tokens": 29,
+    "input_tokens_details": {
+      "cached_tokens": 29
+    },
+    "output_tokens": 3,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 32
+  }
+}

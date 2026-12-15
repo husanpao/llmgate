@@ -1,0 +1,42 @@
+{
+  "case": "route_capabilities",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/routes/qwen4-35b-a3b/capabilities",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "shape",
+  "shape": {
+    "$": "object",
+    "$.route": "str",
+    "$.summary": "object",
+    "$.summary.context": "null",
+    "$.summary.images": "str",
+    "$.summary.locked_sampling": "bool",
+    "$.summary.output": "null",
+    "$.summary.reasoning": "str",
+    "$.summary.unknown": "int",
+    "$.targets": "array",
+    "$.targets[]": "object",
+    "$.targets[].context": "null",
+    "$.targets[].credential": "str",
+    "$.targets[].credential_name": "str",
+    "$.targets[].images": "null",
+    "$.targets[].known": "bool",
+    "$.targets[].locked_sampling": "bool",
+    "$.targets[].output": "null",
+    "$.targets[].reasoning": "null",
+    "$.targets[].upstream_model": "str",
+    "$.targets[].via": "array",
+    "$.targets[].via[]": "str"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

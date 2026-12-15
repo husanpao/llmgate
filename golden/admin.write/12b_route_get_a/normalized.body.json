@@ -1,0 +1,24 @@
+{
+  "access": "all",
+  "aliases": [
+    "golden-tmp-alias-a"
+  ],
+  "created_at": 0,
+  "enabled": true,
+  "fallbacks": [
+    "golden-tmp-route-b"
+  ],
+  "name": "golden-tmp-route-a",
+  "options": {},
+  "targets": [
+    {
+      "credential": "<ID>",
+      "enabled": true,
+      "model_ref": null,
+      "priority": 0,
+      "upstream_model": "qwen4-35b-a3b",
+      "weight": 1
+    }
+  ],
+  "updated_at": 0
+}

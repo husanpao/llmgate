@@ -1,0 +1,24 @@
+{
+  "id": "msg_chatcmpl-54088fca5b37224fd973b564a9fbfb6c",
+  "type": "message",
+  "role": "assistant",
+  "model": "qwen4-35b-a3b",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "The user asked me to reply with exactly \"PONG\". So I should reply with exactly that.",
+      "signature": ""
+    },
+    {
+      "type": "text",
+      "text": "PONG"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 28,
+    "output_tokens": 24,
+    "cache_read_input_tokens": 28
+  }
+}

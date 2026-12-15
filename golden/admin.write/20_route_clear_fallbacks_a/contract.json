@@ -1,0 +1,37 @@
+{
+  "step": "20_route_clear_fallbacks_a",
+  "method": "PUT",
+  "path": "/api/routes/golden-tmp-route-a",
+  "lang": null,
+  "expected_status": 200,
+  "expected_error_code": null,
+  "expected_message_contains": null,
+  "status": 200,
+  "error_code": null,
+  "message": null,
+  "shape": {
+    "$": "object",
+    "$.access": "str",
+    "$.aliases": "array",
+    "$.aliases[]": "str",
+    "$.created_at": "int",
+    "$.enabled": "bool",
+    "$.fallbacks": "array",
+    "$.name": "str",
+    "$.options": "object",
+    "$.targets": "array",
+    "$.targets[]": "object",
+    "$.targets[].credential": "str",
+    "$.targets[].enabled": "bool",
+    "$.targets[].model_ref": "null",
+    "$.targets[].priority": "int",
+    "$.targets[].upstream_model": "str",
+    "$.targets[].weight": "int",
+    "$.updated_at": "int"
+  },
+  "checks": {
+    "status_match": true,
+    "code_match": true,
+    "message_match": true
+  }
+}

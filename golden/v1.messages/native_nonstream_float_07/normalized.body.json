@@ -1,0 +1,24 @@
+{
+  "id": "<ID>",
+  "type": "message",
+  "role": "assistant",
+  "model": "qwen4-35b-a3b",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "<TEXT>",
+      "signature": ""
+    },
+    {
+      "type": "text",
+      "text": "<TEXT>"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_input_tokens": 0
+  }
+}

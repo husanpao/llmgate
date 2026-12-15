@@ -1,0 +1,60 @@
+{
+  "case": "store",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/store",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.casks": "array",
+    "$.casks[]": "object",
+    "$.casks[].bytes": "int",
+    "$.casks[].cask": "str",
+    "$.casks[].keys": "int",
+    "$.casks[].needs_merge": "bool",
+    "$.cleanup": "object",
+    "$.cleanup.alerts": "int",
+    "$.cleanup.at": "int",
+    "$.cleanup.cache": "int",
+    "$.cleanup.duration_ms": "int",
+    "$.cleanup.index": "int",
+    "$.cleanup.log_retention_days": "int",
+    "$.cleanup.logs": "int",
+    "$.cleanup.merged": "array",
+    "$.cleanup.migration": "object",
+    "$.cleanup.migration.cache": "int",
+    "$.cleanup.migration.logs": "int",
+    "$.cleanup.migration.responses": "int",
+    "$.cleanup.migration.usage_hours": "int",
+    "$.cleanup.redact_over_limit": "int",
+    "$.cleanup.redact_values": "int",
+    "$.cleanup.responses": "int",
+    "$.cleanup.sessions": "int",
+    "$.cleanup.usage": "int",
+    "$.cleanup.usage_retention_days": "int"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [
+      "casks",
+      "cleanup"
+    ],
+    "scalar_types": {},
+    "array_keys": [
+      "casks"
+    ],
+    "object_keys": [
+      "cleanup"
+    ]
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

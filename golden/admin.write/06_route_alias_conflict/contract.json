@@ -1,0 +1,23 @@
+{
+  "step": "06_route_alias_conflict",
+  "method": "POST",
+  "path": "/api/routes",
+  "lang": null,
+  "expected_status": 400,
+  "expected_error_code": "invalid_request",
+  "expected_message_contains": "Alias already used by a route",
+  "status": 400,
+  "error_code": "invalid_request",
+  "message": "Alias already used by a route or another alias: golden-tmp-alias-a",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "str",
+    "$.error.message": "str"
+  },
+  "checks": {
+    "status_match": true,
+    "code_match": true,
+    "message_match": true
+  }
+}

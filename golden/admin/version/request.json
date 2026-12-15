@@ -1,0 +1,13 @@
+{
+  "method": "GET",
+  "path": "/api/version",
+  "query": "",
+  "auth": "admin",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Authorization": "<ADMIN_TOKEN>"
+  },
+  "body": null,
+  "body_json": null,
+  "stream": false
+}

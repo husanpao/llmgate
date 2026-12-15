@@ -1,0 +1,43 @@
+{
+  "case_id": "logs_page1",
+  "group": "admin",
+  "endpoint": "/api/logs?limit=2",
+  "method": "GET",
+  "auth": "admin",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 3966,
+  "ttft_ms": 3966,
+  "bytes": 1597,
+  "chunks": 2,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:24:41 GMT",
+    "content-type": "application/json",
+    "content-length": "1597",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=OfE7FCRZggNAhv0cGS6px99UUnCpQojOxuBmeAkA6puRcqkY8iVNx%2F092Qkj2GrORLHu0gASuK527Cw4HuWspAxkOrFFJKpsI7D%2FEh2ktyJdcORi8lYoVyrl79mJx7ILTTNcEuuLjF9jrw%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a61d007a7c4e47-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "第 1 页 + 用返回的 next_cursor 取第 2 页",
+  "tags": [
+    "admin",
+    "logs",
+    "pagination"
+  ],
+  "mode": "envelope",
+  "stream_requested": false
+}

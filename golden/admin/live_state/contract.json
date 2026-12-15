@@ -1,0 +1,86 @@
+{
+  "case": "live_state",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/live/state",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.active": "array",
+    "$.last": "object",
+    "$.last.narrative": "array",
+    "$.last.narrative[]": "object",
+    "$.last.narrative[].text": "str",
+    "$.last.narrative[].tone": "str",
+    "$.last.route": "str",
+    "$.last.ts": "int",
+    "$.routes": "array",
+    "$.routes[]": "object",
+    "$.routes[].active": "int",
+    "$.routes[].clients": "array",
+    "$.routes[].clients[]": "object",
+    "$.routes[].clients[].active": "int",
+    "$.routes[].clients[].client": "str",
+    "$.routes[].clients[].key_name": "str",
+    "$.routes[].clients[].requests": "int",
+    "$.routes[].errors": "int",
+    "$.routes[].requests": "int",
+    "$.routes[].reroutes": "int",
+    "$.routes[].route": "str",
+    "$.selected": "str",
+    "$.targets": "array",
+    "$.targets[]": "object",
+    "$.targets[].answering": "int",
+    "$.targets[].concurrency": "object",
+    "$.targets[].concurrency.inflight": "int",
+    "$.targets[].concurrency.max": "int",
+    "$.targets[].concurrency.queued": "int",
+    "$.targets[].cooldown": "null",
+    "$.targets[].credential": "str",
+    "$.targets[].credential_name": "str",
+    "$.targets[].note": "str",
+    "$.targets[].route": "str",
+    "$.targets[].state": "str",
+    "$.targets[].tier": "str",
+    "$.targets[].upstream_model": "str",
+    "$.window_ms": "int"
+  },
+  "texts": {
+    "last.narrative[].text": {
+      "len": 68,
+      "sha1": "9cef19100dee"
+    }
+  },
+  "envelope": {
+    "root_keys": [
+      "active",
+      "last",
+      "routes",
+      "selected",
+      "targets",
+      "window_ms"
+    ],
+    "scalar_types": {
+      "selected": "str",
+      "window_ms": "int"
+    },
+    "array_keys": [
+      "active",
+      "routes",
+      "targets"
+    ],
+    "object_keys": [
+      "last"
+    ]
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "chatcmpl-61d22204fd598ea10041788dae43db31",
+  "object": "chat.completion",
+  "created": 1797344977,
+  "model": "qwen4-35b-a3b",
+  "system_fingerprint": null,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "The weather in Paris is currently **21°C** with **clear skies**.",
+        "reasoning_content": null,
+        "refusal": null
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 199,
+    "completion_tokens": 17,
+    "total_tokens": 216,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

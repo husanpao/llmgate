@@ -1,0 +1,41 @@
+{
+  "case_id": "get",
+  "group": "health",
+  "endpoint": "/health",
+  "method": "GET",
+  "auth": "none",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1026,
+  "ttft_ms": 1026,
+  "bytes": 15,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:17:51 GMT",
+    "content-type": "application/json",
+    "content-length": "15",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=%2B97Nd%2FBJLnR7bT8U3UqXEyOaUZb9Qcx5lrpVnbdF3E0R9WIMGwQaiPHj2X1jBWb5JfYUivILHZjDDmxsggxQzIZBZejzS2EiNrav7ZODbPL8fily3btRCc5q0OiDX%2BcI%2FwqdLSMKoZM1Qg%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a612fc2a03c875-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "",
+  "tags": [
+    "health"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

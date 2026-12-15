@@ -1,0 +1,1 @@
+{"error":{"code":404,"message":"upstream: no route for POST /v1/embeddings (HTTP 404, code 404)","param":null,"type":"not_found_error"}}

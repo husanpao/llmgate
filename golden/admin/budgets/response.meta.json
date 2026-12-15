@@ -1,0 +1,42 @@
+{
+  "case_id": "budgets",
+  "group": "admin",
+  "endpoint": "/api/budgets",
+  "method": "GET",
+  "auth": "admin",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1800,
+  "ttft_ms": 1800,
+  "bytes": 2,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:24:04 GMT",
+    "content-type": "application/json",
+    "content-length": "2",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=ajQlZ27La27kx9sffVjwjOfkymHf5r%2Bnr4BMnzKcnDo6MIGtGOE4%2Fh6MAJWuFaf2DzscKcoXpSXjya4ZM6My2KuKgx3TAmnM9ReHRJmkDblZ%2Fet1J6OZpn8MLUhwI9%2BwIbv9KZc8FRyApA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a61c1bdb0f16bf-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "",
+  "tags": [
+    "admin",
+    "budgets"
+  ],
+  "mode": "envelope",
+  "stream_requested": false
+}

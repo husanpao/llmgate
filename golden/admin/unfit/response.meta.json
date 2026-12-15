@@ -1,0 +1,42 @@
+{
+  "case_id": "unfit",
+  "group": "admin",
+  "endpoint": "/api/unfit",
+  "method": "GET",
+  "auth": "admin",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1321,
+  "ttft_ms": 1321,
+  "bytes": 2,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:24:15 GMT",
+    "content-type": "application/json",
+    "content-length": "2",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=u7cl%2ForJgju%2FhYO9btu1KOXJ7zCMyjkEZIblpJBdlQJ6aZFAj1Iq7%2FOsNOGH1giJsCCz7sLyiHR8GKDQWul3hbONwXFVHHj0XeYkonbZF21n0tnw3lkO8XGrPOfXDszp32na3DBn39xUQg%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a61c5d7fffe16f-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "",
+  "tags": [
+    "admin",
+    "unfit"
+  ],
+  "mode": "envelope",
+  "stream_requested": false
+}

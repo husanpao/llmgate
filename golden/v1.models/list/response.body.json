@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "created": 1797339700,
+      "id": "qwen4-35b-a3b",
+      "object": "model",
+      "owned_by": "litegate"
+    },
+    {
+      "created": 1797343656,
+      "id": "qwen4-35b-a3b-anthropic",
+      "object": "model",
+      "owned_by": "litegate"
+    },
+    {
+      "created": 0,
+      "id": "seppia/Qwen4-35B-A3B",
+      "object": "model",
+      "owned_by": "litegate"
+    }
+  ],
+  "object": "list"
+}

@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "path": "/v1/messages",
+  "query": "",
+  "auth": "none",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "anthropic-version": "2023-06-01"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"max_tokens\": 16, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "max_tokens": 16,
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ]
+  },
+  "stream": false
+}

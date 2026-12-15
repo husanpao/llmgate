@@ -1,0 +1,90 @@
+{
+  "case": "catalog_models",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/catalog/models",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.items": "array",
+    "$.items[]": "object",
+    "$.items[].attachment": "bool",
+    "$.items[].cost": "object",
+    "$.items[].cost.input": "float",
+    "$.items[].cost.output": "int",
+    "$.items[].description": "str",
+    "$.items[].family": "str",
+    "$.items[].id": "str",
+    "$.items[].last_updated": "str",
+    "$.items[].limit": "object",
+    "$.items[].limit.context": "int",
+    "$.items[].limit.output": "int",
+    "$.items[].modalities": "object",
+    "$.items[].modalities.input": "array",
+    "$.items[].modalities.input[]": "str",
+    "$.items[].modalities.output": "array",
+    "$.items[].modalities.output[]": "str",
+    "$.items[].name": "str",
+    "$.items[].open_weights": "bool",
+    "$.items[].provider": "str",
+    "$.items[].reasoning": "bool",
+    "$.items[].release_date": "str",
+    "$.items[].source": "str",
+    "$.items[].temperature": "bool",
+    "$.items[].tool_call": "bool",
+    "$.items[].canonical_model_id": "str",
+    "$.items[].reasoning_options": "array",
+    "$.items[].cost.cache_read": "int",
+    "$.items[].cost.cache_write": "int",
+    "$.items[].cost.context_over_200k": "object",
+    "$.items[].cost.context_over_200k.cache_read": "int",
+    "$.items[].cost.context_over_200k.cache_write": "int",
+    "$.items[].cost.context_over_200k.input": "int",
+    "$.items[].cost.context_over_200k.output": "int",
+    "$.items[].cost.tiers": "array",
+    "$.items[].cost.tiers[]": "object",
+    "$.items[].cost.tiers[].cache_read": "int",
+    "$.items[].cost.tiers[].cache_write": "int",
+    "$.items[].cost.tiers[].input": "int",
+    "$.items[].cost.tiers[].output": "int",
+    "$.items[].cost.tiers[].tier": "object",
+    "$.items[].cost.tiers[].tier.size": "int",
+    "$.items[].cost.tiers[].tier.type": "str",
+    "$.items[].reasoning_options[]": "object",
+    "$.items[].reasoning_options[].type": "str",
+    "$.items[].interleaved": "object",
+    "$.items[].interleaved.field": "str",
+    "$.items[].reasoning_options[].values": "array",
+    "$.items[].reasoning_options[].values[]": "str",
+    "$.items[].knowledge": "str",
+    "$.items[].reasoning_options[].max": "int",
+    "$.items[].reasoning_options[].min": "int",
+    "$.items[].structured_output": "bool",
+    "$.items[].type": "str",
+    "$.total": "int"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [
+      "items",
+      "total"
+    ],
+    "scalar_types": {
+      "total": "int"
+    },
+    "array_keys": [
+      "items"
+    ],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

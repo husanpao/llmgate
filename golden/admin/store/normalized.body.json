@@ -1,0 +1,86 @@
+{
+  "casks": [
+    {
+      "keys": 312,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "logs"
+    },
+    {
+      "keys": 308,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "msgs"
+    },
+    {
+      "keys": 1556,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "idx"
+    },
+    {
+      "keys": 24,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "usage"
+    },
+    {
+      "keys": 304,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "search"
+    },
+    {
+      "keys": 0,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "cache"
+    },
+    {
+      "keys": 86,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "responses"
+    },
+    {
+      "keys": 0,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "alerts"
+    },
+    {
+      "keys": 54,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "sessions"
+    },
+    {
+      "keys": 0,
+      "bytes": 0,
+      "needs_merge": false,
+      "cask": "redact"
+    }
+  ],
+  "cleanup": {
+    "index": 0,
+    "at": 0,
+    "cache": 0,
+    "usage": 0,
+    "merged": [],
+    "log_retention_days": 30,
+    "usage_retention_days": 400,
+    "sessions": 0,
+    "duration_ms": 0,
+    "responses": 0,
+    "alerts": 0,
+    "redact_values": 0,
+    "redact_over_limit": 0,
+    "migration": {
+      "cache": 0,
+      "responses": 0,
+      "logs": 0,
+      "usage_hours": 0
+    },
+    "logs": 0
+  }
+}

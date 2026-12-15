@@ -1,0 +1,27 @@
+{
+  "case": "native_error_upstream_param",
+  "group": "v1.messages",
+  "method": "POST",
+  "path": "/v1/messages",
+  "status": 400,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.message": "str",
+    "$.error.type": "str",
+    "$.type": "str"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true,
+    "error_type_match": true
+  }
+}

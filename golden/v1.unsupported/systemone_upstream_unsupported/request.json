@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "path": "/v1/systemone",
+  "query": "",
+  "auth": "gateway_bearer",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<GATEWAY_KEY>"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ]
+  },
+  "stream": false
+}

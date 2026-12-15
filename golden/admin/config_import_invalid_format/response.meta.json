@@ -1,0 +1,43 @@
+{
+  "case_id": "config_import_invalid_format",
+  "group": "admin",
+  "endpoint": "/api/config/import",
+  "method": "POST",
+  "auth": "admin",
+  "status": 400,
+  "reason": "Bad Request",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1387,
+  "ttft_ms": 1387,
+  "bytes": 75,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:24:56 GMT",
+    "content-type": "application/json",
+    "content-length": "75",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=1m4pck%2Bl6WXRYAa%2Bn96ogCBxiUmx3Jzuic0BWZQP7dNcf0MVBmg%2FcdQbMyjjVUUMQyxwH5d0QLCqkeV5ZsqEYTAZ%2Bdz2b%2B4ZPN7sGLo6pcUCcLP8XScqdDD3302%2FmUzibC04wk8pcfHs1A%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a61d5ead9433a0-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 400,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "格式校验先于事务，失败不写入任何配置",
+  "tags": [
+    "admin",
+    "config",
+    "error"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

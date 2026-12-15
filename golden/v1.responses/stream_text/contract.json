@@ -1,0 +1,140 @@
+{
+  "case": "stream_text",
+  "group": "v1.responses",
+  "method": "POST",
+  "path": "/v1/responses",
+  "status": 200,
+  "content_type": "text/event-stream",
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "mode": "sse",
+  "sse": {
+    "frame_count": 10,
+    "protocol_frame_count": 10,
+    "keepalive_count": 0,
+    "event_sequence": [
+      "response.created",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.content_part.added",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.done",
+      "response.content_part.done",
+      "response.output_item.done",
+      "response.completed"
+    ],
+    "first_event": "response.created",
+    "last_event": "response.completed",
+    "distinct_events": [
+      "response.completed",
+      "response.content_part.added",
+      "response.content_part.done",
+      "response.created",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.output_item.done",
+      "response.output_text.delta",
+      "response.output_text.done"
+    ],
+    "per_event_top_keys": {
+      "response.completed": [
+        "response",
+        "sequence_number",
+        "type"
+      ],
+      "response.content_part.added": [
+        "content_index",
+        "item_id",
+        "output_index",
+        "part",
+        "sequence_number",
+        "type"
+      ],
+      "response.content_part.done": [
+        "content_index",
+        "item_id",
+        "output_index",
+        "part",
+        "sequence_number",
+        "type"
+      ],
+      "response.created": [
+        "response",
+        "sequence_number",
+        "type"
+      ],
+      "response.in_progress": [
+        "response",
+        "sequence_number",
+        "type"
+      ],
+      "response.output_item.added": [
+        "item",
+        "output_index",
+        "sequence_number",
+        "type"
+      ],
+      "response.output_item.done": [
+        "item",
+        "output_index",
+        "sequence_number",
+        "type"
+      ],
+      "response.output_text.delta": [
+        "content_index",
+        "delta",
+        "item_id",
+        "output_index",
+        "sequence_number",
+        "type"
+      ],
+      "response.output_text.done": [
+        "content_index",
+        "item_id",
+        "output_index",
+        "sequence_number",
+        "text",
+        "type"
+      ]
+    },
+    "data_type_values": [
+      "response.completed",
+      "response.content_part.added",
+      "response.content_part.done",
+      "response.created",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.output_item.done",
+      "response.output_text.delta",
+      "response.output_text.done"
+    ],
+    "delta_keys": [],
+    "has_done": false
+  },
+  "texts": {
+    "frame[6].text": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    },
+    "frame[7].part.text": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    },
+    "frame[8].item.content[].text": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    },
+    "frame[9].response.output[].content[].text": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

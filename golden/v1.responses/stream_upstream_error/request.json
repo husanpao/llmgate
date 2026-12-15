@@ -1,0 +1,20 @@
+{
+  "method": "POST",
+  "path": "/v1/responses",
+  "query": "",
+  "auth": "gateway_bearer",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<GATEWAY_KEY>"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"input\": \"hi\", \"max_output_tokens\": 16, \"stream\": true, \"temperature\": 5}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "input": "hi",
+    "max_output_tokens": 16,
+    "stream": true,
+    "temperature": 5
+  },
+  "stream": true
+}

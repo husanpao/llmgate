@@ -1,0 +1,94 @@
+{
+  "created_at": 0,
+  "error": null,
+  "id": "<ID>",
+  "incomplete_details": null,
+  "instructions": null,
+  "max_output_tokens": 16,
+  "metadata": {
+    "k32": 32,
+    "k23": 23,
+    "k02": 2,
+    "k07": 7,
+    "k35": 35,
+    "k29": 29,
+    "k36": 36,
+    "k13": 13,
+    "k15": 15,
+    "k09": 9,
+    "k21": 21,
+    "k08": 8,
+    "k26": 26,
+    "k24": 24,
+    "k11": 11,
+    "k22": 22,
+    "k16": 16,
+    "k20": 20,
+    "k27": 27,
+    "k31": 31,
+    "k18": 18,
+    "k17": 17,
+    "k01": 1,
+    "k14": 14,
+    "k33": 33,
+    "k04": 4,
+    "k38": 38,
+    "k10": 10,
+    "k00": 0,
+    "k25": 25,
+    "k05": 5,
+    "k19": 19,
+    "k03": 3,
+    "k30": 30,
+    "k37": 37,
+    "k12": 12,
+    "k39": 39,
+    "k28": 28,
+    "k34": 34,
+    "k06": 6
+  },
+  "model": "qwen4-35b-a3b",
+  "object": "response",
+  "output": [
+    {
+      "content": [
+        {
+          "annotations": [],
+          "text": "<TEXT>",
+          "type": "output_text"
+        }
+      ],
+      "id": "<ID>",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "previous_response_id": null,
+  "reasoning": {
+    "effort": "none"
+  },
+  "status": "completed",
+  "store": true,
+  "temperature": null,
+  "text": {
+    "format": {
+      "type": "text"
+    }
+  },
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": null,
+  "usage": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 0
+  }
+}

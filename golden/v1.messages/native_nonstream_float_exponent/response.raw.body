@@ -1,0 +1,1 @@
+{"id":"msg_chatcmpl-12b8114d16ca7f41ba3a190abf2c5453","type":"message","role":"assistant","model":"qwen4-35b-a3b","content":[{"type":"thinking","thinking":"The user wants me to reply with exactly \"PONG\".","signature":""},{"type":"text","text":"PONG"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":28,"output_tokens":16,"cache_read_input_tokens":28}}

@@ -1,0 +1,43 @@
+{
+  "case_id": "openapi",
+  "group": "admin",
+  "endpoint": "/api/openapi.json",
+  "method": "GET",
+  "auth": "admin",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2402,
+  "ttft_ms": 1718,
+  "bytes": 91126,
+  "chunks": 52,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:24:36 GMT",
+    "content-type": "application/json",
+    "content-length": "91126",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "vary": "Accept-Language",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=MitNDKaGPAkP8JAmdAot0fldSMVHuOwvbTygRjqN55Q4KUT5iXPiOTpd3mj6cUABgvb3Duuik7TEDleK5uzGqntm8vcr9TgPC32QgtvHMBe2uLhk0uKEKhueavHkgU2VmTXozUf%2F5l%2FGeQ%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a61ce21c0b4c90-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "",
+  "tags": [
+    "admin",
+    "contract"
+  ],
+  "mode": "shape",
+  "stream_requested": false
+}

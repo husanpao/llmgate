@@ -1,0 +1,59 @@
+[
+  {
+    "access": "all",
+    "aliases": [
+      "seppia/Qwen4-35B-A3B"
+    ],
+    "created_at": 0,
+    "enabled": true,
+    "fallbacks": [],
+    "key_limits": [],
+    "limit": null,
+    "name": "qwen4-35b-a3b",
+    "options": {
+      "rules": [
+        {
+          "use": "qwen4-35b-a3b-anthropic",
+          "when": {
+            "client": [
+              "anthropic"
+            ]
+          }
+        }
+      ]
+    },
+    "targets": [
+      {
+        "credential": "<ID>",
+        "enabled": true,
+        "model_ref": null,
+        "priority": 0,
+        "upstream_model": "qwen4-35b-a3b",
+        "weight": 1
+      }
+    ],
+    "updated_at": 0
+  },
+  {
+    "access": "all",
+    "aliases": [],
+    "created_at": 0,
+    "enabled": true,
+    "fallbacks": [],
+    "key_limits": [],
+    "limit": null,
+    "name": "qwen4-35b-a3b-anthropic",
+    "options": {},
+    "targets": [
+      {
+        "credential": "<ID>",
+        "enabled": true,
+        "model_ref": null,
+        "priority": 0,
+        "upstream_model": "qwen4-35b-a3b",
+        "weight": 1
+      }
+    ],
+    "updated_at": 0
+  }
+]

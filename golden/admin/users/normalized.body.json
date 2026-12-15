@@ -1,0 +1,10 @@
+[
+  {
+    "budget": null,
+    "created_at": 0,
+    "enabled": true,
+    "id": "<ID>",
+    "role": "admin",
+    "username": "admin"
+  }
+]

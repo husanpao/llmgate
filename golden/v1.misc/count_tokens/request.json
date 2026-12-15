@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "path": "/v1/messages/count_tokens",
+  "query": "",
+  "auth": "gateway_xapikey",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "anthropic-version": "2023-06-01",
+    "x-api-key": "<GATEWAY_KEY>"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"messages\": [{\"role\": \"user\", \"content\": \"hello world\"}]}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hello world"
+      }
+    ]
+  },
+  "stream": false
+}

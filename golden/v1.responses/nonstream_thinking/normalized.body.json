@@ -1,0 +1,64 @@
+{
+  "created_at": 0,
+  "error": null,
+  "id": "<ID>",
+  "incomplete_details": null,
+  "instructions": null,
+  "max_output_tokens": 256,
+  "metadata": {},
+  "model": "qwen4-35b-a3b",
+  "object": "response",
+  "output": [
+    {
+      "content": [
+        {
+          "text": "<TEXT>",
+          "type": "reasoning_text"
+        }
+      ],
+      "encrypted_content": null,
+      "id": "<ID>",
+      "status": "completed",
+      "summary": [],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "text": "<TEXT>",
+          "type": "output_text"
+        }
+      ],
+      "id": "<ID>",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "previous_response_id": null,
+  "reasoning": null,
+  "status": "completed",
+  "store": true,
+  "temperature": null,
+  "text": {
+    "format": {
+      "type": "text"
+    }
+  },
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": null,
+  "usage": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 0
+  }
+}

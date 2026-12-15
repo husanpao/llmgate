@@ -1,0 +1,26 @@
+{
+  "case": "list_auth_missing",
+  "group": "v1.models",
+  "method": "GET",
+  "path": "/v1/models",
+  "status": 401,
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "null",
+    "$.error.message": "str",
+    "$.error.param": "null",
+    "$.error.type": "str"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true,
+    "error_type_match": true
+  }
+}

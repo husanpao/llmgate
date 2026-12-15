@@ -1,0 +1,34 @@
+[
+  {
+    "allowed_routes": "all",
+    "budget": null,
+    "created_at": 1797339700230,
+    "enabled": true,
+    "expires_at": null,
+    "id": "key_06H7KJTW0V5YK5KHXRF77Q66N8",
+    "limit": null,
+    "max_tokens": 4096,
+    "name": "default",
+    "options": {},
+    "prefix": "<SECRET>",
+    "tags": [],
+    "user_id": null
+  },
+  {
+    "allowed_routes": "all",
+    "budget": null,
+    "created_at": 1797342235718,
+    "enabled": true,
+    "expires_at": null,
+    "id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+    "limit": null,
+    "max_tokens": 4096,
+    "name": "golden-baseline-ci",
+    "options": {},
+    "prefix": "<SECRET>",
+    "tags": [
+      "test:golden-baseline"
+    ],
+    "user_id": null
+  }
+]

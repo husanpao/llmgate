@@ -1,0 +1,23 @@
+{
+  "case": "count_tokens",
+  "group": "v1.misc",
+  "method": "POST",
+  "path": "/v1/messages/count_tokens",
+  "status": 200,
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-litegate-estimated": "true",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.input_tokens": "int"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

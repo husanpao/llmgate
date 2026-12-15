@@ -1,0 +1,23 @@
+{
+  "step": "08_route_options_invalid",
+  "method": "PUT",
+  "path": "/api/routes/golden-tmp-route-d",
+  "lang": null,
+  "expected_status": 400,
+  "expected_error_code": "invalid_request",
+  "expected_message_contains": "Invalid field: options",
+  "status": 400,
+  "error_code": "invalid_request",
+  "message": "Invalid field: options.no_such_option",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "str",
+    "$.error.message": "str"
+  },
+  "checks": {
+    "status_match": true,
+    "code_match": true,
+    "message_match": true
+  }
+}

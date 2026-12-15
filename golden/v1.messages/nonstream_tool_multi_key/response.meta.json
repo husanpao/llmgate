@@ -1,0 +1,45 @@
+{
+  "case_id": "nonstream_tool_multi_key",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2704,
+  "ttft_ms": 2704,
+  "bytes": 378,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:29:44 GMT",
+    "content-type": "application/json",
+    "content-length": "378",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d5302b3cec600000786",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=AdWvArLzi5sM9VwSVAOIXFsGZDkzIp0LvHRs2OQ0h%2BKu2RqIb2iuRw5QhsQibTU7YHZSAIqxhRg1N%2BGkERWlzFp4oRV%2BImu%2BecGP0AiEEBsYkxV6V4m19xbAZGGyrWwG27TguxQIwy4icg%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a62460ae268dee-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "Anthropic 工具输入 JSON 键顺序",
+  "tags": [
+    "nonstream",
+    "tool",
+    "protocol"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

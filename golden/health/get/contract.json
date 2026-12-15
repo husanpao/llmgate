@@ -1,0 +1,22 @@
+{
+  "case": "get",
+  "group": "health",
+  "method": "GET",
+  "path": "/health",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.status": "str"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "case_id": "native_error_upstream_param",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 400,
+  "reason": "Bad Request",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1666,
+  "ttft_ms": 1666,
+  "bytes": 126,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:12:49 GMT",
+    "content-type": "application/json",
+    "content-length": "126",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d533f2ae3ea0000058e",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=j%2BnVScLDlUsXADg7Z70i6Z9%2BKp6HjDBlPq%2F8euarQGl0DWQser%2BG5bIgqy9iidiWQPWNqpOjxK7%2BpZl%2FmIYXDdRJFKveUVaxR33wTZIBVgNhc3c%2FEOylY2vlHD%2Bn5GXTHqIfmDBhFyV%2FSw%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60b9d39670e7e-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 400,
+  "status_alts": [],
+  "expected_error_type": "invalid_request_error",
+  "notes": "Anthropic 原生上游 400 透出：对比 OpenAI 上游多了 code 段",
+  "tags": [
+    "error",
+    "upstream",
+    "native_anthropic"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

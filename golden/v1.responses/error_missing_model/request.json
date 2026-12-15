@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/v1/responses",
+  "query": "",
+  "auth": "gateway_bearer",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<GATEWAY_KEY>"
+  },
+  "body": "{\"input\": \"Reply with exactly: PONG\"}",
+  "body_json": {
+    "input": "Reply with exactly: PONG"
+  },
+  "stream": false
+}

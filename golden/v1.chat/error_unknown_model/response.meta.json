@@ -1,0 +1,43 @@
+{
+  "case_id": "error_unknown_model",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 404,
+  "reason": "Not Found",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 6289,
+  "ttft_ms": 6289,
+  "bytes": 121,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:07:49 GMT",
+    "content-type": "application/json",
+    "content-length": "121",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d535110865c000004c7",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=qqAyCOu4P3tDF%2BymT2hdF5dHxvnzhXuqA0kz%2BzQIKL4FuW0m7D07RNXfcnWyzLLVVoPQNoNOgo12EwlWKfMC7DoTDEVAE2BnSKqFxCZhbcOY0vpLzV7XxidIve1CnAch4zk4K7o38S%2FH2g%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a604482f030b8e-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 404,
+  "expected_error_type": "not_found_error",
+  "notes": "",
+  "tags": [
+    "error",
+    "param"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

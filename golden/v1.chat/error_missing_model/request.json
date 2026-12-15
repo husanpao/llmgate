@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "query": "",
+  "auth": "gateway_bearer",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<GATEWAY_KEY>"
+  },
+  "body": "{\"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+  "body_json": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ]
+  },
+  "stream": false
+}

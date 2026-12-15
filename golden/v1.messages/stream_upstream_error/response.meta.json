@@ -1,0 +1,47 @@
+{
+  "case_id": "stream_upstream_error",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 400,
+  "reason": "Bad Request",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1420,
+  "ttft_ms": 1420,
+  "bytes": 126,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:12:37 GMT",
+    "content-type": "application/json",
+    "content-length": "126",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d533fde080600000582",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Qf8gDXkAQnfpDKRQhwm9ZPXpXyU4mqgcSvaNqyfpErf%2FgrH%2FWlKU4t3Whc43KhX9gZEnAlOfwZlnfZ6bVNoOBhzIwT5%2B7OPfH1LAibaO31gljFD6g%2F%2Fu%2BTo1bnxszTLeeXaoIE%2FfEpAtpA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60b55ec28c8b4-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 400,
+  "status_alts": [
+    200
+  ],
+  "expected_error_type": null,
+  "notes": "待确认项 4：上游在开流前失败 → 直接 400 JSON，不发任何 message_start/message_delta/message_stop。若网关已先开流（上游首字节超过等待阈值，实测 >15s 时发生一次），则返回 200 SSE，仅含 ': litegate waiting' 保活与 event: error，同样不补生命周期事件；该分支证据见 golden/v1.messages/_variant_error_after_stream_open/",
+  "tags": [
+    "stream",
+    "error",
+    "upstream"
+  ],
+  "mode": "strict",
+  "stream_requested": true
+}

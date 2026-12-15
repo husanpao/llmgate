@@ -1,0 +1,41 @@
+{
+  "method": "POST",
+  "path": "/v1/messages",
+  "query": "",
+  "auth": "gateway_xapikey",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "anthropic-version": "2023-06-01",
+    "x-api-key": "<GATEWAY_KEY>"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"max_tokens\": 256, \"tools\": [{\"name\": \"get_weather\", \"description\": \"Get current weather for a city\", \"input_schema\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}}, \"required\": [\"city\"]}}], \"messages\": [{\"role\": \"user\", \"content\": \"What is the weather in Paris? Use the get_weather tool.\"}]}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "max_tokens": 256,
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get current weather for a city",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "city"
+          ]
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the weather in Paris? Use the get_weather tool."
+      }
+    ]
+  },
+  "stream": false
+}

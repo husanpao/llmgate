@@ -1,0 +1,44 @@
+{
+  "case_id": "nonstream_tool_call",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2562,
+  "ttft_ms": 2562,
+  "bytes": 613,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:29:32 GMT",
+    "content-type": "application/json",
+    "content-length": "613",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d530362349a0000077b",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=xgv3hzmhla6jFJnSDu836oB5XBpf2NGTnd9vm7Sb7jiPSZtJG%2F2sYMdPNs1L%2B8GlBO9tBHFpgf27%2BFo7eT3hVKVWxFMkbiDYVqfSTEXTmAw4wwJq1bONMY3c5oL4TNoQNUcTOWUtlZSxEQ%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a62417683eae32-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "",
+  "tags": [
+    "nonstream",
+    "tool"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

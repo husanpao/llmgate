@@ -1,0 +1,51 @@
+{
+  "case": "nonstream_tool_multi_key",
+  "group": "v1.messages",
+  "method": "POST",
+  "path": "/v1/messages",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.content": "array",
+    "$.content[]": "object",
+    "$.content[].id": "str",
+    "$.content[].input": "object",
+    "$.content[].input.city": "str",
+    "$.content[].input.days": "int",
+    "$.content[].input.unit": "str",
+    "$.content[].name": "str",
+    "$.content[].type": "str",
+    "$.id": "str",
+    "$.model": "str",
+    "$.role": "str",
+    "$.stop_reason": "str",
+    "$.stop_sequence": "null",
+    "$.type": "str",
+    "$.usage": "object",
+    "$.usage.cache_read_input_tokens": "int",
+    "$.usage.input_tokens": "int",
+    "$.usage.output_tokens": "int"
+  },
+  "texts": {},
+  "tool_contract": [
+    {
+      "name": "get_forecast",
+      "input_keys": [
+        "city",
+        "days",
+        "unit"
+      ]
+    }
+  ],
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

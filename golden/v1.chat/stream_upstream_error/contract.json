@@ -1,0 +1,30 @@
+{
+  "case": "stream_upstream_error",
+  "group": "v1.chat",
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "status": 400,
+  "status_alts": [
+    200
+  ],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "int",
+    "$.error.message": "str",
+    "$.error.param": "str",
+    "$.error.type": "str"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true,
+    "used_alt_branch": false
+  }
+}

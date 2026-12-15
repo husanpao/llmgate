@@ -1,0 +1,14 @@
+{
+  "method": "POST",
+  "path": "/api/routes",
+  "lang": null,
+  "body": {
+    "name": "bad name with space",
+    "targets": [
+      {
+        "credential": "cred_06H7M8VBAAZF9PZQ5CRS4ZN8W0",
+        "upstream_model": "qwen4-35b-a3b"
+      }
+    ]
+  }
+}

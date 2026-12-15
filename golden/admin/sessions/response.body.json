@@ -1,0 +1,649 @@
+{
+  "items": [
+    {
+      "id": "487adee130e274a18a85000aeccee2b2",
+      "input": 282,
+      "output": 345,
+      "requests": 49,
+      "errors": 37,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 111587,
+      "cost": 0.0,
+      "last_ts": 1797344553944,
+      "first_ts": 1797342280186,
+      "plan_usd": 0.0,
+      "turns": 49,
+      "session_source": "derived"
+    },
+    {
+      "id": "76cda3eed2858f6e7c3156258cf4592f",
+      "input": 5126,
+      "output": 989,
+      "requests": 35,
+      "errors": 0,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 1438,
+      "cache_write": 0,
+      "duration_ms": 39999,
+      "cost": 0.0,
+      "last_ts": 1797344550116,
+      "first_ts": 1797342763318,
+      "plan_usd": 0.0,
+      "turns": 30,
+      "session_source": "derived"
+    },
+    {
+      "id": "c9a25b4c59b47f756aedd5b09cbb9f19",
+      "input": 1362,
+      "output": 767,
+      "requests": 70,
+      "errors": 0,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 714,
+      "cache_write": 0,
+      "duration_ms": 32996,
+      "cost": 0.0,
+      "last_ts": 1797344546894,
+      "first_ts": 1797342246342,
+      "plan_usd": 0.0,
+      "turns": 70,
+      "session_source": "derived"
+    },
+    {
+      "id": "14aff4e73fa4ce6dc4a00ce3e9be5926",
+      "input": 3062,
+      "output": 879,
+      "requests": 16,
+      "errors": 0,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 438,
+      "cache_write": 0,
+      "duration_ms": 23743,
+      "cost": 0.0,
+      "last_ts": 1797344544053,
+      "first_ts": 1797343197464,
+      "plan_usd": 0.0,
+      "turns": 16,
+      "session_source": "derived"
+    },
+    {
+      "id": "db0ddff132c2b67dc1e90b8d448cc336",
+      "input": 0,
+      "output": 0,
+      "requests": 11,
+      "errors": 11,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 1136,
+      "cost": 0.0,
+      "last_ts": 1797344500947,
+      "first_ts": 1797343869202,
+      "plan_usd": 0.0,
+      "turns": 11,
+      "session_source": "derived"
+    },
+    {
+      "id": "35a55ed687b77356313abece4a9c6730",
+      "input": 392,
+      "output": 215,
+      "requests": 14,
+      "errors": 0,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 308,
+      "cache_write": 0,
+      "duration_ms": 1933,
+      "cost": 0.0,
+      "last_ts": 1797344498991,
+      "first_ts": 1797343953044,
+      "plan_usd": 0.0,
+      "turns": 14,
+      "session_source": "derived"
+    },
+    {
+      "id": "64e877495440acc4f0c7870a85272538",
+      "input": 0,
+      "output": 0,
+      "requests": 5,
+      "errors": 5,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "route-does-not-exist"
+      ],
+      "client": "other",
+      "models": [],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 1,
+      "cost": 0.0,
+      "last_ts": 1797344447396,
+      "first_ts": 1797342776674,
+      "plan_usd": 0.0,
+      "turns": 5,
+      "session_source": "derived"
+    },
+    {
+      "id": "39b8cfcb5298219080791889a0b3e3c3",
+      "input": 0,
+      "output": 0,
+      "requests": 1,
+      "errors": 1,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 1046,
+      "cost": 0.0,
+      "last_ts": 1797344220238,
+      "first_ts": 1797344220238,
+      "plan_usd": 0.0,
+      "turns": 1,
+      "session_source": "derived"
+    },
+    {
+      "id": "8e26a81623b7a788f050af8b13fa60af",
+      "input": 0,
+      "output": 0,
+      "requests": 1,
+      "errors": 1,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 4562,
+      "cost": 0.0,
+      "last_ts": 1797344216707,
+      "first_ts": 1797344216707,
+      "plan_usd": 0.0,
+      "turns": 1,
+      "session_source": "derived"
+    },
+    {
+      "id": "988367a6e5c236203a21ba7bb810a1b9",
+      "input": 0,
+      "output": 0,
+      "requests": 1,
+      "errors": 1,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 4850,
+      "cost": 0.0,
+      "last_ts": 1797344216470,
+      "first_ts": 1797344216470,
+      "plan_usd": 0.0,
+      "turns": 1,
+      "session_source": "derived"
+    },
+    {
+      "id": "28ea908c2e1ded976005d1639e5cd005",
+      "input": 31,
+      "output": 4096,
+      "requests": 4,
+      "errors": 3,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 24195,
+      "cost": 0.0,
+      "last_ts": 1797344196882,
+      "first_ts": 1797344045363,
+      "plan_usd": 0.0,
+      "turns": 4,
+      "session_source": "derived"
+    },
+    {
+      "id": "86ad291abfca65e8bb80300f429ce0fb",
+      "input": 0,
+      "output": 0,
+      "requests": 3,
+      "errors": 3,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 15966,
+      "cost": 0.0,
+      "last_ts": 1797344082976,
+      "first_ts": 1797344070955,
+      "plan_usd": 0.0,
+      "turns": 3,
+      "session_source": "derived"
+    },
+    {
+      "id": "2c64ab05902eba92aa654fe9bcbc1b05",
+      "input": 7628246,
+      "output": 66695,
+      "requests": 57,
+      "errors": 0,
+      "key_id": "key_06H7KJTW0V5YK5KHXRF77Q66N8",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "openai-sdk",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 9630634,
+      "cache_write": 0,
+      "duration_ms": 788475,
+      "cost": 0.0,
+      "last_ts": 1797344069393,
+      "first_ts": 1797340076820,
+      "plan_usd": 0.0,
+      "turns": 9,
+      "session_source": "derived"
+    },
+    {
+      "id": "ee7664863ec597979ed7e9ec4e63dfc7",
+      "input": 81,
+      "output": 63,
+      "requests": 3,
+      "errors": 0,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 4697,
+      "cost": 0.0,
+      "last_ts": 1797343881825,
+      "first_ts": 1797343862371,
+      "plan_usd": 0.0,
+      "turns": 3,
+      "session_source": "derived"
+    },
+    {
+      "id": "43e66974254b91802dbbd39b1f668ac5",
+      "input": 92,
+      "output": 59,
+      "requests": 5,
+      "errors": 1,
+      "key_id": "key_06H7M2AB3WX6FG9BESBHMNDT9M",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 23,
+      "cache_write": 0,
+      "duration_ms": 5617,
+      "cost": 0.0,
+      "last_ts": 1797343869239,
+      "first_ts": 1797343781781,
+      "plan_usd": 0.0,
+      "turns": 5,
+      "session_source": "derived"
+    },
+    {
+      "id": "12fbe46fdf2f8fbfb27c77539d636348",
+      "input": 48,
+      "output": 16,
+      "requests": 2,
+      "errors": 0,
+      "key_id": "key_06H7M2AB3WX6FG9BESBHMNDT9M",
+      "routes": [
+        "qwen4-35b-a3b-anthropic"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 24,
+      "cache_write": 0,
+      "duration_ms": 313,
+      "cost": 0.0,
+      "last_ts": 1797343794103,
+      "first_ts": 1797343792684,
+      "plan_usd": 0.0,
+      "turns": 2,
+      "session_source": "derived"
+    },
+    {
+      "id": "669ee809fc2e77123215036c03ab2431",
+      "input": 72,
+      "output": 83,
+      "requests": 4,
+      "errors": 0,
+      "key_id": "key_06H7KJTW0V5YK5KHXRF77Q66N8",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 24,
+      "cache_write": 0,
+      "duration_ms": 21872,
+      "cost": 0.0,
+      "last_ts": 1797343708400,
+      "first_ts": 1797339706958,
+      "plan_usd": 0.0,
+      "turns": 4,
+      "session_source": "derived"
+    },
+    {
+      "id": "3250801048b407a2dc36beb8c73dee8e",
+      "input": 0,
+      "output": 0,
+      "requests": 2,
+      "errors": 2,
+      "key_id": "key_06H7KZQPCD9BVWE2BRF8X741DC",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 203,
+      "cost": 0.0,
+      "last_ts": 1797343396679,
+      "first_ts": 1797343394747,
+      "plan_usd": 0.0,
+      "turns": 2,
+      "session_source": "derived"
+    },
+    {
+      "id": "81edc85cc34030acd5ca1c713af4a505",
+      "input": 28,
+      "output": 56,
+      "requests": 2,
+      "errors": 0,
+      "key_id": "key_06H7KZQPCD9BVWE2BRF8X741DC",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 28,
+      "cache_write": 0,
+      "duration_ms": 500,
+      "cost": 0.0,
+      "last_ts": 1797343160599,
+      "first_ts": 1797343153963,
+      "plan_usd": 0.0,
+      "turns": 2,
+      "session_source": "derived"
+    },
+    {
+      "id": "09531d262ecff633c34e4955f323ce62",
+      "input": 206,
+      "output": 220,
+      "requests": 3,
+      "errors": 0,
+      "key_id": "key_06H7KZQPCD9BVWE2BRF8X741DC",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 412,
+      "cache_write": 0,
+      "duration_ms": 766,
+      "cost": 0.0,
+      "last_ts": 1797343134040,
+      "first_ts": 1797343124512,
+      "plan_usd": 0.0,
+      "turns": 3,
+      "session_source": "derived"
+    },
+    {
+      "id": "3719ce8b56615638f2f37e40e3617d75",
+      "input": 210,
+      "output": 80,
+      "requests": 1,
+      "errors": 0,
+      "key_id": "key_06H7KZQPCD9BVWE2BRF8X741DC",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 11440,
+      "cost": 0.0,
+      "last_ts": 1797343104764,
+      "first_ts": 1797343104764,
+      "plan_usd": 0.0,
+      "turns": 1,
+      "session_source": "derived"
+    },
+    {
+      "id": "a6744e34e08dd79d07fc32a609124551",
+      "input": 49,
+      "output": 18,
+      "requests": 2,
+      "errors": 0,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 295,
+      "cost": 0.0,
+      "last_ts": 1797342933137,
+      "first_ts": 1797342929808,
+      "plan_usd": 0.0,
+      "turns": 2,
+      "session_source": "derived"
+    },
+    {
+      "id": "d29ce24ea5083df6302da480703b4c88",
+      "input": 54,
+      "output": 58,
+      "requests": 3,
+      "errors": 0,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 27,
+      "cache_write": 0,
+      "duration_ms": 450,
+      "cost": 0.0,
+      "last_ts": 1797342290738,
+      "first_ts": 1797342250224,
+      "plan_usd": 0.0,
+      "turns": 3,
+      "session_source": "derived"
+    },
+    {
+      "id": "bada80881c45fb604e97c8a1161b559d",
+      "input": 0,
+      "output": 0,
+      "requests": 1,
+      "errors": 1,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "no-such-route"
+      ],
+      "client": "other",
+      "models": [],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 0,
+      "cost": 0.0,
+      "last_ts": 1797342274967,
+      "first_ts": 1797342274967,
+      "plan_usd": 0.0,
+      "turns": 1,
+      "session_source": "derived"
+    },
+    {
+      "id": "4b8afbebc09a48b9291bfe31b418d844",
+      "input": 177,
+      "output": 47,
+      "requests": 1,
+      "errors": 0,
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 221,
+      "cost": 0.0,
+      "last_ts": 1797342269846,
+      "first_ts": 1797342269846,
+      "plan_usd": 0.0,
+      "turns": 1,
+      "session_source": "derived"
+    },
+    {
+      "id": "3b1519c9651b1712b45e56cf3b7fbd6e",
+      "input": 26,
+      "output": 15,
+      "requests": 1,
+      "errors": 0,
+      "key_id": "key_06H7KJTW0V5YK5KHXRF77Q66N8",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 164,
+      "cost": 0.0,
+      "last_ts": 1797339719150,
+      "first_ts": 1797339719150,
+      "plan_usd": 0.0,
+      "turns": 1,
+      "session_source": "derived"
+    },
+    {
+      "id": "5d329f96eea1156bd9eaa44f5b70ccfc",
+      "input": 26,
+      "output": 50,
+      "requests": 1,
+      "errors": 0,
+      "key_id": "key_06H7KJTW0V5YK5KHXRF77Q66N8",
+      "routes": [
+        "qwen4-35b-a3b"
+      ],
+      "client": "other",
+      "models": [
+        "qwen4-35b-a3b"
+      ],
+      "cache_read": 0,
+      "cache_write": 0,
+      "duration_ms": 357,
+      "cost": 0.0,
+      "last_ts": 1797339702968,
+      "first_ts": 1797339702968,
+      "plan_usd": 0.0,
+      "turns": 1,
+      "session_source": "derived"
+    }
+  ],
+  "next_cursor": null
+}

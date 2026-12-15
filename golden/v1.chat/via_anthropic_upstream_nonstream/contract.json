@@ -1,0 +1,52 @@
+{
+  "case": "via_anthropic_upstream_nonstream",
+  "group": "v1.chat",
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.choices": "array",
+    "$.choices[]": "object",
+    "$.choices[].finish_reason": "str",
+    "$.choices[].index": "int",
+    "$.choices[].logprobs": "null",
+    "$.choices[].message": "object",
+    "$.choices[].message.content": "str",
+    "$.choices[].message.reasoning_content": "str",
+    "$.choices[].message.role": "str",
+    "$.created": "int",
+    "$.id": "str",
+    "$.model": "str",
+    "$.object": "str",
+    "$.usage": "object",
+    "$.usage.completion_tokens": "int",
+    "$.usage.completion_tokens_details": "object",
+    "$.usage.completion_tokens_details.reasoning_tokens": "int",
+    "$.usage.prompt_tokens": "int",
+    "$.usage.prompt_tokens_details": "object",
+    "$.usage.prompt_tokens_details.cached_tokens": "int",
+    "$.usage.total_tokens": "int"
+  },
+  "texts": {
+    "choices[].message.content": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    },
+    "choices[].message.reasoning_content": {
+      "len": 36,
+      "sha1": "dc7b916a056a"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

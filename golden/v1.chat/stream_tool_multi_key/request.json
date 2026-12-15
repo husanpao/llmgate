@@ -1,0 +1,56 @@
+{
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "query": "",
+  "auth": "gateway_bearer",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<GATEWAY_KEY>"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"messages\": [{\"role\": \"user\", \"content\": \"Call get_forecast for Paris with unit celsius and days 3. Use the tool, do not answer in text.\"}], \"max_tokens\": 256, \"temperature\": 0, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_forecast\", \"description\": \"Get a multi-day forecast for a city\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\"}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\", \"unit\", \"days\"]}}}], \"stream\": true, \"chat_template_kwargs\": {\"enable_thinking\": false}}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Call get_forecast for Paris with unit celsius and days 3. Use the tool, do not answer in text."
+      }
+    ],
+    "max_tokens": 256,
+    "temperature": 0,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_forecast",
+          "description": "Get a multi-day forecast for a city",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "days": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "city",
+              "unit",
+              "days"
+            ]
+          }
+        }
+      }
+    ],
+    "stream": true,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "stream": true
+}

@@ -1,0 +1,73 @@
+{
+  "created_at": 0,
+  "error": null,
+  "id": "<ID>",
+  "incomplete_details": null,
+  "instructions": null,
+  "max_output_tokens": 256,
+  "metadata": {},
+  "model": "qwen4-35b-a3b",
+  "object": "response",
+  "output": [
+    {
+      "arguments": "<TEXT>",
+      "call_id": "<ID>",
+      "id": "<ID>",
+      "name": "get_forecast",
+      "status": "completed",
+      "type": "function_call"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "previous_response_id": null,
+  "reasoning": {
+    "effort": "none"
+  },
+  "status": "completed",
+  "store": true,
+  "temperature": null,
+  "text": {
+    "format": {
+      "type": "text"
+    }
+  },
+  "tool_choice": "auto",
+  "tools": [
+    {
+      "description": "Get a multi-day forecast for a city",
+      "name": "get_forecast",
+      "parameters": {
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "unit",
+          "days"
+        ],
+        "type": "object"
+      },
+      "type": "function"
+    }
+  ],
+  "top_p": null,
+  "usage": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 0
+  }
+}

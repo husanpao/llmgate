@@ -1,0 +1,21 @@
+event: response.created
+data: {"response":{"created_at":1797344995,"error":null,"id":"resp_88a18fe66b1ab62b15c3643c","incomplete_details":null,"instructions":null,"max_output_tokens":256,"metadata":{},"model":"qwen4-35b-a3b","object":"response","output":[],"parallel_tool_calls":true,"previous_response_id":null,"reasoning":{"effort":"none"},"status":"in_progress","store":true,"temperature":null,"text":{"format":{"type":"text"}},"tool_choice":"auto","tools":[{"description":"Get current weather for a city","name":"get_weather","parameters":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"type":"function"}],"top_p":null,"usage":null},"sequence_number":0,"type":"response.created"}
+
+event: response.in_progress
+data: {"response":{"created_at":1797344995,"error":null,"id":"resp_88a18fe66b1ab62b15c3643c","incomplete_details":null,"instructions":null,"max_output_tokens":256,"metadata":{},"model":"qwen4-35b-a3b","object":"response","output":[],"parallel_tool_calls":true,"previous_response_id":null,"reasoning":{"effort":"none"},"status":"in_progress","store":true,"temperature":null,"text":{"format":{"type":"text"}},"tool_choice":"auto","tools":[{"description":"Get current weather for a city","name":"get_weather","parameters":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"type":"function"}],"top_p":null,"usage":null},"sequence_number":1,"type":"response.in_progress"}
+
+event: response.output_item.added
+data: {"item":{"arguments":"","call_id":"call_2cbf8820ffa916204ab167fe","id":"fc_724fb1cab4b98abdd32343e1","name":"get_weather","status":"in_progress","type":"function_call"},"output_index":0,"sequence_number":2,"type":"response.output_item.added"}
+
+event: response.function_call_arguments.delta
+data: {"delta":"{\"city\":\"Paris\"}","item_id":"fc_724fb1cab4b98abdd32343e1","output_index":0,"sequence_number":3,"type":"response.function_call_arguments.delta"}
+
+event: response.function_call_arguments.done
+data: {"arguments":"{\"city\":\"Paris\"}","item_id":"fc_724fb1cab4b98abdd32343e1","output_index":0,"sequence_number":4,"type":"response.function_call_arguments.done"}
+
+event: response.output_item.done
+data: {"item":{"arguments":"{\"city\":\"Paris\"}","call_id":"call_2cbf8820ffa916204ab167fe","id":"fc_724fb1cab4b98abdd32343e1","name":"get_weather","status":"completed","type":"function_call"},"output_index":0,"sequence_number":5,"type":"response.output_item.done"}
+
+event: response.completed
+data: {"response":{"created_at":1797344995,"error":null,"id":"resp_88a18fe66b1ab62b15c3643c","incomplete_details":null,"instructions":null,"max_output_tokens":256,"metadata":{},"model":"qwen4-35b-a3b","object":"response","output":[{"arguments":"{\"city\":\"Paris\"}","call_id":"call_2cbf8820ffa916204ab167fe","id":"fc_724fb1cab4b98abdd32343e1","name":"get_weather","status":"completed","type":"function_call"}],"parallel_tool_calls":true,"previous_response_id":null,"reasoning":{"effort":"none"},"status":"completed","store":true,"temperature":null,"text":{"format":{"type":"text"}},"tool_choice":"auto","tools":[{"description":"Get current weather for a city","name":"get_weather","parameters":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"type":"function"}],"top_p":null,"usage":{"input_tokens":180,"input_tokens_details":{"cached_tokens":180},"output_tokens":26,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":206}},"sequence_number":6,"type":"response.completed"}
+

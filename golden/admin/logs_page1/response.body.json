@@ -1,0 +1,83 @@
+{
+  "items": [
+    {
+      "error": {
+        "code": 404,
+        "message": "no route for POST /v1/systemone",
+        "kind": "client",
+        "upstream_status": 404
+      },
+      "id": "fff99d531beaae5c000006a3",
+      "status": 404,
+      "stream": false,
+      "format": "systemone",
+      "source": "gateway",
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "route": "qwen4-35b-a3b",
+      "user_id": null,
+      "tags": [
+        "test:golden-baseline"
+      ],
+      "user_agent": "litegate-golden-recorder/1.0",
+      "client": "other",
+      "ts": 1797344560763,
+      "model": "qwen4-35b-a3b",
+      "duration_ms": 76,
+      "attempts": 1,
+      "upstream_model": "qwen4-35b-a3b",
+      "credential": "cred_06H7KJTH7K0703HSFV8MAT12VC",
+      "attempt_list": [
+        {
+          "message": "no route for POST /v1/systemone",
+          "ok": false,
+          "started_at": 1797344560763,
+          "route": "qwen4-35b-a3b",
+          "duration_ms": 76,
+          "kind": "client",
+          "upstream_model": "qwen4-35b-a3b",
+          "credential": "cred_06H7KJTH7K0703HSFV8MAT12VC"
+        }
+      ]
+    },
+    {
+      "error": {
+        "code": 404,
+        "message": "no route for POST /v1/audio/speech",
+        "kind": "client",
+        "upstream_status": 404
+      },
+      "id": "fff99d531bfcc05b000006a1",
+      "status": 404,
+      "stream": false,
+      "format": "speech",
+      "source": "gateway",
+      "key_id": "key_06H7KWGC8RMXNYX4SJN7QVS118",
+      "route": "qwen4-35b-a3b",
+      "user_id": null,
+      "tags": [
+        "test:golden-baseline"
+      ],
+      "user_agent": "litegate-golden-recorder/1.0",
+      "client": "other",
+      "ts": 1797344559579,
+      "model": "qwen4-35b-a3b",
+      "duration_ms": 142,
+      "attempts": 1,
+      "upstream_model": "qwen4-35b-a3b",
+      "credential": "cred_06H7KJTH7K0703HSFV8MAT12VC",
+      "attempt_list": [
+        {
+          "message": "no route for POST /v1/audio/speech",
+          "ok": false,
+          "started_at": 1797344559579,
+          "route": "qwen4-35b-a3b",
+          "duration_ms": 141,
+          "kind": "client",
+          "upstream_model": "qwen4-35b-a3b",
+          "credential": "cred_06H7KJTH7K0703HSFV8MAT12VC"
+        }
+      ]
+    }
+  ],
+  "next_cursor": "fff99d531bfcc05b000006a1"
+}

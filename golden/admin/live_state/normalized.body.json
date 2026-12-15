@@ -1,0 +1,84 @@
+{
+  "active": [],
+  "last": {
+    "route": "qwen4-35b-a3b",
+    "ts": 0,
+    "narrative": [
+      {
+        "text": "<TEXT>",
+        "tone": "info"
+      },
+      {
+        "text": "<TEXT>",
+        "tone": "error"
+      }
+    ]
+  },
+  "selected": "qwen4-35b-a3b",
+  "targets": [
+    {
+      "state": "idle",
+      "route": "qwen4-35b-a3b",
+      "concurrency": {
+        "max": 1,
+        "queued": 0,
+        "inflight": 0
+      },
+      "upstream_model": "qwen4-35b-a3b",
+      "credential": "<ID>",
+      "credential_name": "seppia",
+      "cooldown": null,
+      "answering": 0,
+      "note": "近期 5468851 tok",
+      "tier": "hot"
+    }
+  ],
+  "routes": [
+    {
+      "active": 0,
+      "requests": 0,
+      "errors": 0,
+      "route": "qwen4-35b-a3b",
+      "clients": [
+        {
+          "active": 0,
+          "requests": 0,
+          "client": "other",
+          "key_name": "golden-baseline-ci"
+        }
+      ],
+      "reroutes": 0
+    },
+    {
+      "active": 0,
+      "requests": 0,
+      "errors": 0,
+      "route": "qwen4-35b-a3b-anthropic",
+      "clients": [
+        {
+          "active": 0,
+          "requests": 0,
+          "client": "other",
+          "key_name": "golden-baseline-ci"
+        }
+      ],
+      "reroutes": 0
+    },
+    {
+      "active": 0,
+      "requests": 0,
+      "errors": 0,
+      "route": "route-does-not-exist",
+      "clients": [
+        {
+          "active": 0,
+          "requests": 0,
+          "client": "other",
+          "key_name": "golden-baseline-ci"
+        }
+      ],
+      "reroutes": 0
+    }
+  ],
+  "window_ms": 300000
+}

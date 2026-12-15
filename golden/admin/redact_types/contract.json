@@ -1,0 +1,39 @@
+{
+  "case": "redact_types",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/redact/types",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "shape",
+  "shape": {
+    "$": "array",
+    "$[]": "object",
+    "$[].action": "str",
+    "$[].custom": "bool",
+    "$[].default": "bool",
+    "$[].desc": "object",
+    "$[].desc.en": "str",
+    "$[].desc.zh": "str",
+    "$[].detector": "str",
+    "$[].effective": "bool",
+    "$[].enabled": "bool",
+    "$[].example": "str",
+    "$[].format": "str",
+    "$[].group": "str",
+    "$[].kind": "str",
+    "$[].name": "object",
+    "$[].name.en": "str",
+    "$[].name.zh": "str",
+    "$[].shape": "bool"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

@@ -1,0 +1,183 @@
+# LiteGate 黄金基线（Go 重写回归用）
+
+不依赖 M0 代码进度，直接对**线上已验证的 Erlang 实现（1.7.4）**采集请求/响应快照，
+作为 Go 重写 1:1 对照的可执行基准。不修改 litegate 源码，不修改线上配置/数据。
+
+## 1. 目录
+
+```text
+golden-baseline/
+├── collector/              采集与回归脚本（Python 3.13，仅标准库）
+│   ├── cases.py            用例矩阵（端点 × 场景），唯一需要改的文件
+│   ├── httpc.py            最小 HTTP 客户端（支持 HTTPS 代理 / SSE 分块读取 / TTFT）
+│   ├── normalize.py        归一化与契约抽取（id/时间/token 置位、SSE 帧解析、指标解析）
+│   ├── record.py           录制：写 golden/
+│   ├── verify.py           离线自检：目录完整性 / 归一化可复现 / 无密钥泄漏
+│   ├── replay.py           回放比对：对任意目标（Go 实例）产出 PASS/FAIL/ERROR
+│   ├── protocol_probe.py   协议取证：字段顺序 / 浮点写法 / 工具参数键序
+│   ├── openapi_diff.py     OpenAPI 语义 diff（路径/方法/schema/示例/错误码）
+│   ├── capture_stream_error.py  并发扰动法构造 SSE `event: error`（见 known_gap G1）
+│   └── make_report.py      生成覆盖率报告
+├── golden/                 采集产物（97 个用例目录 + index.json）
+│   └── <group>/<case>/
+│       ├── request.json            请求（body 逐字节还原，回放原样发送）
+│       ├── response.meta.json      状态码 / 全部响应头 / 时延 / TTFT
+│       ├── response.raw.body       原始字节（SSE 即原始帧流）
+│       ├── response.body.json      解析后的 JSON（人类可读）
+│       ├── sse.raw.txt / sse.frames.jsonl   SSE 原始帧 / 逐帧结构
+│       ├── normalized.body.json    归一化后（id/时间/token/文本占位）
+│       ├── contract.json           结构契约（status、shape、sse 事件序列、metrics 顺序）
+│       └── page2.*                 分页用例的第二页
+├── contracts/protocol.json 协议层规则 + known_gap（含证据文件路径）
+├── reports/                coverage.md / openapi_diff.md / protocol_findings.md / replay_*.json
+└── raw/                    线上 OpenAPI 快照、探测原始输出
+```
+
+## 2. 运行
+
+```sh
+cd golden-baseline
+
+# 线上环境（推荐；upstream 为环境内自建模型，无需真实厂商 Key）
+export LITEGATE_BASE=https://litegate.showserver.icu
+export LITEGATE_KEY=lgk-...            # 用管理员在控制台创建的临时 Key
+export LITEGATE_ADMIN_USER=admin
+export LITEGATE_ADMIN_PASS=...
+export LITEGATE_ROUTE=qwen4-35b-a3b            # OpenAI 协议上游路由
+export LITEGATE_ROUTE_ANTHROPIC=qwen4-35b-a3b-anthropic  # Anthropic 协议上游路由
+
+# 1) 录制（约 5 分钟；上游并发为 1，串行执行）
+python3 collector/record.py --out golden
+
+# 2) 离线自检（不联网）
+python3 collector/verify.py golden
+
+# 3) 回放比对（对 Go 实例或原实现）
+python3 collector/replay.py --base http://127.0.0.1:4000 --golden golden --out reports
+
+# 4) 报告
+python3 collector/openapi_diff.py \
+  --base-file ../repo-src/apps/lg_web/priv/openapi.json \
+  --head-file raw/openapi_live_zh.json --out reports --label openapi_zh
+python3 collector/protocol_probe.py golden reports
+python3 collector/make_report.py
+```
+
+增量录制（只跑指定用例并合并 index）：
+
+```sh
+python3 collector/record.py --out golden --append --ids "native_stream_text,logs_page1"
+python3 collector/record.py --out golden --only v1.chat      # 按 group 过滤
+```
+
+> 出网若需代理：`httpc.py` 自动读取 `HTTPS_PROXY` / `NO_PROXY`，并强制 IPv4
+> （本机 IPv6 不通，直连会 `ENETUNREACH`）。
+
+## 3. 判定口径
+
+| 结果 | 含义 |
+|---|---|
+| PASS | 状态码、content-type、归一化结构（或 SSE 事件序列/键集、指标序列）全部一致 |
+| FAIL | 结构与契约不符 —— 真实缺陷 |
+| ERROR | 传输层不可达/超时 —— **接口不可用**，与 FAIL 分开统计 |
+| PASS* | 命中已知双分支契约（仅 3 个"流式上游错误"用例，另一分支同样断言错误载荷） |
+
+不使用 SKIP。用例若在当前环境无法成立（如上游不支持 embeddings），
+会以"接口不可用"单独列出，不记为通过。
+
+归一化只消除天然漂移：id、时间戳、token 计数、时延、模型自由文本（保留长度与 sha1 指纹）。
+结构、字段名、字段顺序、null 位置、枚举值、错误文案一律不放松。
+
+## 4. Go 回归怎么用
+
+先用原实现证明"这套断言对正确实现是通过的"，再把同一套断言指向 Go 实例：
+
+```sh
+# 基线自证（Erlang 1.7.4）
+python3 collector/replay.py --base https://litegate.showserver.icu --golden golden --out reports
+
+# Go 实例（模型名不同时用 --model-override 覆盖请求体里的 model）
+python3 collector/replay.py --base http://127.0.0.1:4000 --golden golden --out reports \
+    --model-override qwen4-35b-a3b
+```
+
+逐字节 / 逐字段比对分三层：
+
+| 层 | 位置 | 用途 |
+|---|---|---|
+| 字节 | `response.raw.body`、`sse.raw.txt` | 人工/工具对照，含字段顺序与浮点写法 |
+| 字段 | `response.body.json`、`sse.frames.jsonl` | 逐帧 JSON 结构 |
+| 契约 | `contract.json` | 自动化断言（状态码、shape、事件序列、tool_contract、metrics 顺序） |
+
+1. 读 `golden/index.json` 拿用例清单；每个用例目录含 `request.json` + `contract.json`。
+2. 按 `request.json` 原样发请求（`body` 是逐字节还原的字符串）。
+3. 断言顺序：
+   - `contract.status`（含 `status_alts`）；
+   - `contract.content_type`；
+   - `tool_contract`（工具用例：工具名 + 参数键集合，忽略思考块数量波动）；
+   - `strict`：`normalized.body.json` 逐字段相等；
+   - `shape`：`contract.shape`（路径→类型）相等；
+   - `envelope`：根级键集合 + 标量类型（管理端可变数据）；
+   - `sse`：`has_done`、`distinct_events`、`data_type_values`、`delta_keys`、
+     `first_event`/`last_event`、`per_event_top_keys`（**帧数不比对**，随出词速度变化）；
+   - `metrics`：`decl_order` + 序列键集合 + 类型（家族增删记为告警，见 G11）。
+4. 字节级字段顺序参考 `reports/protocol_findings.md`（`>32` 键对象为 Erlang 哈希序，
+   Go 侧只能做顺序无关比对，见 known_gap G4）。
+
+## 5. 管理面写场景（M2）
+
+```sh
+python3 collector/m2_admin_write.py --base https://litegate.showserver.icu \
+    --user admin --password "$LITEGATE_ADMIN_PASS"
+```
+
+29 个步骤写 `golden/admin.write/`，全部使用 `golden-tmp-*` 临时资源，
+`finally` 中解除回退引用并删除，最后校验无残留（`cleanup.json`）。
+覆盖：路由/凭证 CRUD、缺字段与非法字段、重名、别名冲突与去重、
+options 深校验、自回退、双向回退、被引用删除、幂等删除、中英文错误文案。
+
+## 6. 环境限制与缺口
+
+- 本沙箱内**没有可运行的 Go 实例**（`/workspace` 下无 `go.mod`、无监听端口的网关进程），
+  因此"对 Go 实例跑一遍"未执行；`replay.py --base` 已就绪，拿到实例地址即可复跑。
+- `/v1` 请求级的**路由/回退/冷却**未做端到端采集（需临时路由 + 诱发的上游故障），
+  管理面语义已在 M2 覆盖，见 known_gap G13。
+- 其余缺口见 `contracts/protocol.json` 的 `known_gaps`（G1–G13）与 `reports/coverage.md`。
+
+## 7. 数据规模
+
+- 用例：97（非流式 24 / 流式 15 / 工具 11 / 思考 4 / 错误 20 / 协议专项 11 …），另加 29 个管理写步骤
+- 端点：46 个 path（网关 11/13，管理 30/72）
+- OpenAPI：85 path / 108 operation，与仓库版本**字节一致**（sha256 `bde1ea1d…`）
+- 自证：对原 Erlang 实现回放 **97/97 PASS（100%）**，接口不可用 0
+- 协议规则 16 条（`contracts/protocol.json`），已知缺口 13 条（G1–G13）
+- 详见 `reports/coverage.md`
+
+## 8. Go 实例回放结果（2026-12-15）
+
+目标：`https://github.com/husanpao/llmgate` @ `e1620f9`（M3），本机 `127.0.0.1:4100`，
+上游为该实例的两个凭证分别指向线上 LiteGate 测试路由（OpenAI 协议 `/v1`、Anthropic 协议根地址）。
+
+| 指标 | 数值 |
+|---|---|
+| 用例 | 97 |
+| PASS | **66**（68.04%） |
+| FAIL | 31 |
+| 接口不可用 | 0 |
+
+失败归类：
+
+| 类别 | 数量 | 说明 |
+|---|---|---|
+| 未实现（501 `Endpoint not implemented yet`） | 22 | 管理面 endpoints（alerts/backups/limits/plans/balances/catalog/health/live/middleware/unfit/redact/route capabilities）、`/v1/messages/count_tokens`、四个 `v1.unsupported` 端点 |
+| 字段集不一致 | 6 | `/v1/messages` 响应多出 `usage.cache_creation_input_tokens`；`admin/overview` 缺 `catalog_sync`；`admin/store` 缺 `cleanup` |
+| 其他值差异 | 3 | `admin/route_detail` 缺 `options.rules`；`admin/sessions` 的 `next_cursor` 为 null；Anthropic 上游错误文案少了 `, code 400` 段 |
+
+已全部通过的链路：`/v1/chat/completions`（非流式/流式/工具/思考/多键工具/错误）、
+`/v1/responses`（非流式/流式/工具/浮点/元数据键序）、`/v1/models`、`/health`、鉴权 401、
+两套错误信封、跨协议转换与 `[DONE]` 位置、同协议透传、管理面 routes/keys/credentials/logs/settings。
+
+详见 `reports/go_replay.md`。
+
+> 限流/预算相关用例：架构师合并 `flow-admit`（`eb8a348`）后需用最新 main 重跑
+> `admin/limits`、`admin/budgets`、`admin/balances` 三例；当前基线样本取自 1.7.4。

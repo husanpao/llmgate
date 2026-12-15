@@ -1,0 +1,27 @@
+{
+  "case": "budgets",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/budgets",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "array"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

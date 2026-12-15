@@ -1,0 +1,21 @@
+{
+  "step": "18_route_delete_c",
+  "method": "DELETE",
+  "path": "/api/routes/golden-tmp-route-c",
+  "lang": null,
+  "expected_status": 200,
+  "expected_error_code": null,
+  "expected_message_contains": null,
+  "status": 200,
+  "error_code": null,
+  "message": null,
+  "shape": {
+    "$": "object",
+    "$.ok": "bool"
+  },
+  "checks": {
+    "status_match": true,
+    "code_match": true,
+    "message_match": true
+  }
+}

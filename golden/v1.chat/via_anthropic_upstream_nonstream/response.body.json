@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+        "content": "PONG",
+        "reasoning_content": "I need to reply with exactly \"PONG\".",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1797343953,
+  "id": "msg_chatcmpl-f82852515450aba629ec67312d3b0c75",
+  "model": "qwen4-35b-a3b",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 14,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 28,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 42
+  }
+}

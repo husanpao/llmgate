@@ -1,0 +1,36 @@
+{
+  "case": "plans",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/plans",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.plans": "array",
+    "$.poll_interval_ms": "int"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [
+      "plans",
+      "poll_interval_ms"
+    ],
+    "scalar_types": {
+      "poll_interval_ms": "int"
+    },
+    "array_keys": [
+      "plans"
+    ],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "case": "systemone_upstream_unsupported",
+  "group": "v1.unsupported",
+  "method": "POST",
+  "path": "/v1/systemone",
+  "status": 404,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "int",
+    "$.error.message": "str",
+    "$.error.param": "null",
+    "$.error.type": "str"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true,
+    "error_type_match": true
+  }
+}

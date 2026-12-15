@@ -1,0 +1,65 @@
+{
+  "case": "stream_text",
+  "group": "v1.chat",
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "content_type": "text/event-stream",
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "mode": "sse",
+  "sse": {
+    "frame_count": 6,
+    "protocol_frame_count": 6,
+    "keepalive_count": 0,
+    "event_sequence": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "first_event": "",
+    "last_event": "",
+    "distinct_events": [],
+    "per_event_top_keys": {
+      "data-frame": [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "system_fingerprint",
+        "usage",
+        "x_completion_tokens"
+      ],
+      "literal": []
+    },
+    "data_type_values": [
+      "chat.completion.chunk"
+    ],
+    "delta_keys": [
+      "content",
+      "role"
+    ],
+    "has_done": true
+  },
+  "texts": {
+    "frame[1].choices[].delta.content": {
+      "len": 1,
+      "sha1": "511993d3c997"
+    },
+    "frame[2].choices[].delta.content": {
+      "len": 3,
+      "sha1": "e89141874c4d"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

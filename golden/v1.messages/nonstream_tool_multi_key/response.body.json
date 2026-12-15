@@ -1,0 +1,25 @@
+{
+  "id": "msg_chatcmpl-831657815887fe53dd6dddeb34ca63a2",
+  "type": "message",
+  "role": "assistant",
+  "model": "qwen4-35b-a3b",
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "call_6436ccd5bdf305b774aead9e",
+      "name": "get_forecast",
+      "input": {
+        "city": "Paris",
+        "unit": "celsius",
+        "days": 3
+      }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 218,
+    "output_tokens": 53,
+    "cache_read_input_tokens": 0
+  }
+}

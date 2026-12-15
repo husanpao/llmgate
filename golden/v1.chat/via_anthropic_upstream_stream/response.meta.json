@@ -1,0 +1,46 @@
+{
+  "case_id": "via_anthropic_upstream_stream",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "text/event-stream",
+  "duration_ms": 2968,
+  "ttft_ms": 2927,
+  "bytes": 1656,
+  "chunks": 3,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:12:36 GMT",
+    "content-type": "text/event-stream",
+    "transfer-encoding": "chunked",
+    "connection": "keep-alive",
+    "cache-control": "no-cache",
+    "server": "cloudflare",
+    "x-request-id": "fff99d533ff41f8500000580",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=ldeEBZBz81obvN4purIRfWV%2Fjh%2FGaFqF9DCH4p4%2BakY0oN3Sb9V8%2B2YGUQBqAMbOJvehZj2%2F%2BCTD0UQ7RmFRjhLpyWGa9WQEK2Iyg5gIDuzUjR%2B1b%2F4XokWzzVTWgXFcxEpJPElRr2Lz5g%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60b4afacb9d56-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "Anthropic 上游 → OpenAI 客户端合成 SSE：帧字段顺序与 [DONE]",
+  "tags": [
+    "stream",
+    "cross_protocol"
+  ],
+  "mode": "sse",
+  "stream_requested": true
+}

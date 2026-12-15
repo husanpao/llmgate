@@ -1,0 +1,43 @@
+{
+  "case_id": "no_anthropic_version_header",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2537,
+  "ttft_ms": 2537,
+  "bytes": 392,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:08:40 GMT",
+    "content-type": "application/json",
+    "content-length": "392",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d534e0b9978000004f4",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=ySQvDLOR8HPhmeA6LTYAuMWFpdbBxwXIZIW%2FVWtFu5m3ZpZ5aqEwkkqf%2Fm1yVp742%2BBzCl1uoTQcNIb53jJ72zW0cQRlIeqRHVaBjE9%2BX3G4IvWeqEgWuuQCmlpMpgavTbj%2BpSa8j7XFfQ%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a605854d4ddf92-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "expected_error_type": null,
+  "notes": "anthropic-version 头缺失时仍可调用（网关不强制）",
+  "tags": [
+    "nonstream",
+    "compat"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

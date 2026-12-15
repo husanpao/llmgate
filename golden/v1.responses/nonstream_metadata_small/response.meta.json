@@ -1,0 +1,44 @@
+{
+  "case_id": "nonstream_metadata_small",
+  "group": "v1.responses",
+  "endpoint": "/v1/responses",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1572,
+  "ttft_ms": 1572,
+  "bytes": 793,
+  "chunks": 2,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:13:45 GMT",
+    "content-type": "application/json",
+    "content-length": "793",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d533bd01edd000005a2",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=WlPwIlE2Fe2CgP%2BeUg4T3HyVACD1zFHXgErAcHZ%2B0rBoxk%2BsBcD2icbeMz4KaQtFB0aaYT7g2LQS3OseHCYhnNpw0JTljrW5HEdcxUfiLQnYUrrJcQ%2BMF4he7ePcuRnjjdk63qk4x%2BihZw%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60cfcdd1cbb01-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "待确认项 1：≤32 键 map 的键序（预期字典序）",
+  "tags": [
+    "nonstream",
+    "protocol"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

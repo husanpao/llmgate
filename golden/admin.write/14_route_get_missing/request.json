@@ -1,0 +1,6 @@
+{
+  "method": "GET",
+  "path": "/api/routes/golden-tmp-not-exist",
+  "lang": null,
+  "body": null
+}

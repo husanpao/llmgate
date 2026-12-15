@@ -1,0 +1,5302 @@
+{
+  "orders": {
+    "": {
+      "keys": [
+        "auth_enabled",
+        "created_at",
+        "enabled",
+        "id",
+        "insecure_exposed",
+        "role",
+        "username"
+      ],
+      "examples": [
+        "golden/admin/auth_me",
+        "golden/admin/auth_me_unauth",
+        "golden/admin/backups"
+      ]
+    },
+    "error": {
+      "keys": [
+        "code",
+        "message"
+      ],
+      "examples": [
+        "golden/admin/auth_me_unauth",
+        "golden/admin/config_export_no_passphrase",
+        "golden/admin/config_export_short_passphrase"
+      ]
+    },
+    "items[]": {
+      "keys": [
+        "attachment",
+        "canonical_model_id",
+        "cost",
+        "description",
+        "family",
+        "id",
+        "knowledge",
+        "last_updated",
+        "limit",
+        "modalities",
+        "name",
+        "open_weights",
+        "provider",
+        "reasoning",
+        "reasoning_options",
+        "release_date",
+        "source",
+        "structured_output",
+        "temperature",
+        "tool_call"
+      ],
+      "examples": [
+        "golden/admin/catalog_models",
+        "golden/admin/logs",
+        "golden/admin/logs_invalid_cursor"
+      ]
+    },
+    "items[].cost": {
+      "keys": [
+        "input",
+        "output"
+      ],
+      "examples": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].limit": {
+      "keys": [
+        "context",
+        "output"
+      ],
+      "examples": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].modalities": {
+      "keys": [
+        "input",
+        "output"
+      ],
+      "examples": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.context_over_200k": {
+      "keys": [
+        "input",
+        "output"
+      ],
+      "examples": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.tiers[]": {
+      "keys": [
+        "input",
+        "output",
+        "tier"
+      ],
+      "examples": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.tiers[].tier": {
+      "keys": [
+        "size",
+        "type"
+      ],
+      "examples": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].reasoning_options[]": {
+      "keys": [
+        "type",
+        "values"
+      ],
+      "examples": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].interleaved": {
+      "keys": [
+        "field"
+      ],
+      "examples": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "[]": {
+      "keys": [
+        "api",
+        "doc",
+        "env",
+        "id",
+        "name",
+        "npm",
+        "protocol",
+        "source",
+        "synced_at"
+      ],
+      "examples": [
+        "golden/admin/catalog_providers",
+        "golden/admin/credentials",
+        "golden/admin/keys"
+      ]
+    },
+    "[].headers": {
+      "keys": [],
+      "examples": [
+        "golden/admin/credentials"
+      ]
+    },
+    "[].options": {
+      "keys": [],
+      "examples": [
+        "golden/admin/credentials",
+        "golden/admin/keys",
+        "golden/admin/routes"
+      ]
+    },
+    "targets[]": {
+      "keys": [
+        "ok",
+        "protocol",
+        "errors",
+        "last_error",
+        "concurrency",
+        "upstream_model",
+        "credential",
+        "credential_name",
+        "avg_ms",
+        "cooldown",
+        "cooldown_ms",
+        "error_kinds",
+        "plan_state",
+        "success_rate",
+        "last_ok_at"
+      ],
+      "examples": [
+        "golden/admin/health",
+        "golden/admin/live_state",
+        "golden/admin/route_capabilities"
+      ]
+    },
+    "targets[].last_error": {
+      "keys": [
+        "message",
+        "at",
+        "kind"
+      ],
+      "examples": [
+        "golden/admin/health"
+      ]
+    },
+    "targets[].concurrency": {
+      "keys": [
+        "max",
+        "queued",
+        "inflight"
+      ],
+      "examples": [
+        "golden/admin/health",
+        "golden/admin/live_state"
+      ]
+    },
+    "targets[].error_kinds": {
+      "keys": [
+        "client"
+      ],
+      "examples": [
+        "golden/admin/health"
+      ]
+    },
+    "last": {
+      "keys": [
+        "route",
+        "ts",
+        "narrative"
+      ],
+      "examples": [
+        "golden/admin/live_state"
+      ]
+    },
+    "last.narrative[]": {
+      "keys": [
+        "text",
+        "tone"
+      ],
+      "examples": [
+        "golden/admin/live_state"
+      ]
+    },
+    "routes[]": {
+      "keys": [
+        "active",
+        "requests",
+        "errors",
+        "route",
+        "clients",
+        "reroutes"
+      ],
+      "examples": [
+        "golden/admin/live_state"
+      ]
+    },
+    "routes[].clients[]": {
+      "keys": [
+        "active",
+        "requests",
+        "client",
+        "key_name"
+      ],
+      "examples": [
+        "golden/admin/live_state"
+      ]
+    },
+    "items[].error": {
+      "keys": [
+        "code",
+        "message",
+        "kind",
+        "upstream_status"
+      ],
+      "examples": [
+        "golden/admin/logs",
+        "golden/admin/logs_invalid_cursor",
+        "golden/admin/logs_page1"
+      ]
+    },
+    "items[].attempt_list[]": {
+      "keys": [
+        "message",
+        "ok",
+        "started_at",
+        "route",
+        "duration_ms",
+        "kind",
+        "upstream_model",
+        "credential"
+      ],
+      "examples": [
+        "golden/admin/logs",
+        "golden/admin/logs_invalid_cursor",
+        "golden/admin/logs_page1"
+      ]
+    },
+    "impls[]": {
+      "keys": [
+        "file",
+        "description",
+        "title",
+        "source",
+        "impl",
+        "hooks",
+        "options_example"
+      ],
+      "examples": [
+        "golden/admin/middleware"
+      ]
+    },
+    "impls[].options_example": {
+      "keys": [
+        "mode",
+        "words"
+      ],
+      "examples": [
+        "golden/admin/middleware"
+      ]
+    },
+    "impls[].options_example.mapping": {
+      "keys": [
+        "gpt-4o"
+      ],
+      "examples": [
+        "golden/admin/middleware"
+      ]
+    },
+    "impls[].options_example.set": {
+      "keys": [
+        "max_tokens"
+      ],
+      "examples": [
+        "golden/admin/middleware"
+      ]
+    },
+    "impls[].options_example.config": {
+      "keys": [],
+      "examples": [
+        "golden/admin/middleware"
+      ]
+    },
+    "catalog_sync": {
+      "keys": [
+        "running",
+        "status",
+        "at",
+        "source",
+        "providers",
+        "models",
+        "duration_ms",
+        "removed_models",
+        "changed_models",
+        "changed_providers",
+        "removed_providers"
+      ],
+      "examples": [
+        "golden/admin/overview"
+      ]
+    },
+    "counts": {
+      "keys": [
+        "catalog_models",
+        "credentials",
+        "keys",
+        "routes"
+      ],
+      "examples": [
+        "golden/admin/overview"
+      ]
+    },
+    "hourly[]": {
+      "keys": [
+        "input",
+        "output",
+        "requests",
+        "chars",
+        "errors",
+        "cache_read",
+        "cache_write",
+        "duration_ms",
+        "images",
+        "cost",
+        "hour",
+        "saved_usd",
+        "plan_usd",
+        "cache_hits",
+        "plan_requests",
+        "streams",
+        "p50_ms",
+        "p95_ms",
+        "ttft_p50_ms",
+        "ttft_p95_ms"
+      ],
+      "examples": [
+        "golden/admin/overview"
+      ]
+    },
+    "usage_24h": {
+      "keys": [
+        "input",
+        "output",
+        "requests",
+        "chars",
+        "errors",
+        "cache_read",
+        "cache_write",
+        "duration_ms",
+        "images",
+        "cost",
+        "saved_usd",
+        "plan_usd",
+        "cache_hits",
+        "plan_requests",
+        "streams",
+        "p50_ms",
+        "p95_ms",
+        "ttft_p50_ms",
+        "ttft_p95_ms"
+      ],
+      "examples": [
+        "golden/admin/overview"
+      ]
+    },
+    "config": {
+      "keys": [
+        "custom_types",
+        "groups",
+        "model",
+        "never",
+        "record",
+        "scope",
+        "types",
+        "words"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "config.groups": {
+      "keys": [
+        "custom",
+        "network",
+        "pii",
+        "secret"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "config.model": {
+      "keys": [
+        "enabled",
+        "on_fail",
+        "timeout_ms"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "config.types": {
+      "keys": [
+        "BANK_CARD",
+        "ID_NUMBER",
+        "PHONE"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "config.types.BANK_CARD": {
+      "keys": [
+        "action",
+        "enabled"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "config.types.ID_NUMBER": {
+      "keys": [
+        "action",
+        "enabled"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "config.types.PHONE": {
+      "keys": [
+        "action",
+        "enabled"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "types[]": {
+      "keys": [
+        "default",
+        "enabled",
+        "name",
+        "format",
+        "group",
+        "desc",
+        "action",
+        "custom",
+        "kind",
+        "detector",
+        "example",
+        "shape",
+        "effective"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "types[].name": {
+      "keys": [
+        "en",
+        "zh"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "types[].desc": {
+      "keys": [
+        "en",
+        "zh"
+      ],
+      "examples": [
+        "golden/admin/redact_config"
+      ]
+    },
+    "[].name": {
+      "keys": [
+        "en",
+        "zh"
+      ],
+      "examples": [
+        "golden/admin/redact_types"
+      ]
+    },
+    "[].desc": {
+      "keys": [
+        "en",
+        "zh"
+      ],
+      "examples": [
+        "golden/admin/redact_types"
+      ]
+    },
+    "summary": {
+      "keys": [
+        "output",
+        "context",
+        "unknown",
+        "images",
+        "reasoning",
+        "locked_sampling"
+      ],
+      "examples": [
+        "golden/admin/route_capabilities"
+      ]
+    },
+    "options": {
+      "keys": [
+        "rules"
+      ],
+      "examples": [
+        "golden/admin/route_detail",
+        "golden/admin.write/03_cred_create",
+        "golden/admin.write/04_route_create"
+      ]
+    },
+    "options.rules[]": {
+      "keys": [
+        "use",
+        "when"
+      ],
+      "examples": [
+        "golden/admin/route_detail"
+      ]
+    },
+    "options.rules[].when": {
+      "keys": [
+        "client"
+      ],
+      "examples": [
+        "golden/admin/route_detail"
+      ]
+    },
+    "[].options.rules[]": {
+      "keys": [
+        "use",
+        "when"
+      ],
+      "examples": [
+        "golden/admin/routes",
+        "golden/admin.write/27_routes_list_clean"
+      ]
+    },
+    "[].options.rules[].when": {
+      "keys": [
+        "client"
+      ],
+      "examples": [
+        "golden/admin/routes",
+        "golden/admin.write/27_routes_list_clean"
+      ]
+    },
+    "[].targets[]": {
+      "keys": [
+        "credential",
+        "enabled",
+        "model_ref",
+        "priority",
+        "upstream_model",
+        "weight"
+      ],
+      "examples": [
+        "golden/admin/routes",
+        "golden/admin.write/27_routes_list_clean"
+      ]
+    },
+    "casks[]": {
+      "keys": [
+        "keys",
+        "bytes",
+        "needs_merge",
+        "cask"
+      ],
+      "examples": [
+        "golden/admin/store"
+      ]
+    },
+    "cleanup": {
+      "keys": [
+        "index",
+        "at",
+        "cache",
+        "usage",
+        "merged",
+        "log_retention_days",
+        "usage_retention_days",
+        "sessions",
+        "duration_ms",
+        "responses",
+        "alerts",
+        "redact_values",
+        "redact_over_limit",
+        "migration",
+        "logs"
+      ],
+      "examples": [
+        "golden/admin/store"
+      ]
+    },
+    "cleanup.migration": {
+      "keys": [
+        "cache",
+        "responses",
+        "logs",
+        "usage_hours"
+      ],
+      "examples": [
+        "golden/admin/store"
+      ]
+    },
+    "headers": {
+      "keys": [],
+      "examples": [
+        "golden/admin.write/03_cred_create"
+      ]
+    },
+    "choices[]": {
+      "keys": [
+        "index",
+        "message",
+        "logprobs",
+        "finish_reason"
+      ],
+      "examples": [
+        "golden/v1.chat/auth_via_x_api_key",
+        "golden/v1.chat/nonstream_text",
+        "golden/v1.chat/nonstream_thinking_text"
+      ]
+    },
+    "choices[].message": {
+      "keys": [
+        "role",
+        "content",
+        "reasoning_content",
+        "refusal"
+      ],
+      "examples": [
+        "golden/v1.chat/auth_via_x_api_key",
+        "golden/v1.chat/nonstream_text",
+        "golden/v1.chat/nonstream_thinking_text"
+      ]
+    },
+    "usage": {
+      "keys": [
+        "prompt_tokens",
+        "completion_tokens",
+        "total_tokens",
+        "prompt_tokens_details",
+        "completion_tokens_details"
+      ],
+      "examples": [
+        "golden/v1.chat/auth_via_x_api_key",
+        "golden/v1.chat/nonstream_text",
+        "golden/v1.chat/nonstream_thinking_text"
+      ]
+    },
+    "usage.prompt_tokens_details": {
+      "keys": [
+        "cached_tokens"
+      ],
+      "examples": [
+        "golden/v1.chat/auth_via_x_api_key",
+        "golden/v1.chat/nonstream_text",
+        "golden/v1.chat/nonstream_thinking_text"
+      ]
+    },
+    "usage.completion_tokens_details": {
+      "keys": [
+        "reasoning_tokens"
+      ],
+      "examples": [
+        "golden/v1.chat/auth_via_x_api_key",
+        "golden/v1.chat/nonstream_text",
+        "golden/v1.chat/nonstream_thinking_text"
+      ]
+    },
+    "choices[].message.tool_calls[]": {
+      "keys": [
+        "id",
+        "type",
+        "function"
+      ],
+      "examples": [
+        "golden/v1.chat/nonstream_tool_call",
+        "golden/v1.chat/nonstream_tool_multi_key"
+      ]
+    },
+    "choices[].message.tool_calls[].function": {
+      "keys": [
+        "name",
+        "arguments"
+      ],
+      "examples": [
+        "golden/v1.chat/nonstream_tool_call",
+        "golden/v1.chat/nonstream_tool_multi_key"
+      ]
+    },
+    "frame[*].": {
+      "keys": [
+        "id",
+        "object",
+        "created",
+        "model",
+        "system_fingerprint",
+        "choices",
+        "usage"
+      ],
+      "examples": [
+        "golden/v1.chat/stream_text",
+        "golden/v1.chat/stream_thinking_text",
+        "golden/v1.chat/stream_tool_call"
+      ]
+    },
+    "frame[*].choices[]": {
+      "keys": [
+        "index",
+        "delta",
+        "logprobs",
+        "finish_reason"
+      ],
+      "examples": [
+        "golden/v1.chat/stream_text",
+        "golden/v1.chat/stream_thinking_text",
+        "golden/v1.chat/stream_tool_call"
+      ]
+    },
+    "frame[*].choices[].delta": {
+      "keys": [],
+      "examples": [
+        "golden/v1.chat/stream_text",
+        "golden/v1.chat/stream_thinking_text",
+        "golden/v1.chat/stream_tool_call"
+      ]
+    },
+    "frame[*].usage": {
+      "keys": [
+        "prompt_tokens",
+        "completion_tokens",
+        "total_tokens",
+        "prompt_tokens_details",
+        "completion_tokens_details"
+      ],
+      "examples": [
+        "golden/v1.chat/stream_text",
+        "golden/v1.chat/stream_thinking_text",
+        "golden/v1.chat/via_anthropic_upstream_stream"
+      ]
+    },
+    "frame[*].usage.prompt_tokens_details": {
+      "keys": [
+        "cached_tokens"
+      ],
+      "examples": [
+        "golden/v1.chat/stream_text",
+        "golden/v1.chat/stream_thinking_text",
+        "golden/v1.chat/via_anthropic_upstream_stream"
+      ]
+    },
+    "frame[*].usage.completion_tokens_details": {
+      "keys": [
+        "reasoning_tokens"
+      ],
+      "examples": [
+        "golden/v1.chat/stream_text",
+        "golden/v1.chat/stream_thinking_text",
+        "golden/v1.chat/via_anthropic_upstream_stream"
+      ]
+    },
+    "frame[*].choices[].delta.tool_calls[]": {
+      "keys": [
+        "index",
+        "function"
+      ],
+      "examples": [
+        "golden/v1.chat/stream_tool_call",
+        "golden/v1.chat/stream_tool_multi_key"
+      ]
+    },
+    "frame[*].choices[].delta.tool_calls[].function": {
+      "keys": [
+        "arguments"
+      ],
+      "examples": [
+        "golden/v1.chat/stream_tool_call",
+        "golden/v1.chat/stream_tool_multi_key"
+      ]
+    },
+    "content[]": {
+      "keys": [
+        "type",
+        "text"
+      ],
+      "examples": [
+        "golden/v1.messages/max_tokens_defaulted",
+        "golden/v1.messages/native_nonstream_float_07",
+        "golden/v1.messages/native_nonstream_float_exponent"
+      ]
+    },
+    "frame[*].message": {
+      "keys": [
+        "id",
+        "type",
+        "role",
+        "model",
+        "content",
+        "stop_reason",
+        "stop_sequence",
+        "usage"
+      ],
+      "examples": [
+        "golden/v1.messages/native_stream_float_07",
+        "golden/v1.messages/native_stream_text",
+        "golden/v1.messages/stream_text"
+      ]
+    },
+    "frame[*].message.usage": {
+      "keys": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "examples": [
+        "golden/v1.messages/native_stream_float_07",
+        "golden/v1.messages/native_stream_text",
+        "golden/v1.messages/stream_text"
+      ]
+    },
+    "frame[*].content_block": {
+      "keys": [
+        "type",
+        "text"
+      ],
+      "examples": [
+        "golden/v1.messages/native_stream_float_07",
+        "golden/v1.messages/native_stream_text",
+        "golden/v1.messages/stream_text"
+      ]
+    },
+    "frame[*].delta": {
+      "keys": [
+        "stop_reason",
+        "stop_sequence"
+      ],
+      "examples": [
+        "golden/v1.messages/native_stream_float_07",
+        "golden/v1.messages/native_stream_text",
+        "golden/v1.messages/stream_text"
+      ]
+    },
+    "content[].input": {
+      "keys": [
+        "city",
+        "unit",
+        "days"
+      ],
+      "examples": [
+        "golden/v1.messages/nonstream_tool_multi_key",
+        "golden/v1.messages/nonstream_tool_use"
+      ]
+    },
+    "frame[*].content_block.input": {
+      "keys": [],
+      "examples": [
+        "golden/v1.messages/stream_tool_use"
+      ]
+    },
+    "data[]": {
+      "keys": [
+        "created",
+        "id",
+        "object",
+        "owned_by"
+      ],
+      "examples": [
+        "golden/v1.models/list"
+      ]
+    },
+    "metadata": {
+      "keys": [],
+      "examples": [
+        "golden/v1.responses/nonstream_float_echo",
+        "golden/v1.responses/nonstream_float_exponent",
+        "golden/v1.responses/nonstream_metadata_large"
+      ]
+    },
+    "output[]": {
+      "keys": [
+        "content",
+        "id",
+        "role",
+        "status",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_float_echo",
+        "golden/v1.responses/nonstream_float_exponent",
+        "golden/v1.responses/nonstream_metadata_large"
+      ]
+    },
+    "output[].content[]": {
+      "keys": [
+        "annotations",
+        "text",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_float_echo",
+        "golden/v1.responses/nonstream_float_exponent",
+        "golden/v1.responses/nonstream_metadata_large"
+      ]
+    },
+    "reasoning": {
+      "keys": [
+        "effort"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_float_echo",
+        "golden/v1.responses/nonstream_float_exponent",
+        "golden/v1.responses/nonstream_metadata_large"
+      ]
+    },
+    "text": {
+      "keys": [
+        "format"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_float_echo",
+        "golden/v1.responses/nonstream_float_exponent",
+        "golden/v1.responses/nonstream_metadata_large"
+      ]
+    },
+    "text.format": {
+      "keys": [
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_float_echo",
+        "golden/v1.responses/nonstream_float_exponent",
+        "golden/v1.responses/nonstream_metadata_large"
+      ]
+    },
+    "usage.input_tokens_details": {
+      "keys": [
+        "cached_tokens"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_float_echo",
+        "golden/v1.responses/nonstream_float_exponent",
+        "golden/v1.responses/nonstream_metadata_large"
+      ]
+    },
+    "usage.output_tokens_details": {
+      "keys": [
+        "reasoning_tokens"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_float_echo",
+        "golden/v1.responses/nonstream_float_exponent",
+        "golden/v1.responses/nonstream_metadata_large"
+      ]
+    },
+    "tools[]": {
+      "keys": [
+        "description",
+        "name",
+        "parameters",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_tool_call",
+        "golden/v1.responses/nonstream_tool_multi_key"
+      ]
+    },
+    "tools[].parameters": {
+      "keys": [
+        "properties",
+        "required",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_tool_call",
+        "golden/v1.responses/nonstream_tool_multi_key"
+      ]
+    },
+    "tools[].parameters.properties": {
+      "keys": [
+        "city"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_tool_call",
+        "golden/v1.responses/nonstream_tool_multi_key"
+      ]
+    },
+    "tools[].parameters.properties.city": {
+      "keys": [
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_tool_call",
+        "golden/v1.responses/nonstream_tool_multi_key"
+      ]
+    },
+    "tools[].parameters.properties.days": {
+      "keys": [
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_tool_multi_key"
+      ]
+    },
+    "tools[].parameters.properties.unit": {
+      "keys": [
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/nonstream_tool_multi_key"
+      ]
+    },
+    "frame[*].response": {
+      "keys": [
+        "created_at",
+        "error",
+        "id",
+        "incomplete_details",
+        "instructions",
+        "max_output_tokens",
+        "metadata",
+        "model",
+        "object",
+        "output",
+        "parallel_tool_calls",
+        "previous_response_id",
+        "reasoning",
+        "status",
+        "store",
+        "temperature",
+        "text",
+        "tool_choice",
+        "tools",
+        "top_p",
+        "usage"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.metadata": {
+      "keys": [],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.reasoning": {
+      "keys": [
+        "effort"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.text": {
+      "keys": [
+        "format"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.text.format": {
+      "keys": [
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].item": {
+      "keys": [
+        "content",
+        "id",
+        "role",
+        "status",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].part": {
+      "keys": [
+        "annotations",
+        "text",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text"
+      ]
+    },
+    "frame[*].item.content[]": {
+      "keys": [
+        "annotations",
+        "text",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text"
+      ]
+    },
+    "frame[*].response.output[]": {
+      "keys": [
+        "content",
+        "id",
+        "role",
+        "status",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.output[].content[]": {
+      "keys": [
+        "annotations",
+        "text",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text"
+      ]
+    },
+    "frame[*].response.usage": {
+      "keys": [
+        "input_tokens",
+        "input_tokens_details",
+        "output_tokens",
+        "output_tokens_details",
+        "total_tokens"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.usage.input_tokens_details": {
+      "keys": [
+        "cached_tokens"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.usage.output_tokens_details": {
+      "keys": [
+        "reasoning_tokens"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_text",
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.tools[]": {
+      "keys": [
+        "description",
+        "name",
+        "parameters",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.tools[].parameters": {
+      "keys": [
+        "properties",
+        "required",
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.tools[].parameters.properties": {
+      "keys": [
+        "city"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_tool_call"
+      ]
+    },
+    "frame[*].response.tools[].parameters.properties.city": {
+      "keys": [
+        "type"
+      ],
+      "examples": [
+        "golden/v1.responses/stream_tool_call"
+      ]
+    }
+  },
+  "floats": {
+    "items[].cost.input": {
+      "1.5": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.output": {
+      "2.5": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.cache_read": {
+      "0.03": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.cache_write": {
+      "2.5": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.context_over_200k.cache_read": {
+      "0.144": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.context_over_200k.cache_write": {
+      "12.5": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.context_over_200k.input": {
+      "2.5": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.context_over_200k.output": {
+      "22.5": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.tiers[].cache_read": {
+      "0.05": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.tiers[].cache_write": {
+      "12.5": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.tiers[].input": {
+      "2.5": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "items[].cost.tiers[].output": {
+      "3.43": [
+        "golden/admin/catalog_models"
+      ]
+    },
+    "targets[].success_rate": {
+      "0.8333333333333334": [
+        "golden/admin/health"
+      ]
+    },
+    "hourly[].cost": {
+      "0.0": [
+        "golden/admin/overview"
+      ]
+    },
+    "hourly[].saved_usd": {
+      "0.0": [
+        "golden/admin/overview"
+      ]
+    },
+    "hourly[].plan_usd": {
+      "0.0": [
+        "golden/admin/overview"
+      ]
+    },
+    "usage_24h.cost": {
+      "0.0": [
+        "golden/admin/overview"
+      ]
+    },
+    "usage_24h.saved_usd": {
+      "0.0": [
+        "golden/admin/overview"
+      ]
+    },
+    "usage_24h.plan_usd": {
+      "0.0": [
+        "golden/admin/overview"
+      ]
+    },
+    "items[].cost": {
+      "0.0": [
+        "golden/admin/sessions",
+        "golden/admin/sessions_page1"
+      ]
+    },
+    "items[].plan_usd": {
+      "0.0": [
+        "golden/admin/sessions",
+        "golden/admin/sessions_page1"
+      ]
+    },
+    "[].default": {
+      "0.6": [
+        "golden/admin/settings"
+      ]
+    },
+    "[].value": {
+      "0.6": [
+        "golden/admin/settings"
+      ]
+    },
+    "[].cost": {
+      "0.0": [
+        "golden/admin/usage"
+      ]
+    },
+    "[].saved_usd": {
+      "0.0": [
+        "golden/admin/usage"
+      ]
+    },
+    "[].plan_usd": {
+      "0.0": [
+        "golden/admin/usage"
+      ]
+    },
+    "temperature": {
+      "1.0": [
+        "golden/v1.responses/nonstream_float_echo"
+      ],
+      "1.0e-7": [
+        "golden/v1.responses/nonstream_float_exponent"
+      ]
+    },
+    "top_p": {
+      "1.0": [
+        "golden/v1.responses/nonstream_float_echo"
+      ],
+      "0.5": [
+        "golden/v1.responses/nonstream_float_exponent"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "case": "golden/admin/alerts_channels",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {},
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/alerts_history",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {},
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/alerts_rules",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {},
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/auth_me",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "auth_enabled",
+          "created_at",
+          "enabled",
+          "id",
+          "insecure_exposed",
+          "role",
+          "username"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/auth_me_unauth",
+      "content_type": "application/json",
+      "status": 401,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/backups",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "backups",
+          "enabled",
+          "status"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/balances",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "balances",
+          "poll_interval_ms"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/budgets",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {},
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/catalog_models",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "items",
+          "total"
+        ],
+        "items[]": [
+          "attachment",
+          "canonical_model_id",
+          "cost",
+          "description",
+          "family",
+          "id",
+          "knowledge",
+          "last_updated",
+          "limit",
+          "modalities",
+          "name",
+          "open_weights",
+          "provider",
+          "reasoning",
+          "reasoning_options",
+          "release_date",
+          "source",
+          "structured_output",
+          "temperature",
+          "tool_call"
+        ],
+        "items[].cost": [
+          "input",
+          "output"
+        ],
+        "items[].limit": [
+          "context",
+          "output"
+        ],
+        "items[].modalities": [
+          "input",
+          "output"
+        ],
+        "items[].cost.context_over_200k": [
+          "input",
+          "output"
+        ],
+        "items[].cost.tiers[]": [
+          "input",
+          "output",
+          "tier"
+        ],
+        "items[].cost.tiers[].tier": [
+          "size",
+          "type"
+        ],
+        "items[].reasoning_options[]": [
+          "type",
+          "values"
+        ],
+        "items[].interleaved": [
+          "field"
+        ]
+      },
+      "floats": {
+        "items[].cost.input": "1.5",
+        "items[].cost.output": "2.5",
+        "items[].cost.cache_read": "0.03",
+        "items[].cost.cache_write": "2.5",
+        "items[].cost.context_over_200k.cache_read": "0.144",
+        "items[].cost.context_over_200k.cache_write": "12.5",
+        "items[].cost.context_over_200k.input": "2.5",
+        "items[].cost.context_over_200k.output": "22.5",
+        "items[].cost.tiers[].cache_read": "0.05",
+        "items[].cost.tiers[].cache_write": "12.5",
+        "items[].cost.tiers[].input": "2.5",
+        "items[].cost.tiers[].output": "3.43"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/catalog_providers",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "api",
+          "doc",
+          "env",
+          "id",
+          "name",
+          "npm",
+          "protocol",
+          "source",
+          "synced_at"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/config_export_no_passphrase",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/config_export_short_passphrase",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/config_import_bad_mode",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/config_import_invalid_format",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/credentials",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "api_key_hint",
+          "balance_status",
+          "balance_suggest",
+          "base_url",
+          "created_at",
+          "enabled",
+          "headers",
+          "id",
+          "name",
+          "options",
+          "plan_status",
+          "protocol",
+          "provider",
+          "updated_at"
+        ],
+        "[].headers": [],
+        "[].options": []
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/health",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "probe_interval_ms",
+          "probes",
+          "targets"
+        ],
+        "targets[]": [
+          "ok",
+          "protocol",
+          "errors",
+          "last_error",
+          "concurrency",
+          "upstream_model",
+          "credential",
+          "credential_name",
+          "avg_ms",
+          "cooldown",
+          "cooldown_ms",
+          "error_kinds",
+          "plan_state",
+          "success_rate",
+          "last_ok_at"
+        ],
+        "targets[].last_error": [
+          "message",
+          "at",
+          "kind"
+        ],
+        "targets[].concurrency": [
+          "max",
+          "queued",
+          "inflight"
+        ],
+        "targets[].error_kinds": [
+          "client"
+        ]
+      },
+      "floats": {
+        "targets[].success_rate": "0.8333333333333334"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/keys",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "allowed_routes",
+          "budget",
+          "created_at",
+          "enabled",
+          "expires_at",
+          "id",
+          "limit",
+          "max_tokens",
+          "name",
+          "options",
+          "prefix",
+          "tags",
+          "user_id"
+        ],
+        "[].options": []
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/limits",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {},
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/live_state",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "active",
+          "last",
+          "selected",
+          "targets",
+          "routes",
+          "window_ms"
+        ],
+        "last": [
+          "route",
+          "ts",
+          "narrative"
+        ],
+        "last.narrative[]": [
+          "text",
+          "tone"
+        ],
+        "targets[]": [
+          "state",
+          "route",
+          "concurrency",
+          "upstream_model",
+          "credential",
+          "credential_name",
+          "cooldown",
+          "answering",
+          "note",
+          "tier"
+        ],
+        "targets[].concurrency": [
+          "max",
+          "queued",
+          "inflight"
+        ],
+        "routes[]": [
+          "active",
+          "requests",
+          "errors",
+          "route",
+          "clients",
+          "reroutes"
+        ],
+        "routes[].clients[]": [
+          "active",
+          "requests",
+          "client",
+          "key_name"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/logs",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "items",
+          "next_cursor"
+        ],
+        "items[]": [
+          "error",
+          "id",
+          "status",
+          "stream",
+          "format",
+          "source",
+          "key_id",
+          "route",
+          "user_id",
+          "tags",
+          "user_agent",
+          "client",
+          "ts",
+          "model",
+          "duration_ms",
+          "attempts",
+          "upstream_model",
+          "credential",
+          "attempt_list"
+        ],
+        "items[].error": [
+          "code",
+          "message",
+          "kind",
+          "upstream_status"
+        ],
+        "items[].attempt_list[]": [
+          "message",
+          "ok",
+          "started_at",
+          "route",
+          "duration_ms",
+          "kind",
+          "upstream_model",
+          "credential"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/logs_invalid_cursor",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "items",
+          "next_cursor"
+        ],
+        "items[]": [
+          "error",
+          "id",
+          "status",
+          "stream",
+          "format",
+          "source",
+          "key_id",
+          "route",
+          "user_id",
+          "tags",
+          "user_agent",
+          "client",
+          "ts",
+          "model",
+          "duration_ms",
+          "attempts",
+          "upstream_model",
+          "credential",
+          "attempt_list"
+        ],
+        "items[].error": [
+          "code",
+          "message",
+          "kind",
+          "upstream_status"
+        ],
+        "items[].attempt_list[]": [
+          "message",
+          "ok",
+          "started_at",
+          "route",
+          "duration_ms",
+          "kind",
+          "upstream_model",
+          "credential"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/logs_page1",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "items",
+          "next_cursor"
+        ],
+        "items[]": [
+          "error",
+          "id",
+          "status",
+          "stream",
+          "format",
+          "source",
+          "key_id",
+          "route",
+          "user_id",
+          "tags",
+          "user_agent",
+          "client",
+          "ts",
+          "model",
+          "duration_ms",
+          "attempts",
+          "upstream_model",
+          "credential",
+          "attempt_list"
+        ],
+        "items[].error": [
+          "code",
+          "message",
+          "kind",
+          "upstream_status"
+        ],
+        "items[].attempt_list[]": [
+          "message",
+          "ok",
+          "started_at",
+          "route",
+          "duration_ms",
+          "kind",
+          "upstream_model",
+          "credential"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/middleware",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "impls",
+          "items",
+          "plugin_dir"
+        ],
+        "impls[]": [
+          "file",
+          "description",
+          "title",
+          "source",
+          "impl",
+          "hooks",
+          "options_example"
+        ],
+        "impls[].options_example": [
+          "mode",
+          "words"
+        ],
+        "impls[].options_example.mapping": [
+          "gpt-4o"
+        ],
+        "impls[].options_example.set": [
+          "max_tokens"
+        ],
+        "impls[].options_example.config": []
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/overview",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "catalog_sync",
+          "counts",
+          "hourly",
+          "usage_24h"
+        ],
+        "catalog_sync": [
+          "running",
+          "status",
+          "at",
+          "source",
+          "providers",
+          "models",
+          "duration_ms",
+          "removed_models",
+          "changed_models",
+          "changed_providers",
+          "removed_providers"
+        ],
+        "counts": [
+          "catalog_models",
+          "credentials",
+          "keys",
+          "routes"
+        ],
+        "hourly[]": [
+          "input",
+          "output",
+          "requests",
+          "chars",
+          "errors",
+          "cache_read",
+          "cache_write",
+          "duration_ms",
+          "images",
+          "cost",
+          "hour",
+          "saved_usd",
+          "plan_usd",
+          "cache_hits",
+          "plan_requests",
+          "streams",
+          "p50_ms",
+          "p95_ms",
+          "ttft_p50_ms",
+          "ttft_p95_ms"
+        ],
+        "usage_24h": [
+          "input",
+          "output",
+          "requests",
+          "chars",
+          "errors",
+          "cache_read",
+          "cache_write",
+          "duration_ms",
+          "images",
+          "cost",
+          "saved_usd",
+          "plan_usd",
+          "cache_hits",
+          "plan_requests",
+          "streams",
+          "p50_ms",
+          "p95_ms",
+          "ttft_p50_ms",
+          "ttft_p95_ms"
+        ]
+      },
+      "floats": {
+        "hourly[].cost": "0.0",
+        "hourly[].saved_usd": "0.0",
+        "hourly[].plan_usd": "0.0",
+        "usage_24h.cost": "0.0",
+        "usage_24h.saved_usd": "0.0",
+        "usage_24h.plan_usd": "0.0"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/plans",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "plans",
+          "poll_interval_ms"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/redact_config",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "config",
+          "max_custom_types",
+          "slm_enabled",
+          "source",
+          "types"
+        ],
+        "config": [
+          "custom_types",
+          "groups",
+          "model",
+          "never",
+          "record",
+          "scope",
+          "types",
+          "words"
+        ],
+        "config.groups": [
+          "custom",
+          "network",
+          "pii",
+          "secret"
+        ],
+        "config.model": [
+          "enabled",
+          "on_fail",
+          "timeout_ms"
+        ],
+        "config.types": [
+          "BANK_CARD",
+          "ID_NUMBER",
+          "PHONE"
+        ],
+        "config.types.BANK_CARD": [
+          "action",
+          "enabled"
+        ],
+        "config.types.ID_NUMBER": [
+          "action",
+          "enabled"
+        ],
+        "config.types.PHONE": [
+          "action",
+          "enabled"
+        ],
+        "types[]": [
+          "default",
+          "enabled",
+          "name",
+          "format",
+          "group",
+          "desc",
+          "action",
+          "custom",
+          "kind",
+          "detector",
+          "example",
+          "shape",
+          "effective"
+        ],
+        "types[].name": [
+          "en",
+          "zh"
+        ],
+        "types[].desc": [
+          "en",
+          "zh"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/redact_types",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "default",
+          "enabled",
+          "name",
+          "format",
+          "group",
+          "desc",
+          "action",
+          "custom",
+          "kind",
+          "detector",
+          "example",
+          "shape",
+          "effective"
+        ],
+        "[].name": [
+          "en",
+          "zh"
+        ],
+        "[].desc": [
+          "en",
+          "zh"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/route_capabilities",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "targets",
+          "route",
+          "summary"
+        ],
+        "targets[]": [
+          "known",
+          "output",
+          "context",
+          "via",
+          "images",
+          "upstream_model",
+          "reasoning",
+          "credential",
+          "credential_name",
+          "locked_sampling"
+        ],
+        "summary": [
+          "output",
+          "context",
+          "unknown",
+          "images",
+          "reasoning",
+          "locked_sampling"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/route_detail",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [
+          "rules"
+        ],
+        "options.rules[]": [
+          "use",
+          "when"
+        ],
+        "options.rules[].when": [
+          "client"
+        ],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/routes",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "key_limits",
+          "limit",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "[].options": [],
+        "[].options.rules[]": [
+          "use",
+          "when"
+        ],
+        "[].options.rules[].when": [
+          "client"
+        ],
+        "[].targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/sessions",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "items",
+          "next_cursor"
+        ],
+        "items[]": [
+          "id",
+          "input",
+          "output",
+          "requests",
+          "errors",
+          "key_id",
+          "routes",
+          "client",
+          "models",
+          "cache_read",
+          "cache_write",
+          "duration_ms",
+          "cost",
+          "last_ts",
+          "first_ts",
+          "plan_usd",
+          "turns",
+          "session_source"
+        ]
+      },
+      "floats": {
+        "items[].cost": "0.0",
+        "items[].plan_usd": "0.0"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/sessions_page1",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "items",
+          "next_cursor"
+        ],
+        "items[]": [
+          "id",
+          "input",
+          "output",
+          "requests",
+          "errors",
+          "key_id",
+          "routes",
+          "client",
+          "models",
+          "cache_read",
+          "cache_write",
+          "duration_ms",
+          "cost",
+          "last_ts",
+          "first_ts",
+          "plan_usd",
+          "turns",
+          "session_source"
+        ]
+      },
+      "floats": {
+        "items[].cost": "0.0",
+        "items[].plan_usd": "0.0"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/settings",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "default",
+          "editable",
+          "key",
+          "restart",
+          "source",
+          "value"
+        ]
+      },
+      "floats": {
+        "[].default": "0.6",
+        "[].value": "0.6"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/store",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "casks",
+          "cleanup"
+        ],
+        "casks[]": [
+          "keys",
+          "bytes",
+          "needs_merge",
+          "cask"
+        ],
+        "cleanup": [
+          "index",
+          "at",
+          "cache",
+          "usage",
+          "merged",
+          "log_retention_days",
+          "usage_retention_days",
+          "sessions",
+          "duration_ms",
+          "responses",
+          "alerts",
+          "redact_values",
+          "redact_over_limit",
+          "migration",
+          "logs"
+        ],
+        "cleanup.migration": [
+          "cache",
+          "responses",
+          "logs",
+          "usage_hours"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/unfit",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {},
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/usage",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "input",
+          "output",
+          "requests",
+          "chars",
+          "errors",
+          "cache_read",
+          "cache_write",
+          "duration_ms",
+          "images",
+          "cost",
+          "saved_usd",
+          "plan_usd",
+          "cache_hits",
+          "plan_requests",
+          "streams",
+          "p50_ms",
+          "p95_ms",
+          "ttft_p50_ms",
+          "ttft_p95_ms"
+        ]
+      },
+      "floats": {
+        "[].cost": "0.0",
+        "[].saved_usd": "0.0",
+        "[].plan_usd": "0.0"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/users",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "budget",
+          "created_at",
+          "enabled",
+          "id",
+          "role",
+          "username"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin/version",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "commit",
+          "version"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/01_route_create_missing_name",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/02_route_create_bad_name",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/03_cred_create",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "api_key_hint",
+          "base_url",
+          "created_at",
+          "enabled",
+          "headers",
+          "id",
+          "name",
+          "options",
+          "protocol",
+          "provider",
+          "updated_at"
+        ],
+        "headers": [],
+        "options": []
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/04_route_create",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/05_route_create_duplicate",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/06_route_alias_conflict",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/07_route_alias_dup_dedup",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/08_route_options_invalid",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/09_route_fallback_self",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/10_route_create_b",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/11_route_fallback_b_to_a",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/12_route_fallback_two_way",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/12b_route_get_a",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/13a_error_zh_header",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/13b_error_zh_query",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/14_route_get_missing",
+      "content_type": "application/json",
+      "status": 404,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/15_cred_delete_referenced",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/16_route_delete_d",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "ok"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/17_route_create_c",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/18_route_delete_c",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "ok"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/19_route_delete_a_referenced",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/20_route_clear_fallbacks_a",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/21_route_clear_fallbacks_b",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "options": [],
+        "targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/22_route_delete_a",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "ok"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/23_route_delete_a_again",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "ok"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/24_route_delete_b",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "ok"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/25_cred_delete",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "ok"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/26_cred_delete_again",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "ok"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/admin.write/27_routes_list_clean",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "[]": [
+          "access",
+          "aliases",
+          "created_at",
+          "enabled",
+          "fallbacks",
+          "key_limits",
+          "limit",
+          "name",
+          "options",
+          "targets",
+          "updated_at"
+        ],
+        "[].options": [],
+        "[].options.rules[]": [
+          "use",
+          "when"
+        ],
+        "[].options.rules[].when": [
+          "client"
+        ],
+        "[].targets[]": [
+          "credential",
+          "enabled",
+          "model_ref",
+          "priority",
+          "upstream_model",
+          "weight"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/health/get",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "status"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/metrics/get",
+      "content_type": "text/plain; version=0.0.4; charset=utf-8",
+      "status": 200,
+      "orders": {},
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/auth_via_x_api_key",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage"
+        ],
+        "choices[]": [
+          "index",
+          "message",
+          "logprobs",
+          "finish_reason"
+        ],
+        "choices[].message": [
+          "role",
+          "content",
+          "reasoning_content",
+          "refusal"
+        ],
+        "usage": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "prompt_tokens_details",
+          "completion_tokens_details"
+        ],
+        "usage.prompt_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/error_auth_invalid",
+      "content_type": "application/json",
+      "status": 401,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/error_auth_missing",
+      "content_type": "application/json",
+      "status": 401,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/error_malformed_json",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/error_missing_model",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/error_unknown_model",
+      "content_type": "application/json",
+      "status": 404,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/error_upstream_invalid_param",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/nonstream_text",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage"
+        ],
+        "choices[]": [
+          "index",
+          "message",
+          "logprobs",
+          "finish_reason"
+        ],
+        "choices[].message": [
+          "role",
+          "content",
+          "reasoning_content",
+          "refusal"
+        ],
+        "usage": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "prompt_tokens_details",
+          "completion_tokens_details"
+        ],
+        "usage.prompt_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/nonstream_thinking_text",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage"
+        ],
+        "choices[]": [
+          "index",
+          "message",
+          "logprobs",
+          "finish_reason"
+        ],
+        "choices[].message": [
+          "role",
+          "content",
+          "reasoning_content",
+          "refusal"
+        ],
+        "usage": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "prompt_tokens_details",
+          "completion_tokens_details"
+        ],
+        "usage.prompt_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/nonstream_tool_call",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage"
+        ],
+        "choices[]": [
+          "index",
+          "message",
+          "logprobs",
+          "finish_reason"
+        ],
+        "choices[].message": [
+          "role",
+          "content",
+          "reasoning_content",
+          "refusal",
+          "tool_calls"
+        ],
+        "choices[].message.tool_calls[]": [
+          "id",
+          "type",
+          "function"
+        ],
+        "choices[].message.tool_calls[].function": [
+          "name",
+          "arguments"
+        ],
+        "usage": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "prompt_tokens_details",
+          "completion_tokens_details"
+        ],
+        "usage.prompt_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": [
+        {
+          "via": "chat.message.tool_calls",
+          "name": "get_weather",
+          "arguments": "{\"city\":\"Paris\"}"
+        }
+      ]
+    },
+    {
+      "case": "golden/v1.chat/nonstream_tool_multi_key",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage"
+        ],
+        "choices[]": [
+          "index",
+          "message",
+          "logprobs",
+          "finish_reason"
+        ],
+        "choices[].message": [
+          "role",
+          "content",
+          "reasoning_content",
+          "refusal",
+          "tool_calls"
+        ],
+        "choices[].message.tool_calls[]": [
+          "id",
+          "type",
+          "function"
+        ],
+        "choices[].message.tool_calls[].function": [
+          "name",
+          "arguments"
+        ],
+        "usage": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "prompt_tokens_details",
+          "completion_tokens_details"
+        ],
+        "usage.prompt_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": [
+        {
+          "via": "chat.message.tool_calls",
+          "name": "get_forecast",
+          "arguments": "{\"city\":\"Paris\",\"unit\":\"celsius\",\"days\":3}"
+        }
+      ]
+    },
+    {
+      "case": "golden/v1.chat/nonstream_tool_result_followup",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage"
+        ],
+        "choices[]": [
+          "index",
+          "message",
+          "logprobs",
+          "finish_reason"
+        ],
+        "choices[].message": [
+          "role",
+          "content",
+          "reasoning_content",
+          "refusal"
+        ],
+        "usage": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "prompt_tokens_details",
+          "completion_tokens_details"
+        ],
+        "usage.prompt_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/stream_text",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage"
+        ],
+        "frame[*].choices[]": [
+          "index",
+          "delta",
+          "logprobs",
+          "finish_reason"
+        ],
+        "frame[*].choices[].delta": [],
+        "frame[*].usage": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "prompt_tokens_details",
+          "completion_tokens_details"
+        ],
+        "frame[*].usage.prompt_tokens_details": [
+          "cached_tokens"
+        ],
+        "frame[*].usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/stream_thinking_text",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage"
+        ],
+        "frame[*].choices[]": [
+          "index",
+          "delta",
+          "logprobs",
+          "finish_reason"
+        ],
+        "frame[*].choices[].delta": [],
+        "frame[*].usage": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens",
+          "prompt_tokens_details",
+          "completion_tokens_details"
+        ],
+        "frame[*].usage.prompt_tokens_details": [
+          "cached_tokens"
+        ],
+        "frame[*].usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/stream_tool_call",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage",
+          "x_completion_tokens"
+        ],
+        "frame[*].choices[]": [
+          "index",
+          "delta",
+          "logprobs",
+          "finish_reason"
+        ],
+        "frame[*].choices[].delta": [],
+        "frame[*].choices[].delta.tool_calls[]": [
+          "index",
+          "function"
+        ],
+        "frame[*].choices[].delta.tool_calls[].function": [
+          "arguments"
+        ]
+      },
+      "floats": {},
+      "tool_args": [
+        {
+          "via": "frame[*].chat.delta.tool_calls",
+          "name": null,
+          "arguments": "{\"city\":\"Paris\"}"
+        }
+      ]
+    },
+    {
+      "case": "golden/v1.chat/stream_tool_multi_key",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "system_fingerprint",
+          "choices",
+          "usage",
+          "x_completion_tokens"
+        ],
+        "frame[*].choices[]": [
+          "index",
+          "delta",
+          "logprobs",
+          "finish_reason"
+        ],
+        "frame[*].choices[].delta": [],
+        "frame[*].choices[].delta.tool_calls[]": [
+          "index",
+          "function"
+        ],
+        "frame[*].choices[].delta.tool_calls[].function": [
+          "arguments"
+        ]
+      },
+      "floats": {},
+      "tool_args": [
+        {
+          "via": "frame[*].chat.delta.tool_calls",
+          "name": null,
+          "arguments": "{\"city\":\"Paris\""
+        },
+        {
+          "via": "frame[*].chat.delta.tool_calls",
+          "name": null,
+          "arguments": ",\"unit\":\"celsius\""
+        },
+        {
+          "via": "frame[*].chat.delta.tool_calls",
+          "name": null,
+          "arguments": ",\"days\":3"
+        },
+        {
+          "via": "frame[*].chat.delta.tool_calls",
+          "name": null,
+          "arguments": "}"
+        }
+      ]
+    },
+    {
+      "case": "golden/v1.chat/stream_upstream_error",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/via_anthropic_upstream_nonstream",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "choices",
+          "created",
+          "id",
+          "model",
+          "object",
+          "usage"
+        ],
+        "choices[]": [
+          "finish_reason",
+          "index",
+          "logprobs",
+          "message"
+        ],
+        "choices[].message": [
+          "content",
+          "reasoning_content",
+          "role"
+        ],
+        "usage": [
+          "completion_tokens",
+          "completion_tokens_details",
+          "prompt_tokens",
+          "prompt_tokens_details",
+          "total_tokens"
+        ],
+        "usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ],
+        "usage.prompt_tokens_details": [
+          "cached_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.chat/via_anthropic_upstream_stream",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "choices",
+          "created",
+          "id",
+          "model",
+          "object",
+          "usage"
+        ],
+        "frame[*].choices[]": [
+          "delta",
+          "finish_reason",
+          "index"
+        ],
+        "frame[*].choices[].delta": [],
+        "frame[*].usage": [
+          "completion_tokens",
+          "completion_tokens_details",
+          "prompt_tokens",
+          "prompt_tokens_details",
+          "total_tokens"
+        ],
+        "frame[*].usage.completion_tokens_details": [
+          "reasoning_tokens"
+        ],
+        "frame[*].usage.prompt_tokens_details": [
+          "cached_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/error_auth_missing",
+      "content_type": "application/json",
+      "status": 401,
+      "orders": {
+        "": [
+          "error",
+          "type"
+        ],
+        "error": [
+          "message",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/max_tokens_defaulted",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "text"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/native_error_upstream_param",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error",
+          "type"
+        ],
+        "error": [
+          "message",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/native_nonstream_float_07",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "text"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/native_nonstream_float_exponent",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "text"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/native_nonstream_text",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "text"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/native_stream_float_07",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "type"
+        ],
+        "frame[*].message": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "frame[*].message.usage": [
+          "input_tokens",
+          "output_tokens"
+        ],
+        "frame[*].content_block": [
+          "type",
+          "text"
+        ],
+        "frame[*].delta": [
+          "stop_reason",
+          "stop_sequence"
+        ],
+        "frame[*].usage": [
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/native_stream_text",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "type"
+        ],
+        "frame[*].message": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "frame[*].message.usage": [
+          "input_tokens",
+          "output_tokens"
+        ],
+        "frame[*].content_block": [
+          "type",
+          "text"
+        ],
+        "frame[*].delta": [
+          "stop_reason",
+          "stop_sequence"
+        ],
+        "frame[*].usage": [
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/native_stream_upstream_error",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error",
+          "type"
+        ],
+        "error": [
+          "message",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/no_anthropic_version_header",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "text"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/nonstream_text",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "text"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/nonstream_thinking",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "text"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/nonstream_tool_multi_key",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "id",
+          "name",
+          "input"
+        ],
+        "content[].input": [
+          "city",
+          "unit",
+          "days"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": [
+        {
+          "via": "anthropic.content.tool_use",
+          "name": "get_forecast",
+          "input": {
+            "city": "Paris",
+            "unit": "celsius",
+            "days": 3
+          },
+          "input_key_order": [
+            "city",
+            "unit",
+            "days"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "golden/v1.messages/nonstream_tool_use",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "content[]": [
+          "type",
+          "id",
+          "name",
+          "input"
+        ],
+        "content[].input": [
+          "city"
+        ],
+        "usage": [
+          "input_tokens",
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": [
+        {
+          "via": "anthropic.content.tool_use",
+          "name": "get_weather",
+          "input": {
+            "city": "Paris"
+          },
+          "input_key_order": [
+            "city"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "golden/v1.messages/stream_text",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "type"
+        ],
+        "frame[*].message": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "frame[*].message.usage": [
+          "input_tokens",
+          "output_tokens"
+        ],
+        "frame[*].content_block": [
+          "type",
+          "text"
+        ],
+        "frame[*].delta": [
+          "stop_reason",
+          "stop_sequence"
+        ],
+        "frame[*].usage": [
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/stream_tool_use",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "type"
+        ],
+        "frame[*].message": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "frame[*].message.usage": [
+          "input_tokens",
+          "output_tokens"
+        ],
+        "frame[*].content_block": [
+          "type",
+          "id",
+          "name",
+          "input"
+        ],
+        "frame[*].delta": [
+          "stop_reason",
+          "stop_sequence"
+        ],
+        "frame[*].content_block.input": [],
+        "frame[*].usage": [
+          "output_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.messages/stream_upstream_error",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error",
+          "type"
+        ],
+        "error": [
+          "message",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.misc/count_tokens",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "input_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.models/list",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "data",
+          "object"
+        ],
+        "data[]": [
+          "created",
+          "id",
+          "object",
+          "owned_by"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.models/list_auth_missing",
+      "content_type": "application/json",
+      "status": 401,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/error_auth_missing",
+      "content_type": "application/json",
+      "status": 401,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/error_missing_model",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/nonstream_float_echo",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "metadata": [],
+        "output[]": [
+          "content",
+          "id",
+          "role",
+          "status",
+          "type"
+        ],
+        "output[].content[]": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "reasoning": [
+          "effort"
+        ],
+        "text": [
+          "format"
+        ],
+        "text.format": [
+          "type"
+        ],
+        "usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {
+        "temperature": "1.0",
+        "top_p": "1.0"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/nonstream_float_exponent",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "metadata": [],
+        "output[]": [
+          "content",
+          "id",
+          "role",
+          "status",
+          "type"
+        ],
+        "output[].content[]": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "reasoning": [
+          "effort"
+        ],
+        "text": [
+          "format"
+        ],
+        "text.format": [
+          "type"
+        ],
+        "usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {
+        "temperature": "1.0e-7",
+        "top_p": "0.5"
+      },
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/nonstream_metadata_large",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "metadata": [
+          "k32",
+          "k23",
+          "k02",
+          "k07",
+          "k35",
+          "k29",
+          "k36",
+          "k13",
+          "k15",
+          "k09",
+          "k21",
+          "k08",
+          "k26",
+          "k24",
+          "k11",
+          "k22",
+          "k16",
+          "k20",
+          "k27",
+          "k31",
+          "k18",
+          "k17",
+          "k01",
+          "k14",
+          "k33",
+          "k04",
+          "k38",
+          "k10",
+          "k00",
+          "k25",
+          "k05",
+          "k19",
+          "k03",
+          "k30",
+          "k37",
+          "k12",
+          "k39",
+          "k28",
+          "k34",
+          "k06"
+        ],
+        "output[]": [
+          "content",
+          "id",
+          "role",
+          "status",
+          "type"
+        ],
+        "output[].content[]": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "reasoning": [
+          "effort"
+        ],
+        "text": [
+          "format"
+        ],
+        "text.format": [
+          "type"
+        ],
+        "usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/nonstream_metadata_small",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "metadata": [
+          "alpha",
+          "bravo",
+          "mike",
+          "yankee",
+          "zeta"
+        ],
+        "output[]": [
+          "content",
+          "id",
+          "role",
+          "status",
+          "type"
+        ],
+        "output[].content[]": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "reasoning": [
+          "effort"
+        ],
+        "text": [
+          "format"
+        ],
+        "text.format": [
+          "type"
+        ],
+        "usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/nonstream_text",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "metadata": [],
+        "output[]": [
+          "content",
+          "id",
+          "role",
+          "status",
+          "type"
+        ],
+        "output[].content[]": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "reasoning": [
+          "effort"
+        ],
+        "text": [
+          "format"
+        ],
+        "text.format": [
+          "type"
+        ],
+        "usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/nonstream_thinking",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "metadata": [],
+        "output[]": [
+          "content",
+          "id",
+          "role",
+          "status",
+          "type"
+        ],
+        "output[].content[]": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "text": [
+          "format"
+        ],
+        "text.format": [
+          "type"
+        ],
+        "usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/nonstream_tool_call",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "metadata": [],
+        "output[]": [
+          "arguments",
+          "call_id",
+          "id",
+          "name",
+          "status",
+          "type"
+        ],
+        "reasoning": [
+          "effort"
+        ],
+        "text": [
+          "format"
+        ],
+        "text.format": [
+          "type"
+        ],
+        "tools[]": [
+          "description",
+          "name",
+          "parameters",
+          "type"
+        ],
+        "tools[].parameters": [
+          "properties",
+          "required",
+          "type"
+        ],
+        "tools[].parameters.properties": [
+          "city"
+        ],
+        "tools[].parameters.properties.city": [
+          "type"
+        ],
+        "usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": [
+        {
+          "via": "responses.output.function_call",
+          "name": "get_weather",
+          "arguments": "{\"city\":\"Paris\"}"
+        }
+      ]
+    },
+    {
+      "case": "golden/v1.responses/nonstream_tool_multi_key",
+      "content_type": "application/json",
+      "status": 200,
+      "orders": {
+        "": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "metadata": [],
+        "output[]": [
+          "arguments",
+          "call_id",
+          "id",
+          "name",
+          "status",
+          "type"
+        ],
+        "reasoning": [
+          "effort"
+        ],
+        "text": [
+          "format"
+        ],
+        "text.format": [
+          "type"
+        ],
+        "tools[]": [
+          "description",
+          "name",
+          "parameters",
+          "type"
+        ],
+        "tools[].parameters": [
+          "properties",
+          "required",
+          "type"
+        ],
+        "tools[].parameters.properties": [
+          "city",
+          "days",
+          "unit"
+        ],
+        "tools[].parameters.properties.city": [
+          "type"
+        ],
+        "tools[].parameters.properties.days": [
+          "type"
+        ],
+        "tools[].parameters.properties.unit": [
+          "type"
+        ],
+        "usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": [
+        {
+          "via": "responses.output.function_call",
+          "name": "get_forecast",
+          "arguments": "{\"city\":\"Paris\",\"days\":3,\"unit\":\"celsius\"}"
+        }
+      ]
+    },
+    {
+      "case": "golden/v1.responses/stream_text",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "response",
+          "sequence_number",
+          "type"
+        ],
+        "frame[*].response": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "frame[*].response.metadata": [],
+        "frame[*].response.reasoning": [
+          "effort"
+        ],
+        "frame[*].response.text": [
+          "format"
+        ],
+        "frame[*].response.text.format": [
+          "type"
+        ],
+        "frame[*].item": [
+          "content",
+          "id",
+          "role",
+          "status",
+          "type"
+        ],
+        "frame[*].part": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "frame[*].item.content[]": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "frame[*].response.output[]": [
+          "content",
+          "id",
+          "role",
+          "status",
+          "type"
+        ],
+        "frame[*].response.output[].content[]": [
+          "annotations",
+          "text",
+          "type"
+        ],
+        "frame[*].response.usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "frame[*].response.usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "frame[*].response.usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/stream_tool_call",
+      "content_type": "text/event-stream",
+      "status": 200,
+      "orders": {
+        "frame[*].": [
+          "response",
+          "sequence_number",
+          "type"
+        ],
+        "frame[*].response": [
+          "created_at",
+          "error",
+          "id",
+          "incomplete_details",
+          "instructions",
+          "max_output_tokens",
+          "metadata",
+          "model",
+          "object",
+          "output",
+          "parallel_tool_calls",
+          "previous_response_id",
+          "reasoning",
+          "status",
+          "store",
+          "temperature",
+          "text",
+          "tool_choice",
+          "tools",
+          "top_p",
+          "usage"
+        ],
+        "frame[*].response.metadata": [],
+        "frame[*].response.reasoning": [
+          "effort"
+        ],
+        "frame[*].response.text": [
+          "format"
+        ],
+        "frame[*].response.text.format": [
+          "type"
+        ],
+        "frame[*].response.tools[]": [
+          "description",
+          "name",
+          "parameters",
+          "type"
+        ],
+        "frame[*].response.tools[].parameters": [
+          "properties",
+          "required",
+          "type"
+        ],
+        "frame[*].response.tools[].parameters.properties": [
+          "city"
+        ],
+        "frame[*].response.tools[].parameters.properties.city": [
+          "type"
+        ],
+        "frame[*].item": [
+          "arguments",
+          "call_id",
+          "id",
+          "name",
+          "status",
+          "type"
+        ],
+        "frame[*].response.output[]": [
+          "arguments",
+          "call_id",
+          "id",
+          "name",
+          "status",
+          "type"
+        ],
+        "frame[*].response.usage": [
+          "input_tokens",
+          "input_tokens_details",
+          "output_tokens",
+          "output_tokens_details",
+          "total_tokens"
+        ],
+        "frame[*].response.usage.input_tokens_details": [
+          "cached_tokens"
+        ],
+        "frame[*].response.usage.output_tokens_details": [
+          "reasoning_tokens"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.responses/stream_upstream_error",
+      "content_type": "application/json",
+      "status": 400,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.unsupported/embeddings_upstream_unsupported",
+      "content_type": "application/json",
+      "status": 404,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.unsupported/images_upstream_unsupported",
+      "content_type": "application/json",
+      "status": 404,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.unsupported/speech_upstream_unsupported",
+      "content_type": "application/json",
+      "status": 404,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    },
+    {
+      "case": "golden/v1.unsupported/systemone_upstream_unsupported",
+      "content_type": "application/json",
+      "status": 404,
+      "orders": {
+        "": [
+          "error"
+        ],
+        "error": [
+          "code",
+          "message",
+          "param",
+          "type"
+        ]
+      },
+      "floats": {},
+      "tool_args": []
+    }
+  ]
+}

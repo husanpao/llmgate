@@ -1,0 +1,43 @@
+{
+  "case_id": "error_upstream_invalid_param",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 400,
+  "reason": "Bad Request",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 27226,
+  "ttft_ms": 27226,
+  "bytes": 154,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:08:20 GMT",
+    "content-type": "application/json",
+    "content-length": "154",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d5350b4b022000004d2",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=%2BqJr8gQPneY67eFT%2FNzGvHAGcO24Ycokw4h8mvu%2F0osEbHCgIWDjaHkVsVUb5UNn4buGCymknPyYIh0VvAbYrmNfqXd9oAPcHNS%2BRHiBcAR%2BDZ3MGlHVnSGpEJnsqBSJ596cGnh9OScg5g%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a6046e6e920a69-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 400,
+  "expected_error_type": "invalid_request_error",
+  "notes": "上游 400 经网关透出，验证 upstream 错误包装",
+  "tags": [
+    "error",
+    "upstream"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

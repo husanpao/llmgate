@@ -1,0 +1,23 @@
+{
+  "step": "14_route_get_missing",
+  "method": "GET",
+  "path": "/api/routes/golden-tmp-not-exist",
+  "lang": null,
+  "expected_status": 404,
+  "expected_error_code": "not_found",
+  "expected_message_contains": null,
+  "status": 404,
+  "error_code": "not_found",
+  "message": "Not found",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "str",
+    "$.error.message": "str"
+  },
+  "checks": {
+    "status_match": true,
+    "code_match": true,
+    "message_match": true
+  }
+}

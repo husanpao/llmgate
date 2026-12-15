@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/v1/models",
+  "query": "",
+  "auth": "none",
+  "headers": {
+    "Accept": "application/json, text/event-stream"
+  },
+  "body": null,
+  "body_json": null,
+  "stream": false
+}

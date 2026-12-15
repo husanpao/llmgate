@@ -1,0 +1,43 @@
+{
+  "case_id": "config_export_no_passphrase",
+  "group": "admin",
+  "endpoint": "/api/config/export",
+  "method": "POST",
+  "auth": "admin",
+  "status": 400,
+  "reason": "Bad Request",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1674,
+  "ttft_ms": 1674,
+  "bytes": 74,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:24:51 GMT",
+    "content-type": "application/json",
+    "content-length": "74",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=10ub9ofNSrHgEYei6qQQhLAaWsQyEppajQAJ%2FJgJ%2B99ET1q4li1Mu6%2B%2BCT8K19%2B%2BqYNc7ZugTlQgtOk4dbvkHrMFWf16WZSmnBAcy7jb22WwKKNXWA7HBHg8P6%2F8pYF8p5o2EELVlqKJRw%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a61d3c4b9f4e5c-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 400,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "导出必须带 passphrase；缺省被拒，不产生导出文件",
+  "tags": [
+    "admin",
+    "config",
+    "error"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

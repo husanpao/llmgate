@@ -1,0 +1,42 @@
+{
+  "case_id": "route_detail",
+  "group": "admin",
+  "endpoint": "/api/routes/qwen4-35b-a3b",
+  "method": "GET",
+  "auth": "admin",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1388,
+  "ttft_ms": 1388,
+  "bytes": 396,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:23:39 GMT",
+    "content-type": "application/json",
+    "content-length": "396",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=hGTtUlaVdaMnmIENvAKJb0vqDW1CFt7QszEOm%2FKIHpoI9LAc1rcHBqj6iOoj1wCGEZQ9MTC%2B6JuEFcQWuwuyl%2FR%2BMPYx0gVcOLOG%2BK9%2Fak%2B3jXF%2FdPY8SCOgJHUKQH9aftmaMu8ENViMXA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a61b7a5a6766a0-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "",
+  "tags": [
+    "admin",
+    "routing"
+  ],
+  "mode": "shape",
+  "stream_requested": false
+}

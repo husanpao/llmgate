@@ -1,0 +1,2174 @@
+{
+  "generated_at_ms": 1797345793069,
+  "base_url": "https://litegate.showserver.icu",
+  "route": "qwen4-35b-a3b",
+  "case_count": 97,
+  "cases": [
+    {
+      "case_id": "alerts_channels",
+      "group": "admin",
+      "endpoint": "/api/alerts/channels",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "alerts"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2251,
+      "ttft_ms": 2251,
+      "bytes": 2,
+      "dir": "golden/admin/alerts_channels"
+    },
+    {
+      "case_id": "alerts_history",
+      "group": "admin",
+      "endpoint": "/api/alerts/history",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "alerts"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 5539,
+      "ttft_ms": 5539,
+      "bytes": 2,
+      "dir": "golden/admin/alerts_history"
+    },
+    {
+      "case_id": "alerts_rules",
+      "group": "admin",
+      "endpoint": "/api/alerts/rules",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "alerts"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 951,
+      "ttft_ms": 951,
+      "bytes": 2,
+      "dir": "golden/admin/alerts_rules"
+    },
+    {
+      "case_id": "auth_me",
+      "group": "admin",
+      "endpoint": "/api/auth/me",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "auth"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1609,
+      "ttft_ms": 1609,
+      "bytes": 161,
+      "dir": "golden/admin/auth_me"
+    },
+    {
+      "case_id": "auth_me_unauth",
+      "group": "admin",
+      "endpoint": "/api/auth/me",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "error",
+        "auth"
+      ],
+      "mode": "strict",
+      "status": 401,
+      "expected_status": 401,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1450,
+      "ttft_ms": 1450,
+      "bytes": 60,
+      "dir": "golden/admin/auth_me_unauth"
+    },
+    {
+      "case_id": "backups",
+      "group": "admin",
+      "endpoint": "/api/backups",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "backups"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2439,
+      "ttft_ms": 2439,
+      "bytes": 44,
+      "dir": "golden/admin/backups"
+    },
+    {
+      "case_id": "balances",
+      "group": "admin",
+      "endpoint": "/api/balances",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "balances"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1526,
+      "ttft_ms": 1526,
+      "bytes": 42,
+      "dir": "golden/admin/balances"
+    },
+    {
+      "case_id": "budgets",
+      "group": "admin",
+      "endpoint": "/api/budgets",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "budgets"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1800,
+      "ttft_ms": 1800,
+      "bytes": 2,
+      "dir": "golden/admin/budgets"
+    },
+    {
+      "case_id": "catalog_models",
+      "group": "admin",
+      "endpoint": "/api/catalog/models",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "catalog"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 4332,
+      "ttft_ms": 3004,
+      "bytes": 33043,
+      "dir": "golden/admin/catalog_models"
+    },
+    {
+      "case_id": "catalog_providers",
+      "group": "admin",
+      "endpoint": "/api/catalog/providers",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "catalog"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2080,
+      "ttft_ms": 1234,
+      "bytes": 82507,
+      "dir": "golden/admin/catalog_providers"
+    },
+    {
+      "case_id": "config_export_no_passphrase",
+      "group": "admin",
+      "endpoint": "/api/config/export",
+      "method": "POST",
+      "tags": [
+        "admin",
+        "config",
+        "error"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1674,
+      "ttft_ms": 1674,
+      "bytes": 74,
+      "dir": "golden/admin/config_export_no_passphrase"
+    },
+    {
+      "case_id": "config_export_short_passphrase",
+      "group": "admin",
+      "endpoint": "/api/config/export",
+      "method": "POST",
+      "tags": [
+        "admin",
+        "config",
+        "error"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3347,
+      "ttft_ms": 3347,
+      "bytes": 74,
+      "dir": "golden/admin/config_export_short_passphrase"
+    },
+    {
+      "case_id": "config_import_bad_mode",
+      "group": "admin",
+      "endpoint": "/api/config/import",
+      "method": "POST",
+      "tags": [
+        "admin",
+        "config",
+        "error"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1962,
+      "ttft_ms": 1961,
+      "bytes": 68,
+      "dir": "golden/admin/config_import_bad_mode"
+    },
+    {
+      "case_id": "config_import_invalid_format",
+      "group": "admin",
+      "endpoint": "/api/config/import",
+      "method": "POST",
+      "tags": [
+        "admin",
+        "config",
+        "error"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1387,
+      "ttft_ms": 1387,
+      "bytes": 75,
+      "dir": "golden/admin/config_import_invalid_format"
+    },
+    {
+      "case_id": "credentials",
+      "group": "admin",
+      "endpoint": "/api/credentials",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "credentials"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1323,
+      "ttft_ms": 1323,
+      "bytes": 681,
+      "dir": "golden/admin/credentials"
+    },
+    {
+      "case_id": "health",
+      "group": "admin",
+      "endpoint": "/api/health",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "health"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3123,
+      "ttft_ms": 3123,
+      "bytes": 916,
+      "dir": "golden/admin/health"
+    },
+    {
+      "case_id": "keys",
+      "group": "admin",
+      "endpoint": "/api/keys",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "keys"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2767,
+      "ttft_ms": 2767,
+      "bytes": 528,
+      "dir": "golden/admin/keys"
+    },
+    {
+      "case_id": "limits",
+      "group": "admin",
+      "endpoint": "/api/limits",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "limits"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1091,
+      "ttft_ms": 1091,
+      "bytes": 2,
+      "dir": "golden/admin/limits"
+    },
+    {
+      "case_id": "live_state",
+      "group": "admin",
+      "endpoint": "/api/live/state",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "live"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1550,
+      "ttft_ms": 1550,
+      "bytes": 1099,
+      "dir": "golden/admin/live_state"
+    },
+    {
+      "case_id": "logs",
+      "group": "admin",
+      "endpoint": "/api/logs?limit=2",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "logs"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2181,
+      "ttft_ms": 2181,
+      "bytes": 1597,
+      "dir": "golden/admin/logs"
+    },
+    {
+      "case_id": "logs_invalid_cursor",
+      "group": "admin",
+      "endpoint": "/api/logs?limit=2&cursor=not-a-real-cursor",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "logs",
+        "pagination"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3377,
+      "ttft_ms": 3377,
+      "bytes": 1597,
+      "dir": "golden/admin/logs_invalid_cursor"
+    },
+    {
+      "case_id": "logs_page1",
+      "group": "admin",
+      "endpoint": "/api/logs?limit=2",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "logs",
+        "pagination"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3966,
+      "ttft_ms": 3966,
+      "bytes": 1597,
+      "dir": "golden/admin/logs_page1"
+    },
+    {
+      "case_id": "middleware",
+      "group": "admin",
+      "endpoint": "/api/middleware",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "middleware"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 4981,
+      "ttft_ms": 4981,
+      "bytes": 1507,
+      "dir": "golden/admin/middleware"
+    },
+    {
+      "case_id": "openapi",
+      "group": "admin",
+      "endpoint": "/api/openapi.json",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "contract"
+      ],
+      "mode": "shape",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2402,
+      "ttft_ms": 1718,
+      "bytes": 91126,
+      "dir": "golden/admin/openapi"
+    },
+    {
+      "case_id": "overview",
+      "group": "admin",
+      "endpoint": "/api/overview",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "dashboard"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3030,
+      "ttft_ms": 3030,
+      "bytes": 1259,
+      "dir": "golden/admin/overview"
+    },
+    {
+      "case_id": "plans",
+      "group": "admin",
+      "endpoint": "/api/plans",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "plans"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1542,
+      "ttft_ms": 1542,
+      "bytes": 38,
+      "dir": "golden/admin/plans"
+    },
+    {
+      "case_id": "redact_config",
+      "group": "admin",
+      "endpoint": "/api/redact/config",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "redact"
+      ],
+      "mode": "shape",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1424,
+      "ttft_ms": 1416,
+      "bytes": 10463,
+      "dir": "golden/admin/redact_config"
+    },
+    {
+      "case_id": "redact_types",
+      "group": "admin",
+      "endpoint": "/api/redact/types",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "redact"
+      ],
+      "mode": "shape",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1416,
+      "ttft_ms": 1223,
+      "bytes": 10041,
+      "dir": "golden/admin/redact_types"
+    },
+    {
+      "case_id": "route_capabilities",
+      "group": "admin",
+      "endpoint": "/api/routes/qwen4-35b-a3b/capabilities",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "routing"
+      ],
+      "mode": "shape",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2193,
+      "ttft_ms": 2193,
+      "bytes": 653,
+      "dir": "golden/admin/route_capabilities"
+    },
+    {
+      "case_id": "route_detail",
+      "group": "admin",
+      "endpoint": "/api/routes/qwen4-35b-a3b",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "routing"
+      ],
+      "mode": "shape",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1388,
+      "ttft_ms": 1388,
+      "bytes": 396,
+      "dir": "golden/admin/route_detail"
+    },
+    {
+      "case_id": "routes",
+      "group": "admin",
+      "endpoint": "/api/routes",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "routing"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1167,
+      "ttft_ms": 1167,
+      "bytes": 766,
+      "dir": "golden/admin/routes"
+    },
+    {
+      "case_id": "sessions",
+      "group": "admin",
+      "endpoint": "/api/sessions",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "sessions"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2946,
+      "ttft_ms": 2149,
+      "bytes": 9974,
+      "dir": "golden/admin/sessions"
+    },
+    {
+      "case_id": "sessions_page1",
+      "group": "admin",
+      "endpoint": "/api/sessions?limit=2",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "sessions",
+        "pagination"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2079,
+      "ttft_ms": 2079,
+      "bytes": 854,
+      "dir": "golden/admin/sessions_page1"
+    },
+    {
+      "case_id": "settings",
+      "group": "admin",
+      "endpoint": "/api/settings",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "settings"
+      ],
+      "mode": "shape",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3097,
+      "ttft_ms": 2888,
+      "bytes": 9327,
+      "dir": "golden/admin/settings"
+    },
+    {
+      "case_id": "store",
+      "group": "admin",
+      "endpoint": "/api/store",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "store"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1112,
+      "ttft_ms": 1112,
+      "bytes": 920,
+      "dir": "golden/admin/store"
+    },
+    {
+      "case_id": "unfit",
+      "group": "admin",
+      "endpoint": "/api/unfit",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "unfit"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1321,
+      "ttft_ms": 1321,
+      "bytes": 2,
+      "dir": "golden/admin/unfit"
+    },
+    {
+      "case_id": "usage",
+      "group": "admin",
+      "endpoint": "/api/usage",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "usage"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1506,
+      "ttft_ms": 1506,
+      "bytes": 296,
+      "dir": "golden/admin/usage"
+    },
+    {
+      "case_id": "users",
+      "group": "admin",
+      "endpoint": "/api/users",
+      "method": "GET",
+      "tags": [
+        "admin",
+        "users"
+      ],
+      "mode": "envelope",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1406,
+      "ttft_ms": 1406,
+      "bytes": 132,
+      "dir": "golden/admin/users"
+    },
+    {
+      "case_id": "version",
+      "group": "admin",
+      "endpoint": "/api/version",
+      "method": "GET",
+      "tags": [
+        "admin"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1563,
+      "ttft_ms": 1563,
+      "bytes": 34,
+      "dir": "golden/admin/version"
+    },
+    {
+      "case_id": "get",
+      "group": "health",
+      "endpoint": "/health",
+      "method": "GET",
+      "tags": [
+        "health"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1026,
+      "ttft_ms": 1026,
+      "bytes": 15,
+      "dir": "golden/health/get"
+    },
+    {
+      "case_id": "get",
+      "group": "metrics",
+      "endpoint": "/metrics",
+      "method": "GET",
+      "tags": [
+        "metrics"
+      ],
+      "mode": "metrics",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 4220,
+      "ttft_ms": 3656,
+      "bytes": 26587,
+      "dir": "golden/metrics/get"
+    },
+    {
+      "case_id": "auth_via_x_api_key",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "compat"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2967,
+      "ttft_ms": 2967,
+      "bytes": 580,
+      "dir": "golden/v1.chat/auth_via_x_api_key"
+    },
+    {
+      "case_id": "error_auth_invalid",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "error",
+        "auth"
+      ],
+      "mode": "strict",
+      "status": 401,
+      "expected_status": 401,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 3349,
+      "ttft_ms": 3349,
+      "bytes": 94,
+      "dir": "golden/v1.chat/error_auth_invalid"
+    },
+    {
+      "case_id": "error_auth_missing",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "error",
+        "auth"
+      ],
+      "mode": "strict",
+      "status": 401,
+      "expected_status": 401,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 1313,
+      "ttft_ms": 1313,
+      "bytes": 94,
+      "dir": "golden/v1.chat/error_auth_missing"
+    },
+    {
+      "case_id": "error_malformed_json",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "error",
+        "param"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 1498,
+      "ttft_ms": 1498,
+      "bytes": 114,
+      "dir": "golden/v1.chat/error_malformed_json"
+    },
+    {
+      "case_id": "error_missing_model",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "error",
+        "param"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 1431,
+      "ttft_ms": 1431,
+      "bytes": 100,
+      "dir": "golden/v1.chat/error_missing_model"
+    },
+    {
+      "case_id": "error_unknown_model",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "error",
+        "param"
+      ],
+      "mode": "strict",
+      "status": 404,
+      "expected_status": 404,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 6289,
+      "ttft_ms": 6289,
+      "bytes": 121,
+      "dir": "golden/v1.chat/error_unknown_model"
+    },
+    {
+      "case_id": "error_upstream_invalid_param",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "error",
+        "upstream"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 27226,
+      "ttft_ms": 27226,
+      "bytes": 154,
+      "dir": "golden/v1.chat/error_upstream_invalid_param"
+    },
+    {
+      "case_id": "nonstream_text",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "text"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1295,
+      "ttft_ms": 1295,
+      "bytes": 463,
+      "dir": "golden/v1.chat/nonstream_text"
+    },
+    {
+      "case_id": "nonstream_thinking_text",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "text",
+        "thinking"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1417,
+      "ttft_ms": 1417,
+      "bytes": 512,
+      "dir": "golden/v1.chat/nonstream_thinking_text"
+    },
+    {
+      "case_id": "nonstream_tool_call",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "tool"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2562,
+      "ttft_ms": 2562,
+      "bytes": 613,
+      "dir": "golden/v1.chat/nonstream_tool_call"
+    },
+    {
+      "case_id": "nonstream_tool_multi_key",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "tool",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1708,
+      "ttft_ms": 1708,
+      "bytes": 644,
+      "dir": "golden/v1.chat/nonstream_tool_multi_key"
+    },
+    {
+      "case_id": "nonstream_tool_result_followup",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "tool",
+        "multi_turn"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1473,
+      "ttft_ms": 1473,
+      "bytes": 527,
+      "dir": "golden/v1.chat/nonstream_tool_result_followup"
+    },
+    {
+      "case_id": "stream_text",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "text"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1741,
+      "ttft_ms": 1678,
+      "bytes": 1475,
+      "dir": "golden/v1.chat/stream_text"
+    },
+    {
+      "case_id": "stream_thinking_text",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "text",
+        "thinking"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2983,
+      "ttft_ms": 2639,
+      "bytes": 2125,
+      "dir": "golden/v1.chat/stream_thinking_text"
+    },
+    {
+      "case_id": "stream_tool_call",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "tool"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3245,
+      "ttft_ms": 3245,
+      "bytes": 1320,
+      "dir": "golden/v1.chat/stream_tool_call"
+    },
+    {
+      "case_id": "stream_tool_multi_key",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "tool",
+        "protocol"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1852,
+      "ttft_ms": 1488,
+      "bytes": 2330,
+      "dir": "golden/v1.chat/stream_tool_multi_key"
+    },
+    {
+      "case_id": "stream_upstream_error",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "error",
+        "upstream"
+      ],
+      "mode": "sse",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "used_alt_branch": false
+      },
+      "duration_ms": 1609,
+      "ttft_ms": 1609,
+      "bytes": 154,
+      "dir": "golden/v1.chat/stream_upstream_error"
+    },
+    {
+      "case_id": "via_anthropic_upstream_nonstream",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "cross_protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1701,
+      "ttft_ms": 1701,
+      "bytes": 463,
+      "dir": "golden/v1.chat/via_anthropic_upstream_nonstream"
+    },
+    {
+      "case_id": "via_anthropic_upstream_stream",
+      "group": "v1.chat",
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "cross_protocol"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2968,
+      "ttft_ms": 2927,
+      "bytes": 1656,
+      "dir": "golden/v1.chat/via_anthropic_upstream_stream"
+    },
+    {
+      "case_id": "error_auth_missing",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "error",
+        "auth"
+      ],
+      "mode": "strict",
+      "status": 401,
+      "expected_status": 401,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 2069,
+      "ttft_ms": 2069,
+      "bytes": 84,
+      "dir": "golden/v1.messages/error_auth_missing"
+    },
+    {
+      "case_id": "max_tokens_defaulted",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "default"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1560,
+      "ttft_ms": 1560,
+      "bytes": 506,
+      "dir": "golden/v1.messages/max_tokens_defaulted"
+    },
+    {
+      "case_id": "native_error_upstream_param",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "error",
+        "upstream",
+        "native_anthropic"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 1666,
+      "ttft_ms": 1666,
+      "bytes": 126,
+      "dir": "golden/v1.messages/native_error_upstream_param"
+    },
+    {
+      "case_id": "native_nonstream_float_07",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1502,
+      "ttft_ms": 1502,
+      "bytes": 376,
+      "dir": "golden/v1.messages/native_nonstream_float_07"
+    },
+    {
+      "case_id": "native_nonstream_float_exponent",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2219,
+      "ttft_ms": 2219,
+      "bytes": 376,
+      "dir": "golden/v1.messages/native_nonstream_float_exponent"
+    },
+    {
+      "case_id": "native_nonstream_text",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "native_anthropic"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2339,
+      "ttft_ms": 2339,
+      "bytes": 413,
+      "dir": "golden/v1.messages/native_nonstream_text"
+    },
+    {
+      "case_id": "native_stream_float_07",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "protocol"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2235,
+      "ttft_ms": 1530,
+      "bytes": 1541,
+      "dir": "golden/v1.messages/native_stream_float_07"
+    },
+    {
+      "case_id": "native_stream_text",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "native_anthropic"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1711,
+      "ttft_ms": 1711,
+      "bytes": 1418,
+      "dir": "golden/v1.messages/native_stream_text"
+    },
+    {
+      "case_id": "native_stream_upstream_error",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "error",
+        "upstream",
+        "native_anthropic"
+      ],
+      "mode": "sse",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "used_alt_branch": false,
+        "error_type_match": true
+      },
+      "duration_ms": 2531,
+      "ttft_ms": 2531,
+      "bytes": 126,
+      "dir": "golden/v1.messages/native_stream_upstream_error"
+    },
+    {
+      "case_id": "no_anthropic_version_header",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "compat"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2537,
+      "ttft_ms": 2537,
+      "bytes": 392,
+      "dir": "golden/v1.messages/no_anthropic_version_header"
+    },
+    {
+      "case_id": "nonstream_text",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "text"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1642,
+      "ttft_ms": 1642,
+      "bytes": 364,
+      "dir": "golden/v1.messages/nonstream_text"
+    },
+    {
+      "case_id": "nonstream_thinking",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "thinking"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3870,
+      "ttft_ms": 3870,
+      "bytes": 412,
+      "dir": "golden/v1.messages/nonstream_thinking"
+    },
+    {
+      "case_id": "nonstream_tool_multi_key",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "tool",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2704,
+      "ttft_ms": 2704,
+      "bytes": 378,
+      "dir": "golden/v1.messages/nonstream_tool_multi_key"
+    },
+    {
+      "case_id": "nonstream_tool_use",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "tool"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1804,
+      "ttft_ms": 1804,
+      "bytes": 435,
+      "dir": "golden/v1.messages/nonstream_tool_use"
+    },
+    {
+      "case_id": "stream_text",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "text"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2502,
+      "ttft_ms": 2454,
+      "bytes": 1833,
+      "dir": "golden/v1.messages/stream_text"
+    },
+    {
+      "case_id": "stream_tool_use",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "tool"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3769,
+      "ttft_ms": 3526,
+      "bytes": 1897,
+      "dir": "golden/v1.messages/stream_tool_use"
+    },
+    {
+      "case_id": "stream_upstream_error",
+      "group": "v1.messages",
+      "endpoint": "/v1/messages",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "error",
+        "upstream"
+      ],
+      "mode": "sse",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "used_alt_branch": false
+      },
+      "duration_ms": 1420,
+      "ttft_ms": 1420,
+      "bytes": 126,
+      "dir": "golden/v1.messages/stream_upstream_error"
+    },
+    {
+      "case_id": "count_tokens",
+      "group": "v1.misc",
+      "endpoint": "/v1/messages/count_tokens",
+      "method": "POST",
+      "tags": [
+        "count_tokens"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1838,
+      "ttft_ms": 1838,
+      "bytes": 18,
+      "dir": "golden/v1.misc/count_tokens"
+    },
+    {
+      "case_id": "list",
+      "group": "v1.models",
+      "endpoint": "/v1/models",
+      "method": "GET",
+      "tags": [
+        "models"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1021,
+      "ttft_ms": 1021,
+      "bytes": 283,
+      "dir": "golden/v1.models/list"
+    },
+    {
+      "case_id": "list_auth_missing",
+      "group": "v1.models",
+      "endpoint": "/v1/models",
+      "method": "GET",
+      "tags": [
+        "error",
+        "auth"
+      ],
+      "mode": "strict",
+      "status": 401,
+      "expected_status": 401,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 2004,
+      "ttft_ms": 2004,
+      "bytes": 94,
+      "dir": "golden/v1.models/list_auth_missing"
+    },
+    {
+      "case_id": "error_auth_missing",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "error",
+        "auth"
+      ],
+      "mode": "strict",
+      "status": 401,
+      "expected_status": 401,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 3372,
+      "ttft_ms": 3372,
+      "bytes": 94,
+      "dir": "golden/v1.responses/error_auth_missing"
+    },
+    {
+      "case_id": "error_missing_model",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "error",
+        "param"
+      ],
+      "mode": "strict",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 1309,
+      "ttft_ms": 1309,
+      "bytes": 100,
+      "dir": "golden/v1.responses/error_missing_model"
+    },
+    {
+      "case_id": "nonstream_float_echo",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1551,
+      "ttft_ms": 1551,
+      "bytes": 743,
+      "dir": "golden/v1.responses/nonstream_float_echo"
+    },
+    {
+      "case_id": "nonstream_float_exponent",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1501,
+      "ttft_ms": 1501,
+      "bytes": 747,
+      "dir": "golden/v1.responses/nonstream_float_exponent"
+    },
+    {
+      "case_id": "nonstream_metadata_large",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 5092,
+      "ttft_ms": 5092,
+      "bytes": 1095,
+      "dir": "golden/v1.responses/nonstream_metadata_large"
+    },
+    {
+      "case_id": "nonstream_metadata_small",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1572,
+      "ttft_ms": 1572,
+      "bytes": 793,
+      "dir": "golden/v1.responses/nonstream_metadata_small"
+    },
+    {
+      "case_id": "nonstream_text",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "text"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1664,
+      "ttft_ms": 1664,
+      "bytes": 745,
+      "dir": "golden/v1.responses/nonstream_text"
+    },
+    {
+      "case_id": "nonstream_thinking",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "thinking"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2447,
+      "ttft_ms": 2447,
+      "bytes": 929,
+      "dir": "golden/v1.responses/nonstream_thinking"
+    },
+    {
+      "case_id": "nonstream_tool_call",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "tool"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 1438,
+      "ttft_ms": 1438,
+      "bytes": 945,
+      "dir": "golden/v1.responses/nonstream_tool_call"
+    },
+    {
+      "case_id": "nonstream_tool_multi_key",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "nonstream",
+        "tool",
+        "protocol"
+      ],
+      "mode": "strict",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 2783,
+      "ttft_ms": 2783,
+      "bytes": 1049,
+      "dir": "golden/v1.responses/nonstream_tool_multi_key"
+    },
+    {
+      "case_id": "stream_text",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "text"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 3090,
+      "ttft_ms": 3090,
+      "bytes": 3471,
+      "dir": "golden/v1.responses/stream_text"
+    },
+    {
+      "case_id": "stream_tool_call",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "tool"
+      ],
+      "mode": "sse",
+      "status": 200,
+      "expected_status": 200,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true
+      },
+      "duration_ms": 4607,
+      "ttft_ms": 4607,
+      "bytes": 3490,
+      "dir": "golden/v1.responses/stream_tool_call"
+    },
+    {
+      "case_id": "stream_upstream_error",
+      "group": "v1.responses",
+      "endpoint": "/v1/responses",
+      "method": "POST",
+      "tags": [
+        "stream",
+        "error",
+        "upstream"
+      ],
+      "mode": "sse",
+      "status": 400,
+      "expected_status": 400,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "used_alt_branch": false
+      },
+      "duration_ms": 2791,
+      "ttft_ms": 2791,
+      "bytes": 146,
+      "dir": "golden/v1.responses/stream_upstream_error"
+    },
+    {
+      "case_id": "embeddings_upstream_unsupported",
+      "group": "v1.unsupported",
+      "endpoint": "/v1/embeddings",
+      "method": "POST",
+      "tags": [
+        "unavailable"
+      ],
+      "mode": "strict",
+      "status": 404,
+      "expected_status": 404,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 2037,
+      "ttft_ms": 2037,
+      "bytes": 136,
+      "dir": "golden/v1.unsupported/embeddings_upstream_unsupported"
+    },
+    {
+      "case_id": "images_upstream_unsupported",
+      "group": "v1.unsupported",
+      "endpoint": "/v1/images/generations",
+      "method": "POST",
+      "tags": [
+        "unavailable"
+      ],
+      "mode": "strict",
+      "status": 404,
+      "expected_status": 404,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 3267,
+      "ttft_ms": 3267,
+      "bytes": 144,
+      "dir": "golden/v1.unsupported/images_upstream_unsupported"
+    },
+    {
+      "case_id": "speech_upstream_unsupported",
+      "group": "v1.unsupported",
+      "endpoint": "/v1/audio/speech",
+      "method": "POST",
+      "tags": [
+        "unavailable"
+      ],
+      "mode": "strict",
+      "status": 404,
+      "expected_status": 404,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 2619,
+      "ttft_ms": 2619,
+      "bytes": 138,
+      "dir": "golden/v1.unsupported/speech_upstream_unsupported"
+    },
+    {
+      "case_id": "systemone_upstream_unsupported",
+      "group": "v1.unsupported",
+      "endpoint": "/v1/systemone",
+      "method": "POST",
+      "tags": [
+        "unavailable"
+      ],
+      "mode": "strict",
+      "status": 404,
+      "expected_status": 404,
+      "transport_error": null,
+      "recorded_checks": {
+        "status_match": true,
+        "no_transport_error": true,
+        "error_type_match": true
+      },
+      "duration_ms": 5407,
+      "ttft_ms": 5407,
+      "bytes": 135,
+      "dir": "golden/v1.unsupported/systemone_upstream_unsupported"
+    }
+  ]
+}

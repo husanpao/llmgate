@@ -1,0 +1,322 @@
+# HELP litegate_alert_dropped_total Alert notifications dropped because the sender queue is full
+# TYPE litegate_alert_dropped_total counter
+# HELP litegate_cache_requests_total Response cache lookups by route and result (hit, miss)
+# TYPE litegate_cache_requests_total counter
+# HELP litegate_classifier_skipped_total Intent classification skipped because the classifier circuit breaker is open
+# TYPE litegate_classifier_skipped_total counter
+# HELP litegate_client_closed_total Requests ended because the client disconnected before completion
+# TYPE litegate_client_closed_total counter
+litegate_client_closed_total{route="qwen4-35b-a3b-anthropic"} 6
+litegate_client_closed_total{route="qwen4-35b-a3b"} 3
+# HELP litegate_cost_usd_total Cost in USD by route
+# TYPE litegate_cost_usd_total counter
+# HELP litegate_otlp_dropped_total Spans dropped by the OTLP exporter (queue full or export failed)
+# TYPE litegate_otlp_dropped_total counter
+# HELP litegate_otlp_exported_total Spans exported over OTLP
+# TYPE litegate_otlp_exported_total counter
+# HELP litegate_otlp_stripped_total Spans stripped of body content by the OTLP exporter (queue above 50% byte cap)
+# TYPE litegate_otlp_stripped_total counter
+# HELP litegate_out_throttled_total Requests throttled by the adaptive outbound rate limiter
+# TYPE litegate_out_throttled_total counter
+# HELP litegate_rate_limited_total Requests rejected by rate limits or budgets
+# TYPE litegate_rate_limited_total counter
+# HELP litegate_redact_blocked_total Requests rejected by the redaction policy (a type with action block), by type
+# TYPE litegate_redact_blocked_total counter
+# HELP litegate_redact_ner_total Small-model PII detection for redaction by result (found, none, timeout, error) and action (pass, rules, blocked)
+# TYPE litegate_redact_ner_total counter
+# HELP litegate_redactions_total Secret values replaced with placeholders before forwarding upstream
+# TYPE litegate_redactions_total counter
+# HELP litegate_request_duration_seconds Proxy request duration
+# TYPE litegate_request_duration_seconds histogram
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="0.1"} 15
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="0.25"} 47
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="0.5"} 53
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="1"} 53
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="2.5"} 53
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="5"} 54
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="10"} 56
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="30"} 59
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="60"} 59
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="120"} 59
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="300"} 59
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="+Inf"} 59
+litegate_request_duration_seconds_sum{format="anthropic",route="qwen4-35b-a3b"} 89.995
+litegate_request_duration_seconds_count{format="anthropic",route="qwen4-35b-a3b"} 59
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="0.1"} 7
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="0.25"} 18
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="0.5"} 20
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="1"} 20
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="2.5"} 21
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="5"} 26
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="10"} 27
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="30"} 28
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="60"} 28
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="120"} 28
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="300"} 28
+litegate_request_duration_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="+Inf"} 28
+litegate_request_duration_seconds_sum{format="anthropic",route="qwen4-35b-a3b-anthropic"} 41.699
+litegate_request_duration_seconds_count{format="anthropic",route="qwen4-35b-a3b-anthropic"} 28
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="0.1"} 0
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="0.25"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="0.5"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="1"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="2.5"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="5"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="10"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="30"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="60"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="120"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="300"} 3
+litegate_request_duration_seconds_bucket{format="embeddings",route="qwen4-35b-a3b",le="+Inf"} 3
+litegate_request_duration_seconds_sum{format="embeddings",route="qwen4-35b-a3b"} 0.347
+litegate_request_duration_seconds_count{format="embeddings",route="qwen4-35b-a3b"} 3
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="0.1"} 1
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="0.25"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="0.5"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="1"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="2.5"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="5"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="10"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="30"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="60"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="120"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="300"} 2
+litegate_request_duration_seconds_bucket{format="images",route="qwen4-35b-a3b",le="+Inf"} 2
+litegate_request_duration_seconds_sum{format="images",route="qwen4-35b-a3b"} 0.187
+litegate_request_duration_seconds_count{format="images",route="qwen4-35b-a3b"} 2
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="0.1"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="0.25"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="0.5"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="1"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="2.5"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="5"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="10"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="30"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="60"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="120"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="300"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="no-such-route",le="+Inf"} 1
+litegate_request_duration_seconds_sum{format="openai",route="no-such-route"} 0.0
+litegate_request_duration_seconds_count{format="openai",route="no-such-route"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="0.1"} 14
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="0.25"} 50
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="0.5"} 59
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="1"} 60
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="2.5"} 71
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="5"} 75
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="10"} 85
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="30"} 118
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="60"} 119
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="120"} 120
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="300"} 120
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="+Inf"} 120
+litegate_request_duration_seconds_sum{format="openai",route="qwen4-35b-a3b"} 874.902
+litegate_request_duration_seconds_count{format="openai",route="qwen4-35b-a3b"} 120
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="0.1"} 1
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="0.25"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="0.5"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="1"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="2.5"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="5"} 5
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="10"} 5
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="30"} 5
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="60"} 5
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="120"} 5
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="300"} 5
+litegate_request_duration_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="+Inf"} 5
+litegate_request_duration_seconds_sum{format="openai",route="qwen4-35b-a3b-anthropic"} 5.5
+litegate_request_duration_seconds_count{format="openai",route="qwen4-35b-a3b-anthropic"} 5
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="0.1"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="0.25"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="0.5"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="1"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="2.5"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="5"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="10"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="30"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="60"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="120"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="300"} 4
+litegate_request_duration_seconds_bucket{format="openai",route="route-does-not-exist",le="+Inf"} 4
+litegate_request_duration_seconds_sum{format="openai",route="route-does-not-exist"} 0.0
+litegate_request_duration_seconds_count{format="openai",route="route-does-not-exist"} 4
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="0.1"} 16
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="0.25"} 32
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="0.5"} 34
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="1"} 34
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="2.5"} 35
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="5"} 35
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="10"} 35
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="30"} 39
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="60"} 39
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="120"} 39
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="300"} 39
+litegate_request_duration_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="+Inf"} 39
+litegate_request_duration_seconds_sum{format="responses",route="qwen4-35b-a3b"} 80.028
+litegate_request_duration_seconds_count{format="responses",route="qwen4-35b-a3b"} 39
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="0.1"} 1
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="0.25"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="0.5"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="1"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="2.5"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="5"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="10"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="30"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="60"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="120"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="300"} 2
+litegate_request_duration_seconds_bucket{format="speech",route="qwen4-35b-a3b",le="+Inf"} 2
+litegate_request_duration_seconds_sum{format="speech",route="qwen4-35b-a3b"} 0.281
+litegate_request_duration_seconds_count{format="speech",route="qwen4-35b-a3b"} 2
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="0.1"} 0
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="0.25"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="0.5"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="1"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="2.5"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="5"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="10"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="30"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="60"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="120"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="300"} 3
+litegate_request_duration_seconds_bucket{format="systemone",route="qwen4-35b-a3b",le="+Inf"} 3
+litegate_request_duration_seconds_sum{format="systemone",route="qwen4-35b-a3b"} 0.413
+litegate_request_duration_seconds_count{format="systemone",route="qwen4-35b-a3b"} 3
+# HELP litegate_requests_total Proxy requests by route, endpoint format and HTTP status
+# TYPE litegate_requests_total counter
+litegate_requests_total{format="anthropic",route="qwen4-35b-a3b-anthropic",status="200"} 12
+litegate_requests_total{format="openai",route="qwen4-35b-a3b-anthropic",status="200"} 5
+litegate_requests_total{format="anthropic",route="qwen4-35b-a3b",status="400"} 17
+litegate_requests_total{format="anthropic",route="qwen4-35b-a3b",status="200"} 39
+litegate_requests_total{format="openai",route="route-does-not-exist",status="404"} 4
+litegate_requests_total{format="systemone",route="qwen4-35b-a3b",status="404"} 3
+litegate_requests_total{format="speech",route="qwen4-35b-a3b",status="404"} 2
+litegate_requests_total{format="responses",route="qwen4-35b-a3b",status="200"} 33
+litegate_requests_total{format="anthropic",route="qwen4-35b-a3b",status="499"} 3
+litegate_requests_total{format="responses",route="qwen4-35b-a3b",status="400"} 6
+litegate_requests_total{format="embeddings",route="qwen4-35b-a3b",status="404"} 3
+litegate_requests_total{format="images",route="qwen4-35b-a3b",status="404"} 2
+litegate_requests_total{format="anthropic",route="qwen4-35b-a3b-anthropic",status="400"} 10
+litegate_requests_total{format="openai",route="qwen4-35b-a3b",status="400"} 12
+litegate_requests_total{format="openai",route="qwen4-35b-a3b",status="200"} 108
+litegate_requests_total{format="openai",route="no-such-route",status="404"} 1
+litegate_requests_total{format="anthropic",route="qwen4-35b-a3b-anthropic",status="499"} 6
+# HELP litegate_store_degraded_total Store writes degraded under backlog (level: soft drops messages, search docs and cache; hard keeps usage only; index drops search batches)
+# TYPE litegate_store_degraded_total counter
+# HELP litegate_store_write_errors_total Store batch write errors by cask
+# TYPE litegate_store_write_errors_total counter
+# HELP litegate_tokens_total Tokens by route and type (input, output, cache_read, cache_write)
+# TYPE litegate_tokens_total counter
+litegate_tokens_total{route="qwen4-35b-a3b-anthropic",type="output"} 4341
+litegate_tokens_total{route="qwen4-35b-a3b",type="cache_read"} 9633515
+litegate_tokens_total{route="qwen4-35b-a3b-anthropic",type="cache_read"} 215
+litegate_tokens_total{route="qwen4-35b-a3b",type="input"} 7636415
+litegate_tokens_total{route="qwen4-35b-a3b",type="output"} 69684
+litegate_tokens_total{route="qwen4-35b-a3b-anthropic",type="input"} 448
+# HELP litegate_ttft_seconds Streaming time to first output token
+# TYPE litegate_ttft_seconds histogram
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="0.1"} 6
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="0.25"} 9
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="0.5"} 9
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="1"} 9
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="2"} 9
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="5"} 9
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="10"} 9
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="30"} 10
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="60"} 10
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b",le="+Inf"} 10
+litegate_ttft_seconds_sum{format="anthropic",route="qwen4-35b-a3b"} 17.194
+litegate_ttft_seconds_count{format="anthropic",route="qwen4-35b-a3b"} 10
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="0.1"} 2
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="0.25"} 4
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="0.5"} 5
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="1"} 5
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="2"} 5
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="5"} 5
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="10"} 5
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="30"} 5
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="60"} 5
+litegate_ttft_seconds_bucket{format="anthropic",route="qwen4-35b-a3b-anthropic",le="+Inf"} 5
+litegate_ttft_seconds_sum{format="anthropic",route="qwen4-35b-a3b-anthropic"} 1.018
+litegate_ttft_seconds_count{format="anthropic",route="qwen4-35b-a3b-anthropic"} 5
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="0.1"} 12
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="0.25"} 16
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="0.5"} 17
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="1"} 46
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="2"} 49
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="5"} 50
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="10"} 50
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="30"} 73
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="60"} 73
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b",le="+Inf"} 74
+litegate_ttft_seconds_sum{format="openai",route="qwen4-35b-a3b"} 531.562
+litegate_ttft_seconds_count{format="openai",route="qwen4-35b-a3b"} 74
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="0.1"} 1
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="0.25"} 2
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="0.5"} 2
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="1"} 2
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="2"} 2
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="5"} 3
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="10"} 3
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="30"} 3
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="60"} 3
+litegate_ttft_seconds_bucket{format="openai",route="qwen4-35b-a3b-anthropic",le="+Inf"} 3
+litegate_ttft_seconds_sum{format="openai",route="qwen4-35b-a3b-anthropic"} 5.181
+litegate_ttft_seconds_count{format="openai",route="qwen4-35b-a3b-anthropic"} 3
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="0.1"} 3
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="0.25"} 9
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="0.5"} 9
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="1"} 9
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="2"} 9
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="5"} 9
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="10"} 9
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="30"} 9
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="60"} 9
+litegate_ttft_seconds_bucket{format="responses",route="qwen4-35b-a3b",le="+Inf"} 9
+litegate_ttft_seconds_sum{format="responses",route="qwen4-35b-a3b"} 1.178
+litegate_ttft_seconds_count{format="responses",route="qwen4-35b-a3b"} 9
+# HELP litegate_upstream_attempts_total Upstream attempts by credential and outcome
+# TYPE litegate_upstream_attempts_total counter
+litegate_upstream_attempts_total{credential="cred_06H7KJTH7K0703HSFV8MAT12VC",outcome="client"} 40
+litegate_upstream_attempts_total{credential="cred_06H7M1XVS4K17XH92AHWQRVX1G",outcome="ok"} 26
+litegate_upstream_attempts_total{credential="cred_06H7M1XVS4K17XH92AHWQRVX1G",outcome="client"} 15
+litegate_upstream_attempts_total{credential="cred_06H7M1XVS4K17XH92AHWQRVX1G",outcome="client_closed"} 9
+litegate_upstream_attempts_total{credential="cred_06H7KJTH7K0703HSFV8MAT12VC",outcome="ok"} 171
+# HELP litegate_upstream_connections_total Upstream connection checkouts by result (reused from pool, new)
+# TYPE litegate_upstream_connections_total counter
+litegate_upstream_connections_total{result="reused"} 122
+litegate_upstream_connections_total{result="new"} 139
+# HELP litegate_upstream_timeouts_total Upstream timeouts and size limits by phase (first_byte, idle, total, too_large)
+# TYPE litegate_upstream_timeouts_total counter
+# HELP litegate_active_streams Streaming responses in progress
+# TYPE litegate_active_streams gauge
+litegate_active_streams 0
+# HELP litegate_http_pool_idle_connections Idle upstream connections by host
+# TYPE litegate_http_pool_idle_connections gauge
+# HELP litegate_credential_inflight Requests in flight per upstream credential
+# TYPE litegate_credential_inflight gauge
+litegate_credential_inflight{credential="cred_06H7KJTH7K0703HSFV8MAT12VC"} 0
+# HELP litegate_credential_queued Requests queued per upstream credential
+# TYPE litegate_credential_queued gauge
+litegate_credential_queued{credential="cred_06H7KJTH7K0703HSFV8MAT12VC"} 0
+# HELP litegate_cooling_targets Upstream targets in cooldown
+# TYPE litegate_cooling_targets gauge
+litegate_cooling_targets 0
+# HELP litegate_out_qpm Outbound requests per minute by credential and model
+# TYPE litegate_out_qpm gauge
+litegate_out_qpm 0
+litegate_out_qpm 2
+# HELP litegate_vm_memory_bytes BEAM memory by type
+# TYPE litegate_vm_memory_bytes gauge
+litegate_vm_memory_bytes{type="total"} 162746096
+litegate_vm_memory_bytes{type="processes"} 76478936
+litegate_vm_memory_bytes{type="binary"} 16696176
+litegate_vm_memory_bytes{type="ets"} 25653568
+litegate_vm_memory_bytes{type="atom"} 1048841
+litegate_vm_memory_bytes{type="code"} 24919550
+# HELP litegate_vm_processes BEAM process count
+# TYPE litegate_vm_processes gauge
+litegate_vm_processes 194
+# HELP litegate_vm_run_queue Total run queue length
+# TYPE litegate_vm_run_queue gauge
+litegate_vm_run_queue 0

@@ -1,0 +1,41 @@
+{
+  "id": "chatcmpl-f8894572cbcd995bcb2ca03ff15ba493",
+  "object": "chat.completion",
+  "created": 1797344972,
+  "model": "qwen4-35b-a3b",
+  "system_fingerprint": null,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "reasoning_content": null,
+        "refusal": null,
+        "tool_calls": [
+          {
+            "id": "call_adf04b99a0dd5304134557c2",
+            "type": "function",
+            "function": {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Paris\"}"
+            }
+          }
+        ]
+      },
+      "logprobs": null,
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 180,
+    "completion_tokens": 26,
+    "total_tokens": 206,
+    "prompt_tokens_details": {
+      "cached_tokens": 180
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

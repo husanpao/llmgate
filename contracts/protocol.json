@@ -1,0 +1,281 @@
+{
+  "contract_version": "1.0",
+  "source": {
+    "gateway": "LiteGate 1.7.4 (Erlang/OTP)",
+    "openapi_sha256": "bde1ea1db05ab4224ea54a39bba7eddb5c1923506b3b504bbabc3d99aaa0e78b",
+    "openapi_identical_to_repo": true
+  },
+  "rules": [
+    {
+      "id": "P1",
+      "title": "合成（跨协议）JSON/SSE 帧字段顺序",
+      "statement": "网关自行构造的 JSON 与 SSE 帧按 map 键的字典序输出；对象键数 ≤32 时为字典序，>32 时退化为 Erlang HAMT 哈希序（对同一键集合确定，但 Go 无法逐字节复刻）。同协议透传不受此规则影响。",
+      "status": "verified",
+      "evidence": [
+        "golden/v1.chat/via_anthropic_upstream_nonstream/response.raw.body（choices→created→id→model→object→usage 字典序）",
+        "golden/v1.chat/via_anthropic_upstream_stream/sse.raw.txt（帧键 choices→created→id→model→object；delta 键 content→role）",
+        "golden/v1.responses/nonstream_metadata_small/response.raw.body（alpha→bravo→mike→yankee→zeta）",
+        "golden/v1.responses/nonstream_metadata_large/response.raw.body（40 键：k32→k23→k02→… 哈希序）"
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "同协议透传",
+      "statement": "Anthropic→Anthropic 直通，保留上游原始键顺序（id→type→role→model→content→stop_reason→stop_sequence→usage）与未知字段，不做重编码。",
+      "status": "verified",
+      "evidence": [
+        "golden/v1.messages/native_nonstream_text/response.raw.body",
+        "golden/v1.messages/native_stream_text/sse.raw.txt"
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "tool arguments 键顺序",
+      "statement": "同协议（OpenAI→OpenAI）透传上游原始字符串与键顺序；跨协议转换（OpenAI 上游→Anthropic 客户端）重新编码为对象，键按字典序输出，且带 `\": \"` 空格风格（`{\"city\": \"Paris\", \"days\": 3, \"unit\": \"celsius\"}`）。",
+      "status": "verified",
+      "evidence": [
+        "golden/v1.chat/nonstream_tool_multi_key/response.raw.body（city→unit→days，原文透传）",
+        "golden/v1.responses/nonstream_tool_multi_key/response.raw.body（同上）",
+        "golden/v1.messages/nonstream_tool_multi_key/response.raw.body（city→days→unit，重编码）"
+      ]
+    },
+    {
+      "id": "P4",
+      "title": "浮点写法",
+      "statement": "最短往返表示，整数值保留 `.0`（1.0 不写成 1）；指数形式实测 1e-7 → `1.0e-7`、0.5 → `0.5`、0.7 → `0.7`。`|x| ≥ 1e16` 的定长记法未取到样本。",
+      "status": "partially_verified",
+      "evidence": [
+        "golden/v1.responses/nonstream_float_echo/response.raw.body（temperature:1.0、top_p:1.0）",
+        "golden/v1.responses/nonstream_float_exponent/response.raw.body（temperature:1.0e-7、top_p:0.5）",
+        "golden/admin/settings/response.raw.body（0.6/0.7 等分数写法）"
+      ],
+      "gap": "G2"
+    },
+    {
+      "id": "P5",
+      "title": "Anthropic 上游 → OpenAI 客户端的合成流",
+      "statement": "首帧 delta 携带 role（content:\"\"），中段为内容增量，末帧 finish_reason，随后 `data: [DONE]`；未显式传 stream_options.include_usage 时不发 usage 帧（各帧 usage 为 null）。反之，转换后的 Anthropic 流无 `[DONE]`，以 message_stop 结束。",
+      "status": "verified",
+      "evidence": [
+        "golden/v1.chat/via_anthropic_upstream_stream/sse.raw.txt（首帧 role、末帧 finish_reason、usage 帧、[DONE]）",
+        "golden/v1.chat/stream_tool_call/sse.raw.txt（无 stream_options：仅 usage:null，无 usage 帧）",
+        "golden/v1.messages/stream_text/sse.raw.txt（转换后的 Anthropic SSE，无 [DONE]）",
+        "golden/v1.messages/native_stream_text/sse.raw.txt（原生 Anthropic SSE，无 [DONE]）"
+      ]
+    },
+    {
+      "id": "P6",
+      "title": "thinking 块的 signature",
+      "statement": "非流式 thinking 块带空 signature（\"signature\":\"\"）；原生 Anthropic 流的 content_block_start 也带 signature:\"\"；由 OpenAI 上游合成的 Anthropic 流 content_block_start 不带 signature 字段。",
+      "status": "verified",
+      "evidence": [
+        "golden/v1.messages/nonstream_text/response.raw.body（thinking 块含 signature:\"\"）",
+        "golden/v1.messages/native_stream_text/sse.raw.txt（content_block_start 含 signature:\"\"）",
+        "golden/v1.messages/stream_text/sse.raw.txt（content_block_start 无 signature）"
+      ]
+    },
+    {
+      "id": "P7",
+      "title": "错误体结构与键序",
+      "statement": "OpenAI 客户端：{\"error\":{\"code\":400,\"message\":…,\"param\":\"temperature\",\"type\":\"invalid_request_error\"}}；Anthropic 客户端：{\"error\":{\"message\":…,\"type\":…},\"type\":\"error\"}；无效 Key：code:null、param:null、type:authentication_error。Anthropic 原生上游的 message 少 `, code 400` 段。",
+      "status": "verified",
+      "evidence": [
+        "golden/v1.chat/error_upstream_invalid_param/response.raw.body",
+        "golden/v1.messages/native_error_upstream_param/response.raw.body",
+        "golden/v1.chat/error_auth_invalid/response.raw.body",
+        "golden/v1.messages/error_auth_missing/response.raw.body"
+      ]
+    },
+    {
+      "id": "P8",
+      "title": "流式上游错误的分支",
+      "statement": "开流前上游失败 → HTTP 400 + application/json，无任何 SSE；若网关已先开流（上游首字节超过等待阈值）→ 200 + text/event-stream，仅 `: litegate waiting` 保活与 `event: error`，不补 message_start/message_delta/message_stop。后者为竞态，无法按需稳定触发。",
+      "status": "partially_verified",
+      "evidence": [
+        "golden/v1.chat/stream_upstream_error/response.raw.body（400 分支）",
+        "golden/v1.messages/stream_upstream_error/response.raw.body（400 分支）",
+        "golden/v1.messages/_variant_error_after_stream_open/（一次性捕获到的 200 SSE + event: error）"
+      ],
+      "gap": "G1"
+    },
+    {
+      "id": "P9",
+      "title": "管理 API 的错误体",
+      "statement": "管理 API 统一为 {\"error\":{\"code\":\"<slug>\",\"message\":…}}，没有 /v1 错误体里的 type 字段；code 是字符串 slug（如 invalid_request），不是 HTTP 状态码。",
+      "status": "verified",
+      "evidence": [
+        "golden/admin/config_export_no_passphrase/response.raw.body",
+        "golden/admin/config_import_invalid_format/response.raw.body",
+        "golden/admin/config_import_bad_mode/response.raw.body"
+      ]
+    },
+    {
+      "id": "P10",
+      "title": "游标分页语义",
+      "statement": "/api/logs 与 /api/sessions 返回 {items, next_cursor}；cursor 为不透明串，取第 2 页时结果集前进；非法 cursor 不报错，静默回落到首页（next_cursor 与首页相同）。",
+      "status": "verified",
+      "evidence": [
+        "golden/admin/logs_page1/（page1 + page2）",
+        "golden/admin/logs_invalid_cursor/response.body.json",
+        "golden/admin/sessions_page1/"
+      ]
+    },
+    {
+      "id": "P11",
+      "title": "/metrics 输出格式",
+      "statement": "Prometheus 文本格式：每个指标先 `# HELP` 再 `# TYPE`，随后按标签字典序输出样本，指标组之间空行分隔。当前 19 个指标 / 260 条序列（数值随流量变化，已归一为 0）。",
+      "status": "verified",
+      "evidence": [
+        "golden/metrics/get/response.raw.body（原文）",
+        "golden/metrics/get/contract.json（decl_order 声明顺序 + series_order 样本顺序）"
+      ]
+    },
+    {
+      "id": "P12",
+      "title": "路由创建/更新的校验顺序与文案",
+      "statement": "按 name → targets → options/aliases → fallbacks 顺序校验；缺名 `Missing field: name`，targets 为空 `Invalid field: targets`，未知 option `Invalid field: options`，自回退 `Invalid field: fallbacks`；重名 `Already exists`。",
+      "status": "verified",
+      "evidence": [
+        "golden/admin.write/01_route_create_missing_name/",
+        "golden/admin.write/05_route_create_duplicate/",
+        "golden/admin.write/08_route_options_invalid/",
+        "golden/admin.write/09_route_fallback_self/"
+      ]
+    },
+    {
+      "id": "P13",
+      "title": "别名语义",
+      "statement": "别名与路由名/其他别名冲突时报 `Alias already used by a route or another alias: <name>`；同一请求体内重复的别名被静默去重（200，不报错）。",
+      "status": "verified",
+      "evidence": [
+        "golden/admin.write/06_route_alias_conflict/",
+        "golden/admin.write/07_route_alias_dup_dedup/"
+      ]
+    },
+    {
+      "id": "P14",
+      "title": "回退图",
+      "statement": "只展开一层：A→B 与 B→A 双向回退被接受（不判环）；自回退被拒。删除被引用的路由/凭证返回 400 `In use by: <name>`。",
+      "status": "verified",
+      "evidence": [
+        "golden/admin.write/11_route_fallback_b_to_a/",
+        "golden/admin.write/12_route_fallback_two_way/",
+        "golden/admin.write/19_route_delete_a_referenced/",
+        "golden/admin.write/15_cred_delete_referenced/"
+      ]
+    },
+    {
+      "id": "P15",
+      "title": "删除的幂等性",
+      "statement": "删除不存在的路由或凭证返回 200 `{\"ok\":true}`（幂等），而 GET 不存在的路由返回 404 not_found。",
+      "status": "verified",
+      "evidence": [
+        "golden/admin.write/23_route_delete_a_again/",
+        "golden/admin.write/26_cred_delete_again/",
+        "golden/admin.write/14_route_get_missing/"
+      ]
+    },
+    {
+      "id": "P16",
+      "title": "中文错误文案（线上 1.7.4 实测未生效）",
+      "statement": "管理 API 的错误 message 恒为英文：`Accept-Language: zh-CN` 与 `?lang=zh` 都不改变错误文案（两者只影响 openapi 文档与实时事件等）。29 个管理步骤的响应中未出现任何中文。",
+      "status": "verified_negative",
+      "evidence": [
+        "golden/admin.write/13a_error_zh_header/",
+        "golden/admin.write/13b_error_zh_query/"
+      ]
+    }
+  ],
+  "known_gaps": [
+    {
+      "id": "G1",
+      "item": "Anthropic 上游 `event: error` 流样本",
+      "reason": "需网关先开流（上游首字节超过其等待阈值）后由上游报错。线上上游均快速失败（<5s）；并发扰动法共尝试 9 次（1/3/6 个占位请求）均返回 400 JSON。仅在录制早期负载较高时自然出现过一次 200 + SSE（`: litegate waiting` ×2 + `event: error`，无 message_stop），该样本未在后续清理中留存。",
+      "impact": "Go 实现无法用黄金样例校验 error 帧之后的收尾行为（是否补 message_stop）",
+      "workaround": "自建 mock 上游，注入延迟 + 400/500 响应，可稳定覆盖；collector/capture_stream_error.py 已实现并发扰动法，接 mock 后可稳定复现"
+    },
+    {
+      "id": "G2",
+      "item": "|x| ≥ 1e16 的浮点定长记法、更多指数样本",
+      "reason": "可观测面只有 /v1/responses 的参数回显与 /api/settings；温度区间被上游限制在 [0,2]，无法构造大数量级浮点",
+      "impact": "大数浮点编码差异可能漏检",
+      "workaround": "需要可控上游或单元级（Erlang json:encode 对照）测试"
+    },
+    {
+      "id": "G3",
+      "item": "上游未知字段透传的观测",
+      "reason": "网关不回显上游原始帧，客户端看不到未知字段是否保留",
+      "impact": "P2 中'未知字段保留'只能基于文档与代码，不能基于线上字节",
+      "workaround": "mock 上游回送带未知字段的响应"
+    },
+    {
+      "id": "G4",
+      "item": ">32 键对象的 Erlang 哈希序",
+      "reason": "Erlang HAMT 迭代序依赖运行时哈希实现，Go 无法逐字节复刻",
+      "impact": "含大 map 的响应不能做字节级比对，只能做顺序无关的语义比对",
+      "workaround": "Go 回归对 >32 键对象采用 JSON 语义相等（忽略键序）"
+    },
+    {
+      "id": "G5",
+      "item": "管理 API 的深度字段契约",
+      "reason": "logs / sessions / usage / overview 等响应随线上数据变化，单次录制无法固定",
+      "impact": "这些端点只保证 envelope（状态码、content-type、根级键集合与标量类型）",
+      "workaround": "需要固定数据集的独立实例做深度比对"
+    },
+    {
+      "id": "G6",
+      "item": "上游不支持的网关端点",
+      "reason": "/v1/embeddings、/v1/systemone、/v1/images/generations、/v1/audio/speech 当前上游返回 404（透传），非网关缺陷",
+      "impact": "这些端点只记录到'错误透传'样本，无法验证成功路径",
+      "workaround": "接入支持对应能力的上游后再补"
+    },
+    {
+      "id": "G7",
+      "item": "/v1/live（WebRTC）与 /api/live/stream（实时 SSE）",
+      "reason": "需要 WebRTC 客户端与长期连接，本轮未采集",
+      "impact": "实时链路无黄金样例"
+    },
+    {
+      "id": "G8",
+      "item": "管理写操作",
+      "reason": "按约束不对线上配置/数据做非幂等写操作",
+      "impact": "写路径（创建路由/凭证、改设置、导入配置）无线上黄金样例",
+      "workaround": "以 OpenAPI 请求体示例 + 独立实例执行"
+    },
+    {
+      "id": "G9",
+      "item": "/health 的 degraded / unavailable 分支",
+      "reason": "degraded 需存储写盘失败、unavailable 需 mnesia 停摆，均无法在不破坏线上环境的前提下构造",
+      "impact": "只覆盖了 200 {\"status\":\"ok\"}，503 与 degraded 分支未覆盖",
+      "workaround": "独立实例上注入磁盘只读或停止 mnesia"
+    },
+    {
+      "id": "G10",
+      "item": "/api/config/export 的成功分支",
+      "reason": "导出需 passphrase，且导出内容含上游明文密钥，落盘有泄漏风险",
+      "impact": "只覆盖了缺/短 passphrase 的 400 分支",
+      "workaround": "在隔离实例上导出并用占位密钥环境"
+    },
+    {
+      "id": "G11",
+      "item": "/metrics 指标家族集合浮动",
+      "reason": "部分指标只在特定运行态出现（如 litegate_out_qpm 仅出站限流时出现），家族集合随流量变化",
+      "impact": "回归仅对 HELP/TYPE 声明顺序、类型、共有家族的序列做硬校验；家族增删记为告警",
+      "workaround": "固定流量回放或用 mock 上游构造确定的限流场景"
+    },
+    {
+      "id": "G12",
+      "item": "管理数据的并发写入漂移",
+      "reason": "线上环境有其他客户端/同事同时创建 Key 与会话（录制期间观察到 key 数量与 sessions 变化）",
+      "impact": "logs/sessions/usage/overview/keys 等只能做 envelope 级契约",
+      "workaround": "使用独立实例或带时间窗过滤的查询"
+    },
+    {
+      "id": "G13",
+      "item": "/v1 请求级的 路由 / 回退 / 冷却",
+      "reason": "需要一条指向不可达上游的临时凭证与路由，并等待冷却窗口；本轮为避免在共享线上环境制造持续故障未执行",
+      "impact": "「目标失败 → 回退到下一目标 → 目标进入冷却 → 冷启动恢复」这条链路只有管理面语义覆盖（M2），没有请求级黄金样例",
+      "workaround": "沿用 m2_admin_write.py 的临时资源模式：建 golden-tmp-cred 指向 127.0.0.1:9，建 A（坏目标）与 B（好目标）并把 B 设为 A 的 fallback，请求 /v1/chat/completions 断言 502→回退成功，再查 /api/health 的 cooldown 字段"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/api/auth/me",
+  "query": "",
+  "auth": "admin_none",
+  "headers": {
+    "Accept": "application/json, text/event-stream"
+  },
+  "body": null,
+  "body_json": null,
+  "stream": false
+}

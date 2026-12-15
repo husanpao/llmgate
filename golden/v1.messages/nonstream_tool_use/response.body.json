@@ -1,0 +1,28 @@
+{
+  "id": "msg_chatcmpl-9f11c9a40906388f7d6e35e65766fdd2",
+  "type": "message",
+  "role": "assistant",
+  "model": "qwen4-35b-a3b",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "Simple: call get_weather for Paris.",
+      "signature": ""
+    },
+    {
+      "type": "tool_use",
+      "id": "call_a6c3c3406501747b9fbe4f6d",
+      "name": "get_weather",
+      "input": {
+        "city": "Paris"
+      }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 179,
+    "output_tokens": 35,
+    "cache_read_input_tokens": 0
+  }
+}

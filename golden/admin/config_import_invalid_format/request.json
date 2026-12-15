@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/config/import",
+  "query": "",
+  "auth": "admin",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<ADMIN_TOKEN>"
+  },
+  "body": "{\"data\": \"not-a-valid-blob\"}",
+  "body_json": {
+    "data": "not-a-valid-blob"
+  },
+  "stream": false
+}

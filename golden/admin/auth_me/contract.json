@@ -1,0 +1,28 @@
+{
+  "case": "auth_me",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/auth/me",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.auth_enabled": "bool",
+    "$.created_at": "int",
+    "$.enabled": "bool",
+    "$.id": "str",
+    "$.insecure_exposed": "bool",
+    "$.role": "str",
+    "$.username": "str"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

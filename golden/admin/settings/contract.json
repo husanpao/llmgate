@@ -1,0 +1,28 @@
+{
+  "case": "settings",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/settings",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "shape",
+  "shape": {
+    "$": "array",
+    "$[]": "object",
+    "$[].default": "str",
+    "$[].editable": "bool",
+    "$[].key": "str",
+    "$[].restart": "bool",
+    "$[].source": "str",
+    "$[].value": "str"
+  },
+  "texts": {},
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

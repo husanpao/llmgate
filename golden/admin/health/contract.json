@@ -1,0 +1,62 @@
+{
+  "case": "health",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/health",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.probe_interval_ms": "int",
+    "$.probes": "array",
+    "$.targets": "array",
+    "$.targets[]": "object",
+    "$.targets[].avg_ms": "int",
+    "$.targets[].concurrency": "null",
+    "$.targets[].concurrency.inflight": "int",
+    "$.targets[].concurrency.max": "int",
+    "$.targets[].concurrency.queued": "int",
+    "$.targets[].cooldown": "null",
+    "$.targets[].cooldown_ms": "int",
+    "$.targets[].credential": "str",
+    "$.targets[].credential_name": "str",
+    "$.targets[].error_kinds": "object",
+    "$.targets[].error_kinds.client": "int",
+    "$.targets[].errors": "int",
+    "$.targets[].last_error": "object",
+    "$.targets[].last_error.at": "int",
+    "$.targets[].last_error.kind": "str",
+    "$.targets[].last_error.message": "str",
+    "$.targets[].last_ok_at": "int",
+    "$.targets[].ok": "int",
+    "$.targets[].plan_state": "null",
+    "$.targets[].protocol": "str",
+    "$.targets[].success_rate": "float",
+    "$.targets[].upstream_model": "str"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [
+      "probe_interval_ms",
+      "probes",
+      "targets"
+    ],
+    "scalar_types": {
+      "probe_interval_ms": "int"
+    },
+    "array_keys": [
+      "probes",
+      "targets"
+    ],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

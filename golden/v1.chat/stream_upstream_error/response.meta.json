@@ -1,0 +1,47 @@
+{
+  "case_id": "stream_upstream_error",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 400,
+  "reason": "Bad Request",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1609,
+  "ttft_ms": 1609,
+  "bytes": 154,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:12:31 GMT",
+    "content-type": "application/json",
+    "content-length": "154",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d53403d37fb0000057b",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=IA9yBqfOEoUmYo5AoMt1%2BMMywQjPLYn2SitoT394CpMUNHqADYDIfHi%2BUvalILSfU%2B1blRavKuBfR8Tf7ESiTlkAXOM9qwbkOX1s2QmeHtmUBi5UKLw2EKE8ut4BCyXrv1FvuDtu7T7DGg%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60b2d081df5e0-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 400,
+  "status_alts": [
+    200
+  ],
+  "expected_error_type": null,
+  "notes": "流式请求遇上游参数错误：400 JSON 或（网关已先开流时）200 SSE + event: error",
+  "tags": [
+    "stream",
+    "error",
+    "upstream"
+  ],
+  "mode": "strict",
+  "stream_requested": true
+}

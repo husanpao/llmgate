@@ -1,0 +1,42 @@
+{
+  "case": "keys",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/keys",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "array",
+    "$[]": "object",
+    "$[].allowed_routes": "str",
+    "$[].budget": "null",
+    "$[].created_at": "int",
+    "$[].enabled": "bool",
+    "$[].expires_at": "null",
+    "$[].id": "str",
+    "$[].limit": "null",
+    "$[].max_tokens": "int",
+    "$[].name": "str",
+    "$[].options": "object",
+    "$[].prefix": "str",
+    "$[].tags": "array",
+    "$[].user_id": "null",
+    "$[].tags[]": "str"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

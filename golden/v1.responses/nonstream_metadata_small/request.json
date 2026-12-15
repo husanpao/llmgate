@@ -1,0 +1,28 @@
+{
+  "method": "POST",
+  "path": "/v1/responses",
+  "query": "",
+  "auth": "gateway_bearer",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<GATEWAY_KEY>"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"input\": \"Reply with exactly: PONG\", \"max_output_tokens\": 16, \"metadata\": {\"zeta\": 1, \"alpha\": 2, \"mike\": 3, \"bravo\": 4, \"yankee\": 5}, \"reasoning\": {\"effort\": \"none\"}}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "input": "Reply with exactly: PONG",
+    "max_output_tokens": 16,
+    "metadata": {
+      "zeta": 1,
+      "alpha": 2,
+      "mike": 3,
+      "bravo": 4,
+      "yankee": 5
+    },
+    "reasoning": {
+      "effort": "none"
+    }
+  },
+  "stream": false
+}

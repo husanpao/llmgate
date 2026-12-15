@@ -1,0 +1,23 @@
+{
+  "step": "01_route_create_missing_name",
+  "method": "POST",
+  "path": "/api/routes",
+  "lang": null,
+  "expected_status": 400,
+  "expected_error_code": "invalid_request",
+  "expected_message_contains": "Missing field: name",
+  "status": 400,
+  "error_code": "invalid_request",
+  "message": "Missing field: name",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "str",
+    "$.error.message": "str"
+  },
+  "checks": {
+    "status_match": true,
+    "code_match": true,
+    "message_match": true
+  }
+}

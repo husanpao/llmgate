@@ -1,0 +1,57 @@
+{
+  "case": "sessions",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/sessions",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.items": "array",
+    "$.items[]": "object",
+    "$.items[].cache_read": "int",
+    "$.items[].cache_write": "int",
+    "$.items[].client": "str",
+    "$.items[].cost": "int",
+    "$.items[].duration_ms": "int",
+    "$.items[].errors": "int",
+    "$.items[].first_ts": "int",
+    "$.items[].id": "str",
+    "$.items[].input": "int",
+    "$.items[].key_id": "str",
+    "$.items[].last_ts": "int",
+    "$.items[].models": "array",
+    "$.items[].models[]": "str",
+    "$.items[].output": "int",
+    "$.items[].plan_usd": "int",
+    "$.items[].requests": "int",
+    "$.items[].routes": "array",
+    "$.items[].routes[]": "str",
+    "$.items[].session_source": "str",
+    "$.items[].turns": "int",
+    "$.next_cursor": "null"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [
+      "items",
+      "next_cursor"
+    ],
+    "scalar_types": {
+      "next_cursor": "null"
+    },
+    "array_keys": [
+      "items"
+    ],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

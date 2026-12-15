@@ -1,0 +1,31 @@
+{
+  "id": "chatcmpl-ba7ae9e25dd6803273f569b7cfa34dc0",
+  "object": "chat.completion",
+  "created": 1797345792,
+  "model": "qwen4-35b-a3b",
+  "system_fingerprint": null,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "*leans against the doorframe with a lazy grin, arms crossed*\n\nHey there. You caught me mid-daydream. What do you want?",
+        "reasoning_content": null,
+        "refusal": null
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 24,
+    "completion_tokens": 31,
+    "total_tokens": 55,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

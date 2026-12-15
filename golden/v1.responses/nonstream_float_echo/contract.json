@@ -1,0 +1,67 @@
+{
+  "case": "nonstream_float_echo",
+  "group": "v1.responses",
+  "method": "POST",
+  "path": "/v1/responses",
+  "status": 200,
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.created_at": "int",
+    "$.error": "null",
+    "$.id": "str",
+    "$.incomplete_details": "null",
+    "$.instructions": "null",
+    "$.max_output_tokens": "int",
+    "$.metadata": "object",
+    "$.model": "str",
+    "$.object": "str",
+    "$.output": "array",
+    "$.output[]": "object",
+    "$.output[].content": "array",
+    "$.output[].content[]": "object",
+    "$.output[].content[].annotations": "array",
+    "$.output[].content[].text": "str",
+    "$.output[].content[].type": "str",
+    "$.output[].id": "str",
+    "$.output[].role": "str",
+    "$.output[].status": "str",
+    "$.output[].type": "str",
+    "$.parallel_tool_calls": "bool",
+    "$.previous_response_id": "null",
+    "$.reasoning": "object",
+    "$.reasoning.effort": "str",
+    "$.status": "str",
+    "$.store": "bool",
+    "$.temperature": "float",
+    "$.text": "object",
+    "$.text.format": "object",
+    "$.text.format.type": "str",
+    "$.tool_choice": "str",
+    "$.tools": "array",
+    "$.top_p": "float",
+    "$.usage": "object",
+    "$.usage.input_tokens": "int",
+    "$.usage.input_tokens_details": "object",
+    "$.usage.input_tokens_details.cached_tokens": "int",
+    "$.usage.output_tokens": "int",
+    "$.usage.output_tokens_details": "object",
+    "$.usage.output_tokens_details.reasoning_tokens": "int",
+    "$.usage.total_tokens": "int"
+  },
+  "texts": {
+    "output[].content[].text": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

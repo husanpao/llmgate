@@ -1,0 +1,45 @@
+{
+  "case_id": "nonstream_tool_multi_key",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1708,
+  "ttft_ms": 1708,
+  "bytes": 644,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:29:39 GMT",
+    "content-type": "application/json",
+    "content-length": "644",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d5302fe679600000782",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=%2B1OzdHyrQzxTor70KyV7hIZqd%2BcgPrkDrA4tWW4iN%2BWSJ7GAIa0vHqimvj9JFgjbC5OCx0h2MM9qWqNGD%2B0mp5%2B81KAwaNdQkwdLeW%2B%2F6BMpRqEE5MTY%2F3nZactmh902VofdroDvTttERA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a62443c99f97ad-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "多键工具：观察 arguments JSON 键顺序",
+  "tags": [
+    "nonstream",
+    "tool",
+    "protocol"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

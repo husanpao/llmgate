@@ -1,0 +1,47 @@
+{
+  "case_id": "stream_tool_multi_key",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "text/event-stream",
+  "duration_ms": 1852,
+  "ttft_ms": 1488,
+  "bytes": 2330,
+  "chunks": 4,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:29:40 GMT",
+    "content-type": "text/event-stream",
+    "transfer-encoding": "chunked",
+    "connection": "keep-alive",
+    "cache-control": "no-cache",
+    "server": "cloudflare",
+    "x-request-id": "fff99d5302e2a90000000784",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=OzldloXyNCpMZrmyuk7DPVq0JY0%2F1VLfpDlaQp98NKnxdhaErdLeEqc1C%2Fnn9OvE45PW%2F7mfdVguQPk90COnNv0SIZmnON4BgPGDgodQB9fBJyEmmv4eRog92dauDwqKsSVXggKft5T2XA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a6244e8e2f0c13-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "多键工具流式：arguments 增量拼接后的键顺序",
+  "tags": [
+    "stream",
+    "tool",
+    "protocol"
+  ],
+  "mode": "sse",
+  "stream_requested": true
+}

@@ -1,0 +1,54 @@
+{
+  "case": "nonstream_tool_use",
+  "group": "v1.messages",
+  "method": "POST",
+  "path": "/v1/messages",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.content": "array",
+    "$.content[]": "object",
+    "$.content[].signature": "str",
+    "$.content[].thinking": "str",
+    "$.content[].type": "str",
+    "$.content[].id": "str",
+    "$.content[].input": "object",
+    "$.content[].input.city": "str",
+    "$.content[].name": "str",
+    "$.id": "str",
+    "$.model": "str",
+    "$.role": "str",
+    "$.stop_reason": "str",
+    "$.stop_sequence": "null",
+    "$.type": "str",
+    "$.usage": "object",
+    "$.usage.cache_read_input_tokens": "int",
+    "$.usage.input_tokens": "int",
+    "$.usage.output_tokens": "int"
+  },
+  "texts": {
+    "content[].thinking": {
+      "len": 35,
+      "sha1": "1ab862eb3b6c"
+    }
+  },
+  "tool_contract": [
+    {
+      "name": "get_weather",
+      "input_keys": [
+        "city"
+      ]
+    }
+  ],
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

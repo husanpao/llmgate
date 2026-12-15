@@ -1,0 +1,56 @@
+{
+  "probe_interval_ms": 0,
+  "probes": [],
+  "targets": [
+    {
+      "ok": 20,
+      "protocol": "openai",
+      "errors": 0,
+      "last_error": {
+        "message": "no route for POST /v1/systemone",
+        "at": 0,
+        "kind": "client"
+      },
+      "concurrency": {
+        "max": 1,
+        "queued": 0,
+        "inflight": 0
+      },
+      "upstream_model": "qwen4-35b-a3b",
+      "credential": "<ID>",
+      "credential_name": "seppia",
+      "avg_ms": 0,
+      "cooldown": null,
+      "cooldown_ms": 0,
+      "error_kinds": {
+        "client": 7
+      },
+      "plan_state": null,
+      "success_rate": 0.7407407407407407,
+      "last_ok_at": 0
+    },
+    {
+      "ok": 15,
+      "protocol": "anthropic",
+      "errors": 0,
+      "last_error": {
+        "message": "'temperature' must be in [0.0, 2.0]",
+        "at": 0,
+        "kind": "client"
+      },
+      "concurrency": null,
+      "upstream_model": "qwen4-35b-a3b",
+      "credential": "<ID>",
+      "credential_name": "seppia-anthropic",
+      "avg_ms": 0,
+      "cooldown": null,
+      "cooldown_ms": 0,
+      "error_kinds": {
+        "client": 3
+      },
+      "plan_state": null,
+      "success_rate": 0.8333333333333334,
+      "last_ok_at": 0
+    }
+  ]
+}

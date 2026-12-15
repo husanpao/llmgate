@@ -1,0 +1,485 @@
+[
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Private key (PEM)",
+      "zh": "私钥（PEM）"
+    },
+    "format": "placeholder",
+    "group": "secret",
+    "desc": {
+      "en": "Whole PEM block from BEGIN … PRIVATE KEY to END",
+      "zh": "-----BEGIN … PRIVATE KEY----- 到 END 的整段"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "PRIVATE_KEY",
+    "detector": "rule",
+    "example": "-----BEGIN RSA PRIVATE KEY-----\nMIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf9Cnzj4p4WGeKLs1Pt8Qu\n-----END RSA PRIVATE KEY-----",
+    "shape": true,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "API key",
+      "zh": "API Key"
+    },
+    "format": "placeholder",
+    "group": "secret",
+    "desc": {
+      "en": "Vendor key prefixes: sk-, ghp_, AIza, AKIA, xoxb-, hf_ and more",
+      "zh": "各家 API Key 的固定前缀：sk-、ghp_、AIza、AKIA、xoxb-、hf_ 等"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "API_KEY",
+    "detector": "rule",
+    "example": "key <SECRET>",
+    "shape": true,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "JWT",
+      "zh": "JWT 令牌"
+    },
+    "format": "placeholder",
+    "group": "secret",
+    "desc": {
+      "en": "Three base64url segments starting with eyJ",
+      "zh": "三段 base64url、以 eyJ 开头的令牌"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "JWT",
+    "detector": "rule",
+    "example": "eyJhbGciOiJIUzI1.eyJzdWIiOiIxMjM0.abcdefghijk",
+    "shape": true,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Password",
+      "zh": "口令"
+    },
+    "format": "placeholder",
+    "group": "secret",
+    "desc": {
+      "en": "Password in URLs (user:pass@host) or after 密码 / パスワード cues",
+      "zh": "URL 里的口令（user:口令@host）、「密码 / 口令：」后面的值"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "PASSWORD",
+    "detector": "rule",
+    "example": "postgres://admin:s3cretpw@db:5432/x",
+    "shape": true,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Secret value",
+      "zh": "机密值"
+    },
+    "format": "placeholder",
+    "group": "secret",
+    "desc": {
+      "en": "Values of password= / token= / api_key=, *_KEY / *_TOKEN env vars, Authorization and Cookie headers",
+      "zh": "password= / token= / api_key= 的值、*_KEY / *_TOKEN 环境变量、Authorization 与 Cookie 头"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "SECRET",
+    "detector": "rule",
+    "example": "password=hunter2xyz",
+    "shape": true,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Crypto wallet secret",
+      "zh": "加密钱包私钥"
+    },
+    "format": "placeholder",
+    "group": "secret",
+    "desc": {
+      "en": "Bitcoin WIF keys, extended private keys (xprv …), BIP-39 mnemonics, Ethereum private keys after a cue; checksums required, addresses are not masked",
+      "zh": "比特币 WIF 私钥、扩展私钥（xprv 等）、BIP-39 助记词、「私钥」后面的以太坊私钥；都要过校验，地址不算"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "CRYPTO",
+    "detector": "rule",
+    "example": "wif 5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ",
+    "shape": true,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Email",
+      "zh": "邮箱"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "Email addresses; example domains, noreply, git@ and file names are skipped",
+      "zh": "电子邮件地址；示例域名、noreply、git@、文件名不算"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "EMAIL",
+    "detector": "rule",
+    "example": "mail zhang.san@corp.cn",
+    "shape": false,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": false,
+    "name": {
+      "en": "Mobile number",
+      "zh": "手机号"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "Mainland China mobile numbers; order numbers, amounts and paths are skipped",
+      "zh": "中国大陆手机号；订单号、金额、路径里的不算"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "PHONE",
+    "detector": "rule",
+    "example": "手机 13812345678 找我",
+    "shape": false,
+    "effective": false
+  },
+  {
+    "default": true,
+    "enabled": false,
+    "name": {
+      "en": "Chinese ID number",
+      "zh": "身份证号"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "18-digit Chinese resident ID with a valid birth date and check digit",
+      "zh": "中国居民身份证号，出生日期与校验位都要对"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "ID_NUMBER",
+    "detector": "rule",
+    "example": "身份证 11010519491231002X",
+    "shape": true,
+    "effective": false
+  },
+  {
+    "default": true,
+    "enabled": false,
+    "name": {
+      "en": "Bank card number",
+      "zh": "银行卡号"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "15–19 digit card numbers passing the Luhn check",
+      "zh": "15–19 位、Luhn 校验通过的卡号"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "BANK_CARD",
+    "detector": "rule",
+    "example": "card 4111 1111 1111 1111",
+    "shape": true,
+    "effective": false
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Passport number",
+      "zh": "护照号"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "Passport numbers after a 护照 / passport cue",
+      "zh": "「护照 / passport」后面的护照号"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "PASSPORT",
+    "detector": "cue",
+    "example": "护照号码：E12345678",
+    "shape": false,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "IBAN",
+      "zh": "IBAN"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "International bank account numbers with valid length and mod-97 check",
+      "zh": "国际银行账号，国家长度与 mod-97 校验都要对"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "IBAN",
+    "detector": "rule",
+    "example": "iban GB82WEST12345698765432",
+    "shape": true,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Birthday",
+      "zh": "生日"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "Valid dates after a 出生日期 / 生日 / date of birth cue",
+      "zh": "「出生日期 / 生日 / date of birth」后面的合法日期"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "BIRTHDAY",
+    "detector": "cue",
+    "example": "出生日期：1990年5月20日",
+    "shape": false,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "US Social Security number",
+      "zh": "美国社会安全号"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "ddd-dd-dddd, or 9 digits after an SSN / Social Security cue; invalid areas (000, 666, 9xx) are skipped",
+      "zh": "ddd-dd-dddd，或「SSN / Social Security」后面的 9 位数；000、666、9xx 等无效号段不算"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "SSN",
+    "detector": "rule",
+    "example": "SSN 123-45-6789",
+    "shape": false,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Person name",
+      "zh": "人名"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "Chinese names after cues (联系人：) or surname + title (王先生); with a model detector, names without cues too",
+      "zh": "「联系人：」等提示词后的中文名、姓加称谓（王先生）；配了模型识别器时还认无提示的名字"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "PERSON",
+    "detector": "heuristic",
+    "example": "联系人：王建国",
+    "shape": false,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Street address",
+      "zh": "具体地址"
+    },
+    "format": "placeholder",
+    "group": "pii",
+    "desc": {
+      "en": "Locatable street addresses, found only by the model detector (cities and districts are not)",
+      "zh": "能找到具体位置的地址，只由模型识别器认（城市、区名不算）"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "ADDRESS",
+    "detector": "model",
+    "example": "北京市朝阳区建国路88号",
+    "shape": false,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "MAC address",
+      "zh": "MAC 地址"
+    },
+    "format": "placeholder",
+    "group": "network",
+    "desc": {
+      "en": "Network hardware addresses",
+      "zh": "网卡物理地址"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "MAC",
+    "detector": "rule",
+    "example": "00:1A:2B:3C:4D:5E",
+    "shape": false,
+    "effective": true
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Serial number",
+      "zh": "序列号"
+    },
+    "format": "placeholder",
+    "group": "network",
+    "desc": {
+      "en": "6–32 alphanumerics (with a digit) after a 序列号 / S/N / Serial cue",
+      "zh": "「序列号 / S/N / Serial」后面的 6–32 位字母数字（至少一个数字）"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "SERIAL",
+    "detector": "cue",
+    "example": "S/N: C02XK1ABJGH5",
+    "shape": false,
+    "effective": true
+  },
+  {
+    "default": false,
+    "enabled": false,
+    "name": {
+      "en": "Public IP address",
+      "zh": "公网 IP 地址"
+    },
+    "format": "placeholder",
+    "group": "network",
+    "desc": {
+      "en": "Public IPv4 addresses; private, loopback and multicast ranges are skipped",
+      "zh": "公网 IPv4 地址；内网、回环、组播等不算"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "IP",
+    "detector": "rule",
+    "example": "server 8.8.8.8",
+    "shape": false,
+    "effective": false
+  },
+  {
+    "default": false,
+    "enabled": false,
+    "name": {
+      "en": "User name in home paths",
+      "zh": "主目录里的用户名"
+    },
+    "format": "placeholder",
+    "group": "network",
+    "desc": {
+      "en": "The name in /home/<name>, /Users/<name>, C:\\Users\\<name>; generic names (root, Public, runner …) are skipped",
+      "zh": "/home/名字、/Users/名字、C:\\Users\\名字 里的名字；root、Public、runner 等通用名不算"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "HOME_USER",
+    "detector": "rule",
+    "example": "cd /home/zhangsan/project",
+    "shape": false,
+    "effective": false
+  },
+  {
+    "default": false,
+    "enabled": false,
+    "name": {
+      "en": "User and host name",
+      "zh": "用户名和主机名"
+    },
+    "format": "placeholder",
+    "group": "network",
+    "desc": {
+      "en": "user@host in shell prompts and ssh / scp / rsync targets; service accounts such as git@github.com are skipped",
+      "zh": "命令行里的「用户@主机」（提示符、ssh / scp / rsync 的目标）；git@github.com 这类服务账号不算"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "USER_HOST",
+    "detector": "rule",
+    "example": "zhangsan@build-01:~/src$ make",
+    "shape": false,
+    "effective": false
+  },
+  {
+    "default": false,
+    "enabled": false,
+    "name": {
+      "en": "Cloud storage bucket",
+      "zh": "云存储桶"
+    },
+    "format": "placeholder",
+    "group": "network",
+    "desc": {
+      "en": "Bucket names in s3:// gs:// oss:// cos:// URLs and provider storage hostnames; example names are skipped",
+      "zh": "s3:// gs:// oss:// cos:// 等地址与各家存储域名里的桶名；示例桶名不算"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "BUCKET",
+    "detector": "rule",
+    "example": "aws s3 cp s3://acme-prod-logs/2026/ .",
+    "shape": false,
+    "effective": false
+  },
+  {
+    "default": true,
+    "enabled": true,
+    "name": {
+      "en": "Custom words",
+      "zh": "自定义词"
+    },
+    "format": "placeholder",
+    "group": "custom",
+    "desc": {
+      "en": "Words in the word list without a type",
+      "zh": "脱敏词里没指定类型的词"
+    },
+    "action": "mask",
+    "custom": false,
+    "kind": "WORD",
+    "detector": "rule",
+    "example": "",
+    "shape": false,
+    "effective": true
+  }
+]

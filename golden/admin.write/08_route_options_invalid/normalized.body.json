@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "Invalid field: options.no_such_option"
+  }
+}

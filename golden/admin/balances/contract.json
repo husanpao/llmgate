@@ -1,0 +1,36 @@
+{
+  "case": "balances",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/balances",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.balances": "array",
+    "$.poll_interval_ms": "int"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [
+      "balances",
+      "poll_interval_ms"
+    ],
+    "scalar_types": {
+      "poll_interval_ms": "int"
+    },
+    "array_keys": [
+      "balances"
+    ],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

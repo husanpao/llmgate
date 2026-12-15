@@ -1,0 +1,23 @@
+{
+  "step": "19_route_delete_a_referenced",
+  "method": "DELETE",
+  "path": "/api/routes/golden-tmp-route-a",
+  "lang": null,
+  "expected_status": 400,
+  "expected_error_code": "invalid_request",
+  "expected_message_contains": "In use by",
+  "status": 400,
+  "error_code": "invalid_request",
+  "message": "In use by: golden-tmp-route-b",
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "str",
+    "$.error.message": "str"
+  },
+  "checks": {
+    "status_match": true,
+    "code_match": true,
+    "message_match": true
+  }
+}

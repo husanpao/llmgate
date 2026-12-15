@@ -1,0 +1,144 @@
+{
+  "frames": [
+    {
+      "i": 0,
+      "event": null,
+      "data": {
+        "choices": [
+          {
+            "delta": {
+              "content": "",
+              "role": "assistant"
+            },
+            "finish_reason": null,
+            "index": 0
+          }
+        ],
+        "created": 0,
+        "id": "<ID>",
+        "model": "qwen4-35b-a3b",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "i": 1,
+      "event": null,
+      "data": {
+        "choices": [
+          {
+            "delta": {
+              "reasoning_content": "<TEXT>"
+            },
+            "finish_reason": null,
+            "index": 0
+          }
+        ],
+        "created": 0,
+        "id": "<ID>",
+        "model": "qwen4-35b-a3b",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "i": 2,
+      "event": null,
+      "data": {
+        "choices": [
+          {
+            "delta": {
+              "reasoning_content": "<TEXT>"
+            },
+            "finish_reason": null,
+            "index": 0
+          }
+        ],
+        "created": 0,
+        "id": "<ID>",
+        "model": "qwen4-35b-a3b",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "i": 3,
+      "event": null,
+      "data": {
+        "choices": [
+          {
+            "delta": {
+              "reasoning_content": "<TEXT>"
+            },
+            "finish_reason": null,
+            "index": 0
+          }
+        ],
+        "created": 0,
+        "id": "<ID>",
+        "model": "qwen4-35b-a3b",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "i": 4,
+      "event": null,
+      "data": {
+        "choices": [
+          {
+            "delta": {
+              "content": "<TEXT>"
+            },
+            "finish_reason": null,
+            "index": 0
+          }
+        ],
+        "created": 0,
+        "id": "<ID>",
+        "model": "qwen4-35b-a3b",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "i": 5,
+      "event": null,
+      "data": {
+        "choices": [
+          {
+            "delta": {},
+            "finish_reason": "stop",
+            "index": 0
+          }
+        ],
+        "created": 0,
+        "id": "<ID>",
+        "model": "qwen4-35b-a3b",
+        "object": "chat.completion.chunk"
+      }
+    },
+    {
+      "i": 6,
+      "event": null,
+      "data": {
+        "choices": [],
+        "created": 0,
+        "id": "<ID>",
+        "model": "qwen4-35b-a3b",
+        "object": "chat.completion.chunk",
+        "usage": {
+          "completion_tokens": 0,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 0,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 0
+        }
+      }
+    },
+    {
+      "i": 7,
+      "event": null,
+      "data": "[DONE]"
+    }
+  ]
+}

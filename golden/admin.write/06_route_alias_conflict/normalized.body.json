@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "Alias already used by a route or another alias: golden-tmp-alias-a"
+  }
+}

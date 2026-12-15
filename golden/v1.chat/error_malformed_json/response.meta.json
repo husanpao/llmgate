@@ -1,0 +1,43 @@
+{
+  "case_id": "error_malformed_json",
+  "group": "v1.chat",
+  "endpoint": "/v1/chat/completions",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 400,
+  "reason": "Bad Request",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1498,
+  "ttft_ms": 1498,
+  "bytes": 114,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:07:42 GMT",
+    "content-type": "application/json",
+    "content-length": "114",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d53517275d2000004c2",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Ss55%2Bij3L04VgiSF5HNJ3WoJ6Z656WbgRFy5XMYx9xusRtbppxz3kVoPxxc2V1oLyO%2B5ZHPRHulWmcfKZxlEFBPFfh%2FIZde%2FqGM63xm5iG2JbG17hP9hEfYd6sGFWOn2C%2F6e8pOelz5gxw%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a604206852be9d-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 400,
+  "expected_error_type": "invalid_request_error",
+  "notes": "",
+  "tags": [
+    "error",
+    "param"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

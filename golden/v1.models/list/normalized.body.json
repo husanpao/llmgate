@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "created": 0,
+      "id": "<ID>",
+      "object": "model",
+      "owned_by": "litegate"
+    },
+    {
+      "created": 0,
+      "id": "<ID>",
+      "object": "model",
+      "owned_by": "litegate"
+    },
+    {
+      "created": 0,
+      "id": "<ID>",
+      "object": "model",
+      "owned_by": "litegate"
+    }
+  ],
+  "object": "list"
+}

@@ -1,0 +1,42 @@
+{
+  "case_id": "backups",
+  "group": "admin",
+  "endpoint": "/api/backups",
+  "method": "GET",
+  "auth": "admin",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2439,
+  "ttft_ms": 2439,
+  "bytes": 44,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:24:30 GMT",
+    "content-type": "application/json",
+    "content-length": "44",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=1DGhQuKGam782qMWtzaSILC%2B2mD2m5lJJgX709MVSJwJ%2Bauvbu4rzrViW7rSu%2B5z26DLw8X%2F%2BjvbF2I2pQbpBXdnCoxQ%2B84EVJ9156wcs9YBN%2FPf6toUBvkU%2Fmv0vFy3SopyGArIrp%2FNag%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a61cbd3c85f64d-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "",
+  "tags": [
+    "admin",
+    "backups"
+  ],
+  "mode": "envelope",
+  "stream_requested": false
+}

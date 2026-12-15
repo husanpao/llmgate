@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "path": "/api/credentials",
+  "lang": null,
+  "body": {
+    "name": "golden-tmp-cred",
+    "provider": "seppia",
+    "protocol": "openai",
+    "base_url": "http://127.0.0.1:9/v1",
+    "api_key": "sk-golden-tmp-not-used"
+  }
+}

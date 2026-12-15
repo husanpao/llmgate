@@ -1,0 +1,46 @@
+{
+  "case_id": "stream_tool_call",
+  "group": "v1.responses",
+  "endpoint": "/v1/responses",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "text/event-stream",
+  "duration_ms": 4607,
+  "ttft_ms": 4607,
+  "bytes": 3490,
+  "chunks": 4,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:29:55 GMT",
+    "content-type": "text/event-stream",
+    "transfer-encoding": "chunked",
+    "connection": "keep-alive",
+    "cache-control": "no-cache",
+    "server": "cloudflare",
+    "x-request-id": "fff99d530209e6750000078e",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=K0JOXMIv9FSoCw8N%2BO058QXWdZ6RxhtIRgFLVTuvT2DUca%2BNBa6uF9GdRwfXjkbFhM6VB7PBZFaSzr1XORoc25MX2Uu3HMbFJ3oRQnZkbkmpUeMbkYuxVLWzAKnKJs6%2FJkYo855br7zWdA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a624a7082966d5-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "",
+  "tags": [
+    "stream",
+    "tool"
+  ],
+  "mode": "sse",
+  "stream_requested": true
+}

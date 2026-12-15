@@ -1,0 +1,53 @@
+{
+  "case": "routes",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/routes",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "array",
+    "$[]": "object",
+    "$[].access": "str",
+    "$[].aliases": "array",
+    "$[].aliases[]": "str",
+    "$[].created_at": "int",
+    "$[].enabled": "bool",
+    "$[].fallbacks": "array",
+    "$[].key_limits": "array",
+    "$[].limit": "null",
+    "$[].name": "str",
+    "$[].options": "object",
+    "$[].options.rules": "array",
+    "$[].options.rules[]": "object",
+    "$[].options.rules[].use": "str",
+    "$[].options.rules[].when": "object",
+    "$[].options.rules[].when.client": "array",
+    "$[].options.rules[].when.client[]": "str",
+    "$[].targets": "array",
+    "$[].targets[]": "object",
+    "$[].targets[].credential": "str",
+    "$[].targets[].enabled": "bool",
+    "$[].targets[].model_ref": "null",
+    "$[].targets[].priority": "int",
+    "$[].targets[].upstream_model": "str",
+    "$[].targets[].weight": "int",
+    "$[].updated_at": "int"
+  },
+  "texts": {},
+  "envelope": {
+    "root_keys": [],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

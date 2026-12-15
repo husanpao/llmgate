@@ -1,0 +1,168 @@
+{
+  "frames": [
+    {
+      "i": 0,
+      "event": null,
+      "data": {
+        "id": "<ID>",
+        "object": "chat.completion.chunk",
+        "created": 0,
+        "model": "qwen4-35b-a3b",
+        "system_fingerprint": null,
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": ""
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "usage": null
+      }
+    },
+    {
+      "i": 1,
+      "event": null,
+      "data": {
+        "id": "<ID>",
+        "object": "chat.completion.chunk",
+        "created": 0,
+        "model": "qwen4-35b-a3b",
+        "system_fingerprint": null,
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning_content": "<TEXT>"
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "usage": null,
+        "x_completion_tokens": 0
+      }
+    },
+    {
+      "i": 2,
+      "event": null,
+      "data": {
+        "id": "<ID>",
+        "object": "chat.completion.chunk",
+        "created": 0,
+        "model": "qwen4-35b-a3b",
+        "system_fingerprint": null,
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning_content": "<TEXT>"
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "usage": null,
+        "x_completion_tokens": 0
+      }
+    },
+    {
+      "i": 3,
+      "event": null,
+      "data": {
+        "id": "<ID>",
+        "object": "chat.completion.chunk",
+        "created": 0,
+        "model": "qwen4-35b-a3b",
+        "system_fingerprint": null,
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "reasoning_content": "<TEXT>"
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "usage": null,
+        "x_completion_tokens": 0
+      }
+    },
+    {
+      "i": 4,
+      "event": null,
+      "data": {
+        "id": "<ID>",
+        "object": "chat.completion.chunk",
+        "created": 0,
+        "model": "qwen4-35b-a3b",
+        "system_fingerprint": null,
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "<TEXT>"
+            },
+            "logprobs": null,
+            "finish_reason": null
+          }
+        ],
+        "usage": null,
+        "x_completion_tokens": 0
+      }
+    },
+    {
+      "i": 5,
+      "event": null,
+      "data": {
+        "id": "<ID>",
+        "object": "chat.completion.chunk",
+        "created": 0,
+        "model": "qwen4-35b-a3b",
+        "system_fingerprint": null,
+        "choices": [
+          {
+            "index": 0,
+            "delta": {},
+            "logprobs": null,
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": null,
+        "x_completion_tokens": 0
+      }
+    },
+    {
+      "i": 6,
+      "event": null,
+      "data": {
+        "id": "<ID>",
+        "object": "chat.completion.chunk",
+        "created": 0,
+        "model": "qwen4-35b-a3b",
+        "system_fingerprint": null,
+        "choices": [],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "i": 7,
+      "event": null,
+      "data": "[DONE]"
+    }
+  ]
+}

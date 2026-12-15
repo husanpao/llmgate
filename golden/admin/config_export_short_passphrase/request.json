@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/config/export",
+  "query": "",
+  "auth": "admin",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<ADMIN_TOKEN>"
+  },
+  "body": "{\"passphrase\": \"short\"}",
+  "body_json": {
+    "passphrase": "short"
+  },
+  "stream": false
+}

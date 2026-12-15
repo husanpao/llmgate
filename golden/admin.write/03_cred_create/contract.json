@@ -1,0 +1,31 @@
+{
+  "step": "03_cred_create",
+  "method": "POST",
+  "path": "/api/credentials",
+  "lang": null,
+  "expected_status": 200,
+  "expected_error_code": null,
+  "expected_message_contains": null,
+  "status": 200,
+  "error_code": null,
+  "message": null,
+  "shape": {
+    "$": "object",
+    "$.api_key_hint": "str",
+    "$.base_url": "str",
+    "$.created_at": "int",
+    "$.enabled": "bool",
+    "$.headers": "object",
+    "$.id": "str",
+    "$.name": "str",
+    "$.options": "object",
+    "$.protocol": "str",
+    "$.provider": "str",
+    "$.updated_at": "int"
+  },
+  "checks": {
+    "status_match": true,
+    "code_match": true,
+    "message_match": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "/api/config/import",
+  "query": "",
+  "auth": "admin",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<ADMIN_TOKEN>"
+  },
+  "body": "{\"data\": \"x\", \"mode\": \"bogus\"}",
+  "body_json": {
+    "data": "x",
+    "mode": "bogus"
+  },
+  "stream": false
+}

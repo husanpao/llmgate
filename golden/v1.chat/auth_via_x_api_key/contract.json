@@ -1,0 +1,50 @@
+{
+  "case": "auth_via_x_api_key",
+  "group": "v1.chat",
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "mode": "strict",
+  "shape": {
+    "$": "object",
+    "$.choices": "array",
+    "$.choices[]": "object",
+    "$.choices[].finish_reason": "str",
+    "$.choices[].index": "int",
+    "$.choices[].logprobs": "null",
+    "$.choices[].message": "object",
+    "$.choices[].message.content": "str",
+    "$.choices[].message.reasoning_content": "null",
+    "$.choices[].message.refusal": "null",
+    "$.choices[].message.role": "str",
+    "$.created": "int",
+    "$.id": "str",
+    "$.model": "str",
+    "$.object": "str",
+    "$.system_fingerprint": "null",
+    "$.usage": "object",
+    "$.usage.completion_tokens": "int",
+    "$.usage.completion_tokens_details": "object",
+    "$.usage.completion_tokens_details.reasoning_tokens": "int",
+    "$.usage.prompt_tokens": "int",
+    "$.usage.prompt_tokens_details": "object",
+    "$.usage.prompt_tokens_details.cached_tokens": "int",
+    "$.usage.total_tokens": "int"
+  },
+  "texts": {
+    "choices[].message.content": {
+      "len": 118,
+      "sha1": "0c154873d3a8"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

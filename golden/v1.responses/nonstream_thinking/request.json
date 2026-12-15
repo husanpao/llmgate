@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/v1/responses",
+  "query": "",
+  "auth": "gateway_bearer",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<GATEWAY_KEY>"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"input\": \"Reply with exactly: PONG\", \"max_output_tokens\": 256}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "input": "Reply with exactly: PONG",
+    "max_output_tokens": 256
+  },
+  "stream": false
+}

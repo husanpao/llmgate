@@ -1,0 +1,25 @@
+{
+  "id": "<ID>",
+  "type": "message",
+  "role": "assistant",
+  "model": "qwen4-35b-a3b",
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "<ID>",
+      "name": "get_forecast",
+      "input": {
+        "city": "Paris",
+        "unit": "celsius",
+        "days": 3
+      }
+    }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_input_tokens": 0
+  }
+}

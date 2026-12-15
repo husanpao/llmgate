@@ -1,0 +1,46 @@
+{
+  "case_id": "native_stream_text",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "text/event-stream",
+  "duration_ms": 1711,
+  "ttft_ms": 1711,
+  "bytes": 1418,
+  "chunks": 3,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:12:41 GMT",
+    "content-type": "text/event-stream",
+    "transfer-encoding": "chunked",
+    "connection": "keep-alive",
+    "cache-control": "no-cache",
+    "server": "cloudflare",
+    "x-request-id": "fff99d533fa3f70200000586",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=jvu4%2FTgtNEU26sV8p7ZwmWc92XjoqD83RuEB0OaroF5m5Ue8JWqRWusPqpd57XzVN2XTcXKvTR6QDVJrO35wB6WYFP275%2F%2B5kBOpvsVLHE3pwNc64rlvg78PDJOkPR9iO2y5tcvv944W%2FA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60b6be800feb7-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "原生 Anthropic SSE：content_block_start 是否带 signature、无 [DONE]",
+  "tags": [
+    "stream",
+    "native_anthropic"
+  ],
+  "mode": "sse",
+  "stream_requested": true
+}

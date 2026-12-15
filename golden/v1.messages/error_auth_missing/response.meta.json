@@ -1,0 +1,43 @@
+{
+  "case_id": "error_auth_missing",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "none",
+  "status": 401,
+  "reason": "Unauthorized",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2069,
+  "ttft_ms": 2069,
+  "bytes": 84,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:08:42 GMT",
+    "content-type": "application/json",
+    "content-length": "84",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d534de4f4b1000004f6",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Jmb3FvqFgWBAK6YrAAicE77lvk05xyficPM3pj5geXv1Sq07HlWm%2BRo4BPaW7fS3vdp7as4jWo%2Fd9tP4BHeFDGvrZSvurHABz2y306ehzStB00OI8s1JNTL6QAwm8iLIO8l6K9lsw1V%2BsQ%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a605952b373291-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 401,
+  "expected_error_type": "authentication_error",
+  "notes": "",
+  "tags": [
+    "error",
+    "auth"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

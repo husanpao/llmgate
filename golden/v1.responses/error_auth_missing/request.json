@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/v1/responses",
+  "query": "",
+  "auth": "none",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json"
+  },
+  "body": "{\"model\": \"qwen4-35b-a3b\", \"input\": \"hi\"}",
+  "body_json": {
+    "model": "qwen4-35b-a3b",
+    "input": "hi"
+  },
+  "stream": false
+}

@@ -1,0 +1,43 @@
+{
+  "case_id": "nonstream_float_exponent",
+  "group": "v1.responses",
+  "endpoint": "/v1/responses",
+  "method": "POST",
+  "auth": "gateway_bearer",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 1501,
+  "ttft_ms": 1501,
+  "bytes": 747,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:09:04 GMT",
+    "content-type": "application/json",
+    "content-length": "747",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d534c9c1bd800000508",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=H%2BMmhk0HTnHH4yQdoBwWvDPFbiXb44UOzJPCXfiNJy6T2nNJlpImmNRJjg1NTLM7KQKb17e9fioj0%2FsvVM5qCfHoNJT5VMSRbjmN8X15vJG3trtnyG0X%2BkSRaP3mdHYP%2BotOdbbmDYG%2BIg%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a6061bad5df5d1-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "expected_error_type": null,
+  "notes": "待确认项 2：分数/指数写法回显（1e-07 → 1.0e-7?）",
+  "tags": [
+    "nonstream",
+    "protocol"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

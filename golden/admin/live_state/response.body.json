@@ -1,0 +1,84 @@
+{
+  "active": [],
+  "last": {
+    "route": "qwen4-35b-a3b",
+    "ts": 1797344560839,
+    "narrative": [
+      {
+        "text": "客户端 请求了 qwen4-35b-a3b",
+        "tone": "info"
+      },
+      {
+        "text": "seppia（qwen4-35b-a3b）拒绝了请求，客户端收到 404：no route for POST /v1/systemone",
+        "tone": "error"
+      }
+    ]
+  },
+  "selected": "qwen4-35b-a3b",
+  "targets": [
+    {
+      "state": "idle",
+      "route": "qwen4-35b-a3b",
+      "concurrency": {
+        "max": 1,
+        "queued": 0,
+        "inflight": 0
+      },
+      "upstream_model": "qwen4-35b-a3b",
+      "credential": "cred_06H7KJTH7K0703HSFV8MAT12VC",
+      "credential_name": "seppia",
+      "cooldown": null,
+      "answering": 0,
+      "note": "近期 5468851 tok",
+      "tier": "hot"
+    }
+  ],
+  "routes": [
+    {
+      "active": 0,
+      "requests": 36,
+      "errors": 8,
+      "route": "qwen4-35b-a3b",
+      "clients": [
+        {
+          "active": 0,
+          "requests": 36,
+          "client": "other",
+          "key_name": "golden-baseline-ci"
+        }
+      ],
+      "reroutes": 0
+    },
+    {
+      "active": 0,
+      "requests": 9,
+      "errors": 2,
+      "route": "qwen4-35b-a3b-anthropic",
+      "clients": [
+        {
+          "active": 0,
+          "requests": 9,
+          "client": "other",
+          "key_name": "golden-baseline-ci"
+        }
+      ],
+      "reroutes": 0
+    },
+    {
+      "active": 0,
+      "requests": 1,
+      "errors": 1,
+      "route": "route-does-not-exist",
+      "clients": [
+        {
+          "active": 0,
+          "requests": 1,
+          "client": "other",
+          "key_name": "golden-baseline-ci"
+        }
+      ],
+      "reroutes": 0
+    }
+  ],
+  "window_ms": 300000
+}

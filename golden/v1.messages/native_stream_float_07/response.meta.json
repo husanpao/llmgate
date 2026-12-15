@@ -1,0 +1,46 @@
+{
+  "case_id": "native_stream_float_07",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "text/event-stream",
+  "duration_ms": 2235,
+  "ttft_ms": 1530,
+  "bytes": 1541,
+  "chunks": 3,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:12:44 GMT",
+    "content-type": "text/event-stream",
+    "transfer-encoding": "chunked",
+    "connection": "keep-alive",
+    "cache-control": "no-cache",
+    "server": "cloudflare",
+    "x-request-id": "fff99d533f718f020000058a",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=U5ZMfDZXPn3EvKCcyXw7lP89mBi2%2BLsghAwWhZdI0B4zgFDyjJ90FLbifcrsxOJ0zr9p87o7gc2%2BVUdPcH7oH8Pr06eHvP7Lqd4tug05XHT7k0Q9YnlJhxkPwRE85jSTGMNAwJIYqtSyXg%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60b802ce3e247-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "待确认项 2：流式下 0.7 是否影响帧内容",
+  "tags": [
+    "stream",
+    "protocol"
+  ],
+  "mode": "sse",
+  "stream_requested": true
+}

@@ -1,0 +1,44 @@
+{
+  "case_id": "native_nonstream_text",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 200,
+  "reason": "OK",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2339,
+  "ttft_ms": 2339,
+  "bytes": 413,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:12:39 GMT",
+    "content-type": "application/json",
+    "content-length": "413",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d533fc91c6d00000584",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=aXXi%2FTTB%2FMfdN%2FQdHskA9i6POBTTa6FZnNWukPqLxBWTr9K6hr%2BEEZSjkXADhbD5BkeCoMPsR%2FbdJP81RP5is8anBYDEyiu2ZFHu8DwJVAm9xQZo31W0GZ9li3b%2BF3QZnu4idO1HvQY0iQ%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60b5ca8196e50-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 200,
+  "status_alts": [],
+  "expected_error_type": null,
+  "notes": "Anthropic→Anthropic 同协议透传：id 前缀、thinking.signature、键顺序",
+  "tags": [
+    "nonstream",
+    "native_anthropic"
+  ],
+  "mode": "strict",
+  "stream_requested": false
+}

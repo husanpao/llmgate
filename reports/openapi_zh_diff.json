@@ -1,0 +1,89 @@
+{
+  "base": {
+    "title": "LiteGate API",
+    "version": "1.7.4",
+    "sha256": "bde1ea1db05ab4224ea54a39bba7eddb5c1923506b3b504bbabc3d99aaa0e78b",
+    "bytes": 91126,
+    "path_count": 85,
+    "operation_count": 108
+  },
+  "head": {
+    "title": "LiteGate API",
+    "version": "1.7.4",
+    "sha256": "bde1ea1db05ab4224ea54a39bba7eddb5c1923506b3b504bbabc3d99aaa0e78b",
+    "bytes": 91126,
+    "path_count": 85,
+    "operation_count": 108
+  },
+  "byte_identical": true,
+  "diffs": [],
+  "error_codes": {
+    "base": {
+      "POST /api/auth/login": [
+        "429"
+      ],
+      "PUT /api/catalog/models/{provider}/{model}": [
+        "409"
+      ],
+      "DELETE /api/catalog/models/{provider}/{model}": [
+        "409"
+      ],
+      "POST /api/catalog/sync": [
+        "409"
+      ],
+      "POST /api/catalog/import": [
+        "400",
+        "409"
+      ],
+      "GET /api/routes/{name}/capabilities": [
+        "404"
+      ],
+      "POST /api/otlp/test": [
+        "400",
+        "502"
+      ],
+      "GET /api/live/stream": [
+        "401",
+        "403"
+      ],
+      "POST /api/middleware": [
+        "400"
+      ]
+    },
+    "head": {
+      "POST /api/auth/login": [
+        "429"
+      ],
+      "PUT /api/catalog/models/{provider}/{model}": [
+        "409"
+      ],
+      "DELETE /api/catalog/models/{provider}/{model}": [
+        "409"
+      ],
+      "POST /api/catalog/sync": [
+        "409"
+      ],
+      "POST /api/catalog/import": [
+        "400",
+        "409"
+      ],
+      "GET /api/routes/{name}/capabilities": [
+        "404"
+      ],
+      "POST /api/otlp/test": [
+        "400",
+        "502"
+      ],
+      "GET /api/live/stream": [
+        "401",
+        "403"
+      ],
+      "POST /api/middleware": [
+        "400"
+      ]
+    },
+    "only_in_base": [],
+    "only_in_head": [],
+    "changed": []
+  }
+}

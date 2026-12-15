@@ -1,0 +1,10 @@
+{
+  "method": "PUT",
+  "path": "/api/routes/golden-tmp-route-d",
+  "lang": null,
+  "body": {
+    "fallbacks": [
+      "golden-tmp-route-d"
+    ]
+  }
+}

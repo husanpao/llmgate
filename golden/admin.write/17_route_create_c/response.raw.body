@@ -1,0 +1,1 @@
+{"access":"all","aliases":[],"created_at":1797345514886,"enabled":true,"fallbacks":[],"name":"golden-tmp-route-c","options":{},"targets":[{"credential":"cred_06H7M8VBAAZF9PZQ5CRS4ZN8W0","enabled":true,"model_ref":null,"priority":0,"upstream_model":"qwen4-35b-a3b","weight":1}],"updated_at":1797345514886}

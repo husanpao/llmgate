@@ -1,0 +1,34 @@
+[
+  {
+    "allowed_routes": "all",
+    "budget": null,
+    "created_at": 0,
+    "enabled": true,
+    "expires_at": null,
+    "id": "<ID>",
+    "limit": null,
+    "max_tokens": 4096,
+    "name": "default",
+    "options": {},
+    "prefix": "<SECRET>",
+    "tags": [],
+    "user_id": null
+  },
+  {
+    "allowed_routes": "all",
+    "budget": null,
+    "created_at": 0,
+    "enabled": true,
+    "expires_at": null,
+    "id": "<ID>",
+    "limit": null,
+    "max_tokens": 4096,
+    "name": "golden-baseline-ci",
+    "options": {},
+    "prefix": "<SECRET>",
+    "tags": [
+      "test:golden-baseline"
+    ],
+    "user_id": null
+  }
+]

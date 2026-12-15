@@ -1,0 +1,117 @@
+{
+  "case": "stream_text",
+  "group": "v1.messages",
+  "method": "POST",
+  "path": "/v1/messages",
+  "status": 200,
+  "content_type": "text/event-stream",
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "mode": "sse",
+  "sse": {
+    "frame_count": 14,
+    "protocol_frame_count": 14,
+    "keepalive_count": 0,
+    "event_sequence": [
+      "message_start",
+      "content_block_start",
+      "content_block_delta",
+      "content_block_delta",
+      "content_block_delta",
+      "content_block_delta",
+      "content_block_delta",
+      "content_block_delta",
+      "content_block_stop",
+      "content_block_start",
+      "content_block_delta",
+      "content_block_stop",
+      "message_delta",
+      "message_stop"
+    ],
+    "first_event": "message_start",
+    "last_event": "message_stop",
+    "distinct_events": [
+      "content_block_delta",
+      "content_block_start",
+      "content_block_stop",
+      "message_delta",
+      "message_start",
+      "message_stop"
+    ],
+    "per_event_top_keys": {
+      "content_block_delta": [
+        "delta",
+        "index",
+        "type"
+      ],
+      "content_block_start": [
+        "content_block",
+        "index",
+        "type"
+      ],
+      "content_block_stop": [
+        "index",
+        "type"
+      ],
+      "message_delta": [
+        "delta",
+        "type",
+        "usage"
+      ],
+      "message_start": [
+        "message",
+        "type"
+      ],
+      "message_stop": [
+        "type"
+      ]
+    },
+    "data_type_values": [
+      "content_block_delta",
+      "content_block_start",
+      "content_block_stop",
+      "message_delta",
+      "message_start",
+      "message_stop"
+    ],
+    "delta_keys": [],
+    "has_done": false
+  },
+  "texts": {
+    "frame[2].delta.thinking": {
+      "len": 3,
+      "sha1": "93ef0dd82710"
+    },
+    "frame[3].delta.thinking": {
+      "len": 28,
+      "sha1": "db6e73e5a4fc"
+    },
+    "frame[4].delta.thinking": {
+      "len": 21,
+      "sha1": "32946bf9977a"
+    },
+    "frame[5].delta.thinking": {
+      "len": 12,
+      "sha1": "109736879842"
+    },
+    "frame[6].delta.thinking": {
+      "len": 9,
+      "sha1": "20ddab61e8db"
+    },
+    "frame[7].delta.thinking": {
+      "len": 4,
+      "sha1": "dd8f1b6556d1"
+    },
+    "frame[10].delta.text": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

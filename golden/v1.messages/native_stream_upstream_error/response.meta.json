@@ -1,0 +1,48 @@
+{
+  "case_id": "native_stream_upstream_error",
+  "group": "v1.messages",
+  "endpoint": "/v1/messages",
+  "method": "POST",
+  "auth": "gateway_xapikey",
+  "status": 400,
+  "reason": "Bad Request",
+  "http_version": "HTTP/1.1",
+  "content_type": "application/json",
+  "duration_ms": 2531,
+  "ttft_ms": 2531,
+  "bytes": 126,
+  "chunks": 1,
+  "attempts": 1,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 14:12:52 GMT",
+    "content-type": "application/json",
+    "content-length": "126",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-request-id": "fff99d533f05c89b00000590",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=IHB7Dqar%2BDyHdL%2FYJqVeNmMqK5BZUsdNj3SXtzR8Ij1VbFJF57w4LgIIXhv6Uaw%2FddOPKxE66nnZ8yL7Jt9DF%2F5u14HgPKa83k97UCoLQHj4SFEyFTGoWOOlh11Jd2xwlFbLqb1gwq65GA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a60bac5c4d65f4-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "stable_headers": {
+    "content-type": "application/json",
+    "x-request-id": "<ID>"
+  },
+  "expected_status": 400,
+  "status_alts": [
+    200
+  ],
+  "expected_error_type": "invalid_request_error",
+  "notes": "待确认项 4：error 后是否补 message_stop 等 finish 帧",
+  "tags": [
+    "stream",
+    "error",
+    "upstream",
+    "native_anthropic"
+  ],
+  "mode": "strict",
+  "stream_requested": true
+}

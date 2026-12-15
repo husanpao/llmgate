@@ -1,0 +1,13 @@
+{
+  "frames": [
+    {
+      "i": 1,
+      "event": "error",
+      "data": {
+        "code": "upstream_error",
+        "message": "upstream: 'temperature' must be in [0.0, 2.0] (HTTP 400, code 400)",
+        "type": "error"
+      }
+    }
+  ]
+}

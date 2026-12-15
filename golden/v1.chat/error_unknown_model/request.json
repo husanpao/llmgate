@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "query": "",
+  "auth": "gateway_bearer",
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "Authorization": "<GATEWAY_KEY>"
+  },
+  "body": "{\"model\": \"route-does-not-exist\", \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+  "body_json": {
+    "model": "route-does-not-exist",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ]
+  },
+  "stream": false
+}

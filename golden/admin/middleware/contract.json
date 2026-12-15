@@ -1,0 +1,69 @@
+{
+  "case": "middleware",
+  "group": "admin",
+  "method": "GET",
+  "path": "/api/middleware",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "application/json",
+  "stable_headers": {
+    "content-type": "application/json"
+  },
+  "mode": "envelope",
+  "shape": {
+    "$": "object",
+    "$.impls": "array",
+    "$.impls[]": "object",
+    "$.impls[].description": "str",
+    "$.impls[].file": "null",
+    "$.impls[].hooks": "array",
+    "$.impls[].hooks[]": "str",
+    "$.impls[].impl": "str",
+    "$.impls[].options_example": "object",
+    "$.impls[].options_example.mapping": "object",
+    "$.impls[].options_example.mapping.gpt-4o": "str",
+    "$.impls[].source": "str",
+    "$.impls[].title": "str",
+    "$.impls[].options_example.set": "object",
+    "$.impls[].options_example.set.max_tokens": "int",
+    "$.impls[].options_example.unset": "array",
+    "$.impls[].options_example.unset[]": "str",
+    "$.impls[].options_example.config": "object",
+    "$.impls[].options_example.events": "bool",
+    "$.impls[].options_example.module": "str",
+    "$.impls[].options_example.node": "str",
+    "$.impls[].options_example.timeout_ms": "int",
+    "$.impls[].options_example.position": "str",
+    "$.impls[].options_example.text": "str",
+    "$.impls[].options_example.mode": "str",
+    "$.impls[].options_example.words": "array",
+    "$.impls[].options_example.words[]": "str",
+    "$.items": "array",
+    "$.plugin_dir": "str"
+  },
+  "texts": {
+    "impls[].options_example.text": {
+      "len": 11,
+      "sha1": "22ae75a427ae"
+    }
+  },
+  "envelope": {
+    "root_keys": [
+      "impls",
+      "items",
+      "plugin_dir"
+    ],
+    "scalar_types": {
+      "plugin_dir": "str"
+    },
+    "array_keys": [
+      "impls",
+      "items"
+    ],
+    "object_keys": []
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}

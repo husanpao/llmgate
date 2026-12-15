@@ -1,0 +1,75 @@
+{
+  "case": "via_anthropic_upstream_stream",
+  "group": "v1.chat",
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "status": 200,
+  "status_alts": [],
+  "content_type": "text/event-stream",
+  "stable_headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/event-stream",
+    "x-request-id": "<ID>"
+  },
+  "mode": "sse",
+  "sse": {
+    "frame_count": 8,
+    "protocol_frame_count": 8,
+    "keepalive_count": 0,
+    "event_sequence": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "first_event": "",
+    "last_event": "",
+    "distinct_events": [],
+    "per_event_top_keys": {
+      "data-frame": [
+        "choices",
+        "created",
+        "id",
+        "model",
+        "object",
+        "usage"
+      ],
+      "literal": []
+    },
+    "data_type_values": [
+      "chat.completion.chunk"
+    ],
+    "delta_keys": [
+      "content",
+      "reasoning_content",
+      "role"
+    ],
+    "has_done": true
+  },
+  "texts": {
+    "frame[1].choices[].delta.reasoning_content": {
+      "len": 3,
+      "sha1": "93ef0dd82710"
+    },
+    "frame[2].choices[].delta.reasoning_content": {
+      "len": 19,
+      "sha1": "dff6beb76007"
+    },
+    "frame[3].choices[].delta.reasoning_content": {
+      "len": 8,
+      "sha1": "9dafc88d1aa2"
+    },
+    "frame[4].choices[].delta.content": {
+      "len": 4,
+      "sha1": "23d177ba3805"
+    }
+  },
+  "recorded_checks": {
+    "status_match": true,
+    "no_transport_error": true
+  }
+}
