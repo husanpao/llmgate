@@ -1,0 +1,22 @@
+{
+  "max_tokens": 100,
+  "parallel_tool_calls": false,
+  "tool_choice": "required",
+  "tools": [
+    {"type": "function", "function": {"name": "get", "description": "d", "parameters": {"type": "object"}}}
+  ],
+  "messages": [
+    {"role": "user", "content": "q"},
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {"id": "c1", "type": "function", "function": {"name": "get", "arguments": "{\"k\":1}"}},
+        {"id": "c2", "type": "function", "function": {"name": "get", "arguments": ""}}
+      ]
+    },
+    {"role": "tool", "tool_call_id": "c1", "content": "r1"},
+    {"role": "tool", "tool_call_id": "c2", "content": "r2"},
+    {"role": "user", "content": "next"}
+  ]
+}

@@ -1,0 +1,1 @@
+{"content":[{"text":"hi","type":"text"},{"id":"c","input":{"x":2},"name":"f","type":"tool_use"}],"id":"cc","model":"gpt","role":"assistant","stop_reason":"max_tokens","stop_sequence":null,"type":"message","usage":{"cache_creation_input_tokens":0,"cache_read_input_tokens":4,"input_tokens":6,"output_tokens":3}}

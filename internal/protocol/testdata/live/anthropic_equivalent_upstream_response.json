@@ -1,0 +1,1 @@
+{"id":"msg_chatcmpl-18cad08c69b4120c122ea87397d38a21","type":"message","role":"assistant","model":"qwen4-35b-a3b","content":[{"type":"thinking","thinking":"The user just said \"hi\". I","signature":""}],"stop_reason":"max_tokens","stop_sequence":null,"usage":{"input_tokens":23,"output_tokens":8,"cache_read_input_tokens":23}}

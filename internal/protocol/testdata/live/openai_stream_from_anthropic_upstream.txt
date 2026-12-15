@@ -1,0 +1,12 @@
+data: {"choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":null,"index":0}],"created":1797343794,"id":"msg_chatcmpl-1337044d2f24c0b01cbb4d3edd54e7a0","model":"qwen4-35b-a3b","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":"The"},"finish_reason":null,"index":0}],"created":1797343794,"id":"msg_chatcmpl-1337044d2f24c0b01cbb4d3edd54e7a0","model":"qwen4-35b-a3b","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" user just"},"finish_reason":null,"index":0}],"created":1797343794,"id":"msg_chatcmpl-1337044d2f24c0b01cbb4d3edd54e7a0","model":"qwen4-35b-a3b","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":" said \"say hi\"."},"finish_reason":null,"index":0}],"created":1797343794,"id":"msg_chatcmpl-1337044d2f24c0b01cbb4d3edd54e7a0","model":"qwen4-35b-a3b","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{},"finish_reason":"length","index":0}],"created":1797343794,"id":"msg_chatcmpl-1337044d2f24c0b01cbb4d3edd54e7a0","model":"qwen4-35b-a3b","object":"chat.completion.chunk"}
+
+data: [DONE]
+

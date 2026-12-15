@@ -1,0 +1,1 @@
+{"max_tokens":4096,"messages":[{"content":[{"text":"hi","type":"text"}],"role":"user"}],"metadata":{"user_id":"u1"},"stop_sequences":["END"],"stream":true,"system":[{"text":"sys","type":"text"},{"text":"dev","type":"text"}],"temperature":1.0}

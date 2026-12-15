@@ -1,0 +1,13 @@
+{
+  "model": "x",
+  "temperature": 1.5,
+  "stop": "END",
+  "stream": true,
+  "user": "u1",
+  "frequency_penalty": 1,
+  "messages": [
+    {"role": "system", "content": "sys"},
+    {"role": "developer", "content": "dev"},
+    {"role": "user", "content": "hi"}
+  ]
+}
