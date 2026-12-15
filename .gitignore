@@ -1,0 +1,12 @@
+bin/
+dist/
+*.db
+*.db-shm
+*.db-wal
+data/
+web/node_modules/
+web/dist/
+internal/webui/static/assets/
+internal/webui/static/index.html
+internal/webui/static/favicon.svg
+.screenshots/

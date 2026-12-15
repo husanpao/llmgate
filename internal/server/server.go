@@ -1,0 +1,233 @@
+// Package server wires the HTTP surface: console API, gateway stubs, health
+// checks and the static console.
+package server
+
+import (
+	"context"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"golang.org/x/net/netutil"
+
+	"github.com/husanpao/llmgate/internal/api"
+	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/store/sqlite"
+	"github.com/husanpao/llmgate/internal/webui"
+)
+
+// Options are the server dependencies.
+type Options struct {
+	Config  *config.Resolver
+	Store   *sqlite.DB
+	Auth    *auth.Service
+	Version string
+	Commit  string
+	Logger  *slog.Logger
+}
+
+// Server owns the listeners.
+type Server struct {
+	cfg  *config.Resolver
+	log  *slog.Logger
+	api  *api.API
+	main *http.Server
+	tls  *http.Server
+
+	clearLn net.Listener
+	tlsLn   net.Listener
+}
+
+// New validates the listen configuration and prepares the servers.
+func New(opts Options) (*Server, error) {
+	log := opts.Logger
+	if log == nil {
+		log = slog.Default()
+	}
+	handler := router(opts, log)
+
+	s := &Server{
+		cfg: opts.Config,
+		log: log,
+		api: api.New(api.Options{
+			Config:  opts.Config,
+			Store:   opts.Store,
+			Auth:    opts.Auth,
+			Version: opts.Version,
+			Commit:  opts.Commit,
+			Logger:  log,
+		}),
+	}
+	// idle_timeout must stay above the upstream timeout: a non-streaming
+	// request keeps the connection quiet while waiting for the upstream.
+	idle := time.Duration(opts.Config.Int("upstream_timeout_ms")+60000) * time.Millisecond
+	s.main = &http.Server{
+		Handler:           handler,
+		IdleTimeout:       idle,
+		ReadHeaderTimeout: 30 * time.Second,
+	}
+	s.tls = &http.Server{
+		Handler:           handler,
+		IdleTimeout:       idle,
+		ReadHeaderTimeout: 30 * time.Second,
+	}
+	return s, nil
+}
+
+// Router exposes the HTTP handler (tests).
+func Router(opts Options) http.Handler {
+	log := opts.Logger
+	if log == nil {
+		log = slog.Default()
+	}
+	return router(opts, log)
+}
+
+func router(opts Options, log *slog.Logger) http.Handler {
+	a := api.New(api.Options{
+		Config:  opts.Config,
+		Store:   opts.Store,
+		Auth:    opts.Auth,
+		Version: opts.Version,
+		Commit:  opts.Commit,
+		Logger:  log,
+	})
+	console := webui.Handler()
+
+	r := chi.NewRouter()
+	r.Use(recoverer(log), accessLog(log))
+	r.NotFound(a.Fallback)
+	r.MethodNotAllowed(a.Fallback)
+
+	r.HandleFunc("/health", a.Health)
+	r.HandleFunc("/metrics", a.Metrics)
+	r.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Location", "/console/")
+		w.WriteHeader(http.StatusFound)
+	})
+	r.Handle("/console", console)
+	r.Handle("/console/*", console)
+
+	r.Get("/api/version", a.Version)
+	r.Get("/api/openapi.json", a.OpenAPIDoc)
+	r.Post("/api/auth/login", a.Login)
+	r.Post("/api/auth/logout", a.Logout)
+	r.Group(func(r chi.Router) {
+		r.Use(a.Middleware)
+		r.Get("/api/auth/me", a.Me)
+		r.Put("/api/auth/password", a.ChangePassword)
+		r.Get("/api/users", a.ListUsers)
+		r.Post("/api/users", a.CreateUser)
+		r.Put("/api/users/{id}", a.UpdateUser)
+		r.Delete("/api/users/{id}", a.DeleteUser)
+		r.Get("/api/keys", a.ListKeys)
+		r.Post("/api/keys", a.CreateKey)
+		r.Put("/api/keys/{id}", a.UpdateKey)
+		r.Delete("/api/keys/{id}", a.DeleteKey)
+		r.Get("/api/settings", a.Settings)
+		r.Put("/api/settings/{key}", a.UpdateSetting)
+		r.HandleFunc("/api/*", a.NotImplemented)
+	})
+
+	r.HandleFunc("/v1", a.V1NotImplemented)
+	r.HandleFunc("/v1/*", a.V1NotImplemented)
+	return r
+}
+
+// Run listens and blocks until ctx is cancelled, then drains in-flight
+// requests for at most shutdown_drain_ms.
+func (s *Server) Run(ctx context.Context) error {
+	bind := s.cfg.Str("http_bind")
+	ip := net.ParseIP(strings.TrimSpace(bind))
+	if ip == nil {
+		return fmt.Errorf("invalid config http_bind: %q", bind)
+	}
+	if err := checkBindSecurity(ip, s.cfg.Bool("console_auth"), s.cfg.Bool("allow_insecure_bind")); err != nil {
+		return err
+	}
+	port := s.cfg.Int("http_port")
+	ln, err := net.Listen("tcp", net.JoinHostPort(bind, fmt.Sprint(port)))
+	if err != nil {
+		return fmt.Errorf("listen on %s:%d: %w", bind, port, err)
+	}
+	s.clearLn = netutil.LimitListener(ln, int(s.cfg.Int("http_max_connections")))
+	s.log.Info("LiteGate listening", "bind", bind, "port", port)
+
+	errCh := make(chan error, 2)
+	go func() {
+		if err := s.main.Serve(s.clearLn); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
+		}
+	}()
+
+	if s.cfg.Bool("tls_enabled") {
+		if err := s.startTLS(bind); err != nil {
+			return err
+		}
+		go func() {
+			if err := s.tls.ServeTLS(s.tlsLn, "", ""); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				errCh <- err
+			}
+		}()
+	}
+
+	select {
+	case <-ctx.Done():
+		drain := time.Duration(s.cfg.Int("shutdown_drain_ms")) * time.Millisecond
+		s.log.Info("draining HTTP listeners", "wait_ms", drain.Milliseconds())
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), drain)
+		defer cancel()
+		if err := s.main.Shutdown(shutdownCtx); err != nil {
+			s.log.Warn("HTTP drain timed out", "error", err)
+		}
+		if s.tlsLn != nil {
+			_ = s.tls.Shutdown(shutdownCtx)
+		}
+		return nil
+	case err := <-errCh:
+		return err
+	}
+}
+
+func (s *Server) startTLS(bind string) error {
+	cert := s.cfg.Str("tls_cert_file")
+	key := s.cfg.Str("tls_key_file")
+	if cert == "" || key == "" {
+		return errors.New("tls_cert_file and tls_key_file are required")
+	}
+	pair, err := tls.LoadX509KeyPair(cert, key)
+	if err != nil {
+		return fmt.Errorf("load TLS key pair: %w", err)
+	}
+	port := s.cfg.Int("tls_port")
+	ln, err := net.Listen("tcp", net.JoinHostPort(bind, fmt.Sprint(port)))
+	if err != nil {
+		return fmt.Errorf("listen on TLS port %d: %w", port, err)
+	}
+	s.tlsLn = netutil.LimitListener(ln, int(s.cfg.Int("http_max_connections")))
+	s.tls.TLSConfig = &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: tls.VersionTLS12}
+	s.log.Info("LiteGate TLS listening", "bind", bind, "port", port)
+	return nil
+}
+
+// checkBindSecurity refuses to expose the unauthenticated console on a
+// non-loopback address unless explicitly allowed.
+func checkBindSecurity(ip net.IP, consoleAuth, allowInsecure bool) error {
+	if consoleAuth || ip.IsLoopback() {
+		return nil
+	}
+	if allowInsecure {
+		slog.Warn("console auth is disabled and HTTP is bound to a non-loopback address (allow_insecure_bind=true)")
+		return nil
+	}
+	return fmt.Errorf("refusing to start: HTTP is bound to a non-loopback address (%s) but console_auth is disabled. "+
+		"Either enable console_auth (set to true and create an admin user), bind to 127.0.0.1, "+
+		"or explicitly set allow_insecure_bind=true to accept the risk", ip)
+}

@@ -1,0 +1,19 @@
+{
+  "body": {
+    "error": {
+      "code": "not_implemented",
+      "message": "Endpoint not implemented yet: GET /api/overview"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "known_gap": "usage aggregation lands in M1",
+  "name": "overview",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/overview"
+  },
+  "status": 501
+}

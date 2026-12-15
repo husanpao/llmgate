@@ -1,0 +1,15 @@
+{
+  "body": {
+    "status": "ok"
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "health",
+  "request": {
+    "as": null,
+    "method": "GET",
+    "path": "/health"
+  },
+  "status": 200
+}

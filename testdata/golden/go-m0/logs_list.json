@@ -1,0 +1,19 @@
+{
+  "body": {
+    "error": {
+      "code": "not_implemented",
+      "message": "Endpoint not implemented yet: GET /api/logs"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "known_gap": "request log storage lands in M1",
+  "name": "logs_list",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/logs?limit=1"
+  },
+  "status": 501
+}

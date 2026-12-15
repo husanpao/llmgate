@@ -1,0 +1,26 @@
+[Unit]
+Description=LiteGate gateway
+Documentation=https://github.com/husanpao/llmgate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=litegate
+Group=litegate
+WorkingDirectory=/opt/litegate
+EnvironmentFile=-/etc/litegate/litegate.env
+ExecStart=/usr/local/bin/litegate
+Restart=always
+RestartSec=2s
+# Must exceed shutdown_drain_ms (20s) plus listener shutdown.
+TimeoutStopSec=60s
+LimitNOFILE=65536
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/litegate
+StateDirectory=litegate
+
+[Install]
+WantedBy=multi-user.target

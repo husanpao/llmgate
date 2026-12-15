@@ -1,0 +1,13 @@
+{
+  "body": "{\"token\":\"<token>\",\"user\":{\"created_at\":<epoch-ms>,\"enabled\":true,\"id\":\"<id>\",\"role\":\"admin\",\"username\":\"admin\"}}",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "login_success",
+  "request": {
+    "as": "admin",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  "status": 200
+}

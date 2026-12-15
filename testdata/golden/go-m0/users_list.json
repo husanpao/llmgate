@@ -1,0 +1,13 @@
+{
+  "body": "[{\"budget\":null,\"created_at\":<epoch-ms>,\"enabled\":true,\"id\":\"<id>\",\"role\":\"admin\",\"username\":\"admin\"}]",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "users_list",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/users"
+  },
+  "status": 200
+}

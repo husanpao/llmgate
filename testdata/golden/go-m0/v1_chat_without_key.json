@@ -1,0 +1,21 @@
+{
+  "body": {
+    "error": {
+      "code": "not_implemented",
+      "message": "Endpoint not implemented yet: POST /v1/chat/completions",
+      "param": null,
+      "type": "api_error"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "known_gap": "gateway pipeline lands in M3",
+  "name": "v1_chat_without_key",
+  "request": {
+    "as": null,
+    "method": "POST",
+    "path": "/v1/chat/completions"
+  },
+  "status": 501
+}

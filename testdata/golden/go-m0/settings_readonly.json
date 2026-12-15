@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "not_found",
+      "message": "Not found"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "settings_readonly",
+  "request": {
+    "as": "admin",
+    "method": "PUT",
+    "path": "/api/settings/data_dir"
+  },
+  "status": 404
+}

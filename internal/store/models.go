@@ -1,0 +1,37 @@
+// Package store holds the persisted models shared by the storage layer and the
+// services built on top of it.
+package store
+
+// User is a console account.
+type User struct {
+	ID           string
+	Username     string
+	PasswordHash string
+	Role         string // admin | user
+	Enabled      bool
+	CreatedAt    int64
+}
+
+// APIKey is a gateway key. Only the SHA-256 hash is stored.
+type APIKey struct {
+	ID            string
+	Hash          string
+	Prefix        string
+	Name          string
+	UserID        *string
+	AllowedRoutes []string // empty and All=false means no route
+	AllRoutes     bool
+	MaxTokens     *int64
+	Enabled       bool
+	ExpiresAt     *int64
+	Tags          []string
+	Options       map[string]any
+	CreatedAt     int64
+}
+
+// Session is a console login session, keyed by the token hash.
+type Session struct {
+	Hash      string
+	UserID    string
+	ExpiresAt int64
+}

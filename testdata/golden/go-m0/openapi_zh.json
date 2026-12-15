@@ -1,0 +1,13 @@
+{
+  "headers": {
+    "content-type": "application/json",
+    "vary": "Accept-Language"
+  },
+  "name": "openapi_zh",
+  "request": {
+    "as": null,
+    "method": "GET",
+    "path": "/api/openapi.json"
+  },
+  "status": 200
+}

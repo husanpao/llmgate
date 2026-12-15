@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "not_found",
+      "message": "Not found"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "wrong_method",
+  "request": {
+    "as": "admin",
+    "method": "DELETE",
+    "path": "/api/auth/me"
+  },
+  "status": 404
+}

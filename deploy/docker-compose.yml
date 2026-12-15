@@ -1,0 +1,29 @@
+services:
+  litegate:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: llmgate:dev
+    ports:
+      - "4000:4000"
+    environment:
+      # The container is reachable from the network, so console login is on by
+      # default (the config-key default stays false to match the reference).
+      LITEGATE_HTTP_BIND: 0.0.0.0
+      LITEGATE_CONSOLE_AUTH: "true"
+      # Required: at least 8 characters. Put it in deploy/.env or the shell.
+      LITEGATE_ADMIN_PASSWORD: ${LITEGATE_ADMIN_PASSWORD:?set LITEGATE_ADMIN_PASSWORD (>= 8 characters)}
+      # Optional: keep the generated master key across recreations.
+      # LITEGATE_ENCRYPTION_KEY: ${LITEGATE_ENCRYPTION_KEY}
+      LITEGATE_LOG_LEVEL: ${LITEGATE_LOG_LEVEL:-info}
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    # Larger than shutdown_drain_ms (20s) so in-flight requests finish.
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

@@ -1,0 +1,14 @@
+{
+  "body": "",
+  "headers": {
+    "location": "/console/"
+  },
+  "location": "/console/",
+  "name": "root_redirect",
+  "request": {
+    "as": null,
+    "method": "GET",
+    "path": "/"
+  },
+  "status": 302
+}

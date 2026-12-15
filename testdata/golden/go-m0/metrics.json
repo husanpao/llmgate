@@ -1,0 +1,13 @@
+{
+  "headers": {
+    "content-type": "text/plain; charset=utf-8"
+  },
+  "known_gap": "prometheus metrics land in M2",
+  "name": "metrics",
+  "request": {
+    "as": null,
+    "method": "GET",
+    "path": "/metrics"
+  },
+  "status": 501
+}

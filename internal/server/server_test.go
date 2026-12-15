@@ -1,0 +1,531 @@
+package server
+
+import (
+	"bytes"
+	"encoding/json"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/cookiejar"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/store/sqlite"
+	"github.com/husanpao/llmgate/internal/webui"
+)
+
+type testEnv struct {
+	server *httptest.Server
+	client *http.Client
+	auth   *auth.Service
+	cfg    *config.Resolver
+	db     *sqlite.DB
+}
+
+func newTestEnv(t *testing.T, consoleAuth bool) *testEnv {
+	t.Helper()
+	env := map[string]string{}
+	if consoleAuth {
+		env["LITEGATE_CONSOLE_AUTH"] = "true"
+	}
+	cfg := config.New(config.WithEnvLookup(func(k string) (string, bool) {
+		v, ok := env[k]
+		return v, ok
+	}))
+	db, err := sqlite.Open(filepath.Join(t.TempDir(), "litegate.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	cfg.AttachStore(db)
+	svc := auth.New(db, auth.WithTTL(func() int64 { return cfg.Int("session_ttl_ms") }))
+	handler := Router(Options{
+		Config:  cfg,
+		Store:   db,
+		Auth:    svc,
+		Version: "1.7.4",
+		Commit:  "dev",
+		Logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
+	})
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &testEnv{
+		server: srv,
+		client: &http.Client{Jar: jar},
+		auth:   svc,
+		cfg:    cfg,
+		db:     db,
+	}
+}
+
+func (e *testEnv) do(t *testing.T, method, path string, body any) (int, http.Header, string) {
+	t.Helper()
+	var reader io.Reader
+	if body != nil {
+		data, err := json.Marshal(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reader = bytes.NewReader(data)
+	}
+	req, err := http.NewRequest(method, e.server.URL+path, reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := e.client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resp.StatusCode, resp.Header, string(data)
+}
+
+func (e *testEnv) login(t *testing.T, username, password string) string {
+	t.Helper()
+	status, _, body := e.do(t, http.MethodPost, "/api/auth/login", map[string]any{
+		"username": username, "password": password,
+	})
+	if status != 200 {
+		t.Fatalf("login %s: %d %s", username, status, body)
+	}
+	token, _ := decode(t, body)["token"].(string)
+	return token
+}
+
+func decode(t *testing.T, body string) map[string]any {
+	t.Helper()
+	var out map[string]any
+	if err := json.Unmarshal([]byte(body), &out); err != nil {
+		t.Fatalf("invalid JSON %q: %v", body, err)
+	}
+	return out
+}
+
+func errCode(t *testing.T, body string) string {
+	t.Helper()
+	obj := decode(t, body)
+	e, ok := obj["error"].(map[string]any)
+	if !ok {
+		t.Fatalf("missing error envelope: %s", body)
+	}
+	code, _ := e["code"].(string)
+	return code
+}
+
+func TestPublicEndpoints(t *testing.T) {
+	env := newTestEnv(t, true)
+
+	status, headers, body := env.do(t, http.MethodGet, "/api/version", nil)
+	if status != 200 || headers.Get("Content-Type") != "application/json" {
+		t.Fatalf("version: %d %s", status, headers.Get("Content-Type"))
+	}
+	obj := decode(t, body)
+	if obj["version"] != "1.7.4" || obj["commit"] != "dev" {
+		t.Fatalf("version body: %s", body)
+	}
+
+	status, _, body = env.do(t, http.MethodGet, "/health", nil)
+	if status != 200 || decode(t, body)["status"] != "ok" {
+		t.Fatalf("health: %d %s", status, body)
+	}
+
+	status, headers, body = env.do(t, http.MethodGet, "/api/openapi.json", nil)
+	if status != 200 || headers.Get("Vary") != "Accept-Language" {
+		t.Fatalf("openapi: %d %v", status, headers)
+	}
+	if !strings.Contains(body, `"openapi"`) {
+		t.Fatalf("openapi body: %.80s", body)
+	}
+	_, _, english := env.do(t, http.MethodGet, "/api/openapi.json?lang=en", nil)
+	if english == body {
+		t.Fatal("lang=en must return the English description")
+	}
+}
+
+func TestConsoleLoginAndSession(t *testing.T) {
+	env := newTestEnv(t, true)
+	if _, err := env.auth.CreateUser(map[string]any{
+		"username": "admin", "password": "admin-password", "role": "admin",
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	status, _, body := env.do(t, http.MethodGet, "/api/auth/me", nil)
+	if status != 401 || errCode(t, body) != "unauthorized" {
+		t.Fatalf("unauthenticated me: %d %s", status, body)
+	}
+	if strings.Contains(body, "Session") {
+		t.Fatalf("unexpected message: %s", body)
+	}
+
+	status, _, body = env.do(t, http.MethodPost, "/api/auth/login", map[string]any{
+		"username": "admin", "password": "wrong",
+	})
+	if status != 401 || errCode(t, body) != "invalid_credentials" {
+		t.Fatalf("bad login: %d %s", status, body)
+	}
+
+	status, headers, body := env.do(t, http.MethodPost, "/api/auth/login", map[string]any{
+		"username": "admin", "password": "admin-password",
+	})
+	if status != 200 {
+		t.Fatalf("login: %d %s", status, body)
+	}
+	login := decode(t, body)
+	token, _ := login["token"].(string)
+	if !strings.HasPrefix(token, "lgs-") {
+		t.Fatalf("token: %q", token)
+	}
+	cookie := headers.Get("Set-Cookie")
+	for _, want := range []string{"lg_session=", "HttpOnly", "SameSite=Strict", "Path=/"} {
+		if !strings.Contains(cookie, want) {
+			t.Fatalf("cookie %q misses %q", cookie, want)
+		}
+	}
+	user := login["user"].(map[string]any)
+	if user["username"] != "admin" || user["role"] != "admin" {
+		t.Fatalf("login user: %v", user)
+	}
+
+	status, _, body = env.do(t, http.MethodGet, "/api/auth/me", nil)
+	if status != 200 {
+		t.Fatalf("me: %d %s", status, body)
+	}
+	me := decode(t, body)
+	if me["auth_enabled"] != true || me["insecure_exposed"] != false {
+		t.Fatalf("me flags: %v", me)
+	}
+
+	status, _, body = env.do(t, http.MethodPost, "/api/auth/logout", nil)
+	if status != 200 || decode(t, body)["ok"] != true {
+		t.Fatalf("logout: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/auth/me", nil)
+	if status != 401 {
+		t.Fatalf("me after logout: %d %s", status, body)
+	}
+}
+
+func TestBearerTokenIsAccepted(t *testing.T) {
+	env := newTestEnv(t, true)
+	if _, err := env.auth.CreateUser(map[string]any{
+		"username": "admin", "password": "admin-password", "role": "admin",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	token, _, err := env.auth.Login("admin", "admin-password", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, _ := http.NewRequest(http.MethodGet, env.server.URL+"/api/auth/me", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("bearer auth: %d", resp.StatusCode)
+	}
+}
+
+func TestUsersAndPermissions(t *testing.T) {
+	env := newTestEnv(t, true)
+	admin, err := env.auth.CreateUser(map[string]any{
+		"username": "admin", "password": "admin-password", "role": "admin",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	env.login(t, "admin", "admin-password")
+
+	// Create a regular user through the API (cookie session from the jar).
+	status, _, body := env.do(t, http.MethodPost, "/api/users", map[string]any{
+		"username": "alice", "password": "alice-password",
+	})
+	if status != 200 {
+		t.Fatalf("create user: %d %s", status, body)
+	}
+	created := decode(t, body)
+	if created["role"] != "user" || created["enabled"] != true {
+		t.Fatalf("created user: %v", created)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/users", nil)
+	if status != 200 {
+		t.Fatalf("list users: %d %s", status, body)
+	}
+	var list []map[string]any
+	if err := json.Unmarshal([]byte(body), &list); err != nil || len(list) != 2 {
+		t.Fatalf("users list: %v %s", err, body)
+	}
+	if list[0]["budget"] != nil {
+		t.Fatalf("budget must be null: %v", list[0])
+	}
+
+	// Self-protection.
+	status, _, body = env.do(t, http.MethodPut, "/api/users/"+admin.ID, map[string]any{"enabled": false})
+	if status != 400 || !strings.Contains(body, "Cannot demote or disable yourself") {
+		t.Fatalf("self demote: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodDelete, "/api/users/"+admin.ID, nil)
+	if status != 400 || !strings.Contains(body, "Cannot delete yourself") {
+		t.Fatalf("self delete: %d %s", status, body)
+	}
+
+	// A regular user may not call admin endpoints.
+	userEnv := newTestEnv(t, true)
+	if _, err := userEnv.auth.CreateUser(map[string]any{
+		"username": "admin", "password": "admin-password", "role": "admin",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := userEnv.auth.CreateUser(map[string]any{
+		"username": "bob", "password": "bob-password",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	userEnv.login(t, "bob", "bob-password")
+	status, _, body = userEnv.do(t, http.MethodGet, "/api/users", nil)
+	if status != 403 || errCode(t, body) != "forbidden" {
+		t.Fatalf("user users: %d %s", status, body)
+	}
+	status, _, body = userEnv.do(t, http.MethodGet, "/api/keys", nil)
+	if status != 200 {
+		t.Fatalf("user keys: %d %s", status, body)
+	}
+}
+
+func TestKeysLifecycle(t *testing.T) {
+	env := newTestEnv(t, true)
+	if _, err := env.auth.CreateUser(map[string]any{
+		"username": "admin", "password": "admin-password", "role": "admin",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	env.login(t, "admin", "admin-password")
+
+	status, _, body := env.do(t, http.MethodPost, "/api/keys", map[string]any{"name": "ci"})
+	if status != 200 {
+		t.Fatalf("create key: %d %s", status, body)
+	}
+	created := decode(t, body)
+	plain, _ := created["key"].(string)
+	if !strings.HasPrefix(plain, "lgk-") {
+		t.Fatalf("plaintext: %q", plain)
+	}
+	if created["limit"] != nil || created["budget"] != nil {
+		t.Fatalf("limit/budget must be null: %v", created)
+	}
+	id, _ := created["id"].(string)
+
+	status, _, body = env.do(t, http.MethodGet, "/api/keys", nil)
+	if status != 200 || strings.Contains(body, `"key"`) {
+		t.Fatalf("list keys leaked plaintext: %d %s", status, body)
+	}
+
+	status, _, body = env.do(t, http.MethodPut, "/api/keys/"+id, map[string]any{"name": "renamed"})
+	if status != 200 || decode(t, body)["name"] != "renamed" {
+		t.Fatalf("update key: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodDelete, "/api/keys/"+id, nil)
+	if status != 200 || decode(t, body)["ok"] != true {
+		t.Fatalf("delete key: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/keys", nil)
+	if status != 200 || strings.TrimSpace(body) != "[]" {
+		t.Fatalf("keys after delete: %d %s", status, body)
+	}
+}
+
+func TestSettingsEndpoints(t *testing.T) {
+	env := newTestEnv(t, true)
+	if _, err := env.auth.CreateUser(map[string]any{
+		"username": "admin", "password": "admin-password", "role": "admin",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	env.login(t, "admin", "admin-password")
+
+	status, _, body := env.do(t, http.MethodGet, "/api/settings", nil)
+	if status != 200 {
+		t.Fatalf("settings: %d %s", status, body)
+	}
+	var list []map[string]any
+	if err := json.Unmarshal([]byte(body), &list); err != nil {
+		t.Fatal(err)
+	}
+	if len(list) != 87 {
+		t.Fatalf("expected 87 settings, got %d", len(list))
+	}
+	first := list[0]
+	for _, field := range []string{"key", "value", "source", "default", "editable", "restart"} {
+		if _, ok := first[field]; !ok {
+			t.Fatalf("setting misses %q: %v", field, first)
+		}
+	}
+
+	status, _, body = env.do(t, http.MethodPut, "/api/settings/session_ttl_ms", map[string]any{"value": 1000})
+	if status != 200 {
+		t.Fatalf("put setting: %d %s", status, body)
+	}
+	updated := decode(t, body)
+	if updated["value"] != float64(1000) || updated["source"] != "runtime" {
+		t.Fatalf("updated setting: %v", updated)
+	}
+
+	status, _, body = env.do(t, http.MethodPut, "/api/settings/session_ttl_ms", map[string]any{"value": "abc"})
+	if status != 400 || errCode(t, body) != "invalid_request" {
+		t.Fatalf("bad value: %d %s", status, body)
+	}
+
+	status, _, body = env.do(t, http.MethodPut, "/api/settings/session_ttl_ms", map[string]any{"value": nil})
+	if status != 200 || decode(t, body)["source"] != "default" {
+		t.Fatalf("unset: %d %s", status, body)
+	}
+
+	status, _, body = env.do(t, http.MethodPut, "/api/settings/data_dir", map[string]any{"value": "/tmp"})
+	if status != 404 || errCode(t, body) != "not_found" {
+		t.Fatalf("read-only key: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPut, "/api/settings/nope", map[string]any{"value": 1})
+	if status != 404 {
+		t.Fatalf("unknown key: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPut, "/api/settings/console_auth", map[string]any{"value": true})
+	if status != 200 || decode(t, body)["value"] != true {
+		t.Fatalf("enable console auth: %d %s", status, body)
+	}
+}
+
+func TestConsoleAuthRequiresAdmin(t *testing.T) {
+	env := newTestEnv(t, false)
+	status, _, body := env.do(t, http.MethodPut, "/api/settings/console_auth", map[string]any{"value": true})
+	if status != 400 || !strings.Contains(body, "Create an enabled admin user before enabling console login") {
+		t.Fatalf("console_auth without admin: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPut, "/api/auth/password", map[string]any{"password": "newpassword"})
+	if status != 400 || !strings.Contains(body, "Console login is disabled") {
+		t.Fatalf("password while disabled: %d %s", status, body)
+	}
+	// Without console auth every caller is the local administrator.
+	status, _, body = env.do(t, http.MethodGet, "/api/auth/me", nil)
+	if status != 200 {
+		t.Fatalf("local admin me: %d %s", status, body)
+	}
+	me := decode(t, body)
+	if me["id"] != "local" || me["role"] != "admin" || me["auth_enabled"] != false {
+		t.Fatalf("local admin: %v", me)
+	}
+}
+
+func TestUnimplementedAndUnknownEndpoints(t *testing.T) {
+	env := newTestEnv(t, false)
+
+	status, _, body := env.do(t, http.MethodGet, "/api/logs", nil)
+	if status != 501 || errCode(t, body) != "not_implemented" {
+		t.Fatalf("documented but unimplemented: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/nope", nil)
+	if status != 404 || errCode(t, body) != "not_found" {
+		t.Fatalf("unknown endpoint: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodDelete, "/api/auth/me", nil)
+	if status != 404 {
+		t.Fatalf("wrong method: %d %s", status, body)
+	}
+
+	status, _, body = env.do(t, http.MethodPost, "/v1/chat/completions", map[string]any{"model": "x"})
+	if status != 501 {
+		t.Fatalf("v1 openai stub: %d %s", status, body)
+	}
+	v1 := decode(t, body)
+	e := v1["error"].(map[string]any)
+	if e["type"] != "api_error" || e["code"] != "not_implemented" {
+		t.Fatalf("openai envelope: %s", body)
+	}
+	status, _, body = env.do(t, http.MethodPost, "/v1/messages", map[string]any{"model": "x"})
+	if status != 501 || decode(t, body)["type"] != "error" {
+		t.Fatalf("anthropic envelope: %d %s", status, body)
+	}
+}
+
+func TestStaticConsole(t *testing.T) {
+	env := newTestEnv(t, false)
+
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}}
+	resp, err := client.Get(env.server.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 302 || resp.Header.Get("Location") != "/console/" {
+		t.Fatalf("root redirect: %d %s", resp.StatusCode, resp.Header.Get("Location"))
+	}
+
+	for _, path := range []string{"/console/", "/console/routes", "/console"} {
+		resp, err := client.Get(env.server.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		if webui.IndexAvailable() {
+			if resp.StatusCode != 200 || !strings.Contains(string(data), "<div id=\"root\">") {
+				t.Fatalf("%s: %d %.80q", path, resp.StatusCode, data)
+			}
+			if resp.Header.Get("Cache-Control") != "no-cache" {
+				t.Fatalf("%s: cache-control %q", path, resp.Header.Get("Cache-Control"))
+			}
+			continue
+		}
+		if resp.StatusCode != 404 || string(data) != "Console not built: run npm run build in web/" {
+			t.Fatalf("%s: %d %q", path, resp.StatusCode, data)
+		}
+	}
+	resp, err = client.Get(env.server.URL + "/console/assets/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != 404 {
+		t.Fatalf("missing asset: %d", resp.StatusCode)
+	}
+}
+
+func TestChangePasswordInvalidatesSession(t *testing.T) {
+	env := newTestEnv(t, true)
+	if _, err := env.auth.CreateUser(map[string]any{
+		"username": "admin", "password": "admin-password", "role": "admin",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	env.login(t, "admin", "admin-password")
+	status, _, body := env.do(t, http.MethodPut, "/api/auth/password", map[string]any{"password": "newpassword"})
+	if status != 200 {
+		t.Fatalf("change password: %d %s", status, body)
+	}
+	status, _, _ = env.do(t, http.MethodGet, "/api/auth/me", nil)
+	if status != 401 {
+		t.Fatalf("session must be invalidated: %d", status)
+	}
+	if _, _, err := env.auth.Login("admin", "newpassword", ""); err != nil {
+		t.Fatalf("new password rejected: %v", err)
+	}
+}

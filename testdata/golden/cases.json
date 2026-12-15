@@ -1,0 +1,159 @@
+{
+  "auth": {
+    "admin": {
+      "username": "admin",
+      "password_env": "LITEGATE_ADMIN_PASSWORD"
+    }
+  },
+  "cases": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "name": "version",
+      "method": "GET",
+      "path": "/api/version"
+    },
+    {
+      "name": "openapi_zh",
+      "method": "GET",
+      "path": "/api/openapi.json",
+      "skip_body": true
+    },
+    {
+      "name": "openapi_en",
+      "method": "GET",
+      "path": "/api/openapi.json?lang=en",
+      "headers": { "Accept-Language": "en" },
+      "skip_body": true
+    },
+    {
+      "name": "root_redirect",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "name": "console_index",
+      "method": "GET",
+      "path": "/console/",
+      "skip_body": true
+    },
+    {
+      "name": "console_asset_missing",
+      "method": "GET",
+      "path": "/console/assets/missing.js"
+    },
+    {
+      "name": "login_failure",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "body": { "username": "admin", "password": "definitely-wrong" }
+    },
+    {
+      "name": "login_success",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "as": "admin",
+      "body": { "username": "admin", "password": "env:LITEGATE_ADMIN_PASSWORD" }
+    },
+    {
+      "name": "auth_me_anonymous",
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "name": "auth_me_admin",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "as": "admin"
+    },
+    {
+      "name": "settings_list",
+      "method": "GET",
+      "path": "/api/settings",
+      "as": "admin"
+    },
+    {
+      "name": "settings_update",
+      "method": "PUT",
+      "path": "/api/settings/session_ttl_ms",
+      "as": "admin",
+      "body": { "value": 3600000 }
+    },
+    {
+      "name": "settings_unset",
+      "method": "PUT",
+      "path": "/api/settings/session_ttl_ms",
+      "as": "admin",
+      "body": { "value": null }
+    },
+    {
+      "name": "settings_readonly",
+      "method": "PUT",
+      "path": "/api/settings/data_dir",
+      "as": "admin",
+      "body": { "value": "/tmp" }
+    },
+    {
+      "name": "settings_invalid_value",
+      "method": "PUT",
+      "path": "/api/settings/session_ttl_ms",
+      "as": "admin",
+      "body": { "value": "not-a-number" }
+    },
+    {
+      "name": "users_list",
+      "method": "GET",
+      "path": "/api/users",
+      "as": "admin"
+    },
+    {
+      "name": "keys_list",
+      "method": "GET",
+      "path": "/api/keys",
+      "as": "admin"
+    },
+    {
+      "name": "unknown_endpoint",
+      "method": "GET",
+      "path": "/api/does-not-exist",
+      "as": "admin"
+    },
+    {
+      "name": "wrong_method",
+      "method": "DELETE",
+      "path": "/api/auth/me",
+      "as": "admin"
+    },
+    {
+      "name": "logs_list",
+      "method": "GET",
+      "path": "/api/logs?limit=1",
+      "as": "admin",
+      "known_gap": "request log storage lands in M1"
+    },
+    {
+      "name": "overview",
+      "method": "GET",
+      "path": "/api/overview",
+      "as": "admin",
+      "known_gap": "usage aggregation lands in M1"
+    },
+    {
+      "name": "v1_chat_without_key",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "body": { "model": "test", "messages": [] },
+      "known_gap": "gateway pipeline lands in M3"
+    },
+    {
+      "name": "metrics",
+      "method": "GET",
+      "path": "/metrics",
+      "skip_body": true,
+      "known_gap": "prometheus metrics land in M2"
+    }
+  ]
+}
