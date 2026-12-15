@@ -558,6 +558,13 @@ func TestLimitsBudgetsCatalogAndLive(t *testing.T) {
 	if _, ok := budget["scope"]; ok {
 		t.Fatalf("budget PUT must not carry scope: %s", body)
 	}
+	if !strings.Contains(body, `"spent_usd":0.0`) {
+		t.Fatalf("spent_usd must keep float encoding: %s", body)
+	}
+	status, _, body = env.do(t, http.MethodGet, "/api/budgets", nil)
+	if status != http.StatusOK || !strings.Contains(body, `"spent_usd":0.0`) {
+		t.Fatalf("budgets list float encoding: %d %s", status, body)
+	}
 	status, _, body = env.do(t, http.MethodPut, "/api/budgets", map[string]any{
 		"scope": map[string]any{"type": "route", "route": "r"}, "max_usd": 1,
 	})

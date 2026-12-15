@@ -554,17 +554,8 @@ func TestMiddlewareCrudAndCredentialFromProvider(t *testing.T) {
 		t.Fatalf("from-provider: %d %s", status, body)
 	}
 
-	// An unmapped SDK with a catalog API URL still produces an OpenAI credential
-	// (the zhipuai golden case).
-	status, _, body = env.do(t, http.MethodPost, "/api/catalog/import", map[string]any{
-		"zhipuai": map[string]any{
-			"name": "智谱 AI", "npm": "@zhipuai/ai-sdk-provider",
-			"api": "https://open.bigmodel.cn/api/paas/v4", "models": map[string]any{},
-		},
-	})
-	if status != 200 {
-		t.Fatalf("zhipuai catalog import: %d %s", status, body)
-	}
+	// zhipuai is mapped explicitly, so the shortcut works before any catalog
+	// sync (the D golden case).
 	status, _, body = env.do(t, http.MethodPost, "/api/credentials/from-provider", map[string]any{
 		"provider": "zhipuai", "api_key": "sk-golden-tmp-prov", "name": "golden-tmp-cred-prov",
 	})
@@ -582,7 +573,10 @@ func TestMiddlewareCrudAndCredentialFromProvider(t *testing.T) {
 	if options, ok := zhipu["options"].(map[string]any); !ok || len(options) != 0 {
 		t.Fatalf("zhipuai options: %s", body)
 	}
-	// Without an explicit name the catalog display name is used.
+	if created, ok := zhipu["created_at"].(float64); !ok || created < 1e12 {
+		t.Fatalf("zhipuai created_at must be milliseconds: %s", body)
+	}
+	// Without an explicit name the provider's Chinese name is used.
 	status, _, body = env.do(t, http.MethodPost, "/api/credentials/from-provider", map[string]any{
 		"provider": "zhipuai",
 	})

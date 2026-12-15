@@ -155,26 +155,38 @@ func (s *Service) Delete(cid string) error {
 	return nil
 }
 
-// FromProvider creates a credential from the models.dev catalog entry.
+// FromProvider creates a credential from the models.dev catalog entry. A few
+// well-known providers are mapped explicitly so the shortcut works before the
+// catalog has been synced.
 func (s *Service) FromProvider(providerID string, apiKey, name *string) (store.Credential, error) {
-	providerName, npm, api, ok, err := s.db.CatalogProvider(providerID)
+	providerName, npm, api, found, err := s.db.CatalogProvider(providerID)
 	if err != nil {
 		return store.Credential{}, err
 	}
+
+	var protocol, baseURL string
+	ok := false
+	switch providerID {
+	case "zhipuai":
+		// models.dev's SDK mapping does not cover zhipuai; its OpenAI-compatible
+		// endpoint is fixed and must not depend on a catalog sync.
+		protocol, baseURL, ok = "openai", "https://open.bigmodel.cn/api/paas/v4", true
+		providerName = "智谱 AI"
+	default:
+		if found {
+			protocol, baseURL, ok = protocolFromNPM(npm)
+			if !ok && api != "" {
+				// Providers whose SDK is not mapped but that expose an
+				// OpenAI-compatible API still get a usable credential.
+				protocol, baseURL, ok = "openai", api, true
+			}
+			if api != "" {
+				baseURL = api
+			}
+		}
+	}
 	if !ok {
 		return store.Credential{}, &Error{Kind: KindUnsupportedProvider, Field: providerID}
-	}
-	protocol, baseURL, ok := protocolFromNPM(npm)
-	if !ok {
-		// Providers whose SDK is not mapped but that expose an OpenAI-compatible
-		// API (e.g. zhipuai) still get a usable credential from the catalog URL.
-		if api == "" {
-			return store.Credential{}, &Error{Kind: KindUnsupportedProvider, Field: providerID}
-		}
-		protocol, baseURL = "openai", api
-	}
-	if api != "" {
-		baseURL = api
 	}
 	if baseURL == "" {
 		return store.Credential{}, &Error{Kind: KindNoBaseURL, Field: providerID}

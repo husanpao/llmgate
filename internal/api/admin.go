@@ -62,6 +62,11 @@ func (a *API) Budgets(w http.ResponseWriter, _ *http.Request) {
 		a.internal(w, err)
 		return
 	}
+	for _, item := range items {
+		if inner, ok := item["status"].(map[string]any); ok {
+			inner["spent_usd"] = budgetUSD(inner["spent_usd"])
+		}
+	}
 	writeJSON(w, http.StatusOK, items)
 }
 
@@ -96,12 +101,42 @@ func (a *API) SetBudget(w http.ResponseWriter, r *http.Request) {
 	}
 	// PUT returns the flat budget status (lg_limits:budget_status/1): period,
 	// max_usd, spent_usd and resets_at, without the scope/updated_at wrapper the
-	// list endpoint carries.
+	// list endpoint carries. spent_usd keeps the reference's float encoding.
 	if inner, ok := status["status"].(map[string]any); ok {
+		inner["spent_usd"] = budgetUSD(inner["spent_usd"])
 		writeJSON(w, http.StatusOK, inner)
 		return
 	}
 	writeJSON(w, http.StatusOK, status)
+}
+
+// budgetUSD renders a USD amount as a JSON float so integral values keep the
+// decimal point the reference encoder emits (0 -> 0.0).
+func budgetUSD(v any) any {
+	var f float64
+	switch x := v.(type) {
+	case float64:
+		f = x
+	case float32:
+		f = float64(x)
+	case int:
+		f = float64(x)
+	case int64:
+		f = float64(x)
+	case json.Number:
+		parsed, err := x.Float64()
+		if err != nil {
+			return v
+		}
+		f = parsed
+	default:
+		return v
+	}
+	s := strconv.FormatFloat(f, 'f', -1, 64)
+	if !strings.ContainsAny(s, ".eE") {
+		s += ".0"
+	}
+	return json.Number(s)
 }
 
 // limitError renders limits.Error as the console envelope.
