@@ -1,0 +1,6 @@
+{
+  "step": "c1_login_bad",
+  "method": "POST",
+  "path": "/api/auth/login",
+  "auth": "none"
+}

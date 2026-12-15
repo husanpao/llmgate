@@ -1,0 +1,6 @@
+{
+  "step": "d16_key_delete",
+  "method": "DELETE",
+  "path": "/api/keys/key_06H7N52Y4N77NPR1QWFE6MH0A0",
+  "auth": "admin"
+}

@@ -1,0 +1,6 @@
+{
+  "step": "c18_user_delete",
+  "method": "DELETE",
+  "path": "/api/users/user_06H7N52WYT02M7XCTYWKJPB018",
+  "auth": "admin"
+}

@@ -1,0 +1,6 @@
+{
+  "step": "b1_playground_chat",
+  "method": "POST",
+  "path": "/api/playground/chat",
+  "auth": "admin"
+}

@@ -1,0 +1,6 @@
+{
+  "step": "d6_cred_from_provider",
+  "method": "POST",
+  "path": "/api/credentials/from-provider",
+  "auth": "admin"
+}

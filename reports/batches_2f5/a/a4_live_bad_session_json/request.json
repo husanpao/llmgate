@@ -1,0 +1,6 @@
+{
+  "step": "a4_live_bad_session_json",
+  "method": "POST",
+  "path": "/v1/live",
+  "auth": "gateway"
+}

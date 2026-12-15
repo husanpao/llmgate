@@ -1,0 +1,6 @@
+{
+  "step": "c10_login_temp",
+  "method": "POST",
+  "path": "/api/auth/login",
+  "auth": "none"
+}

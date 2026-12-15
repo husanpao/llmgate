@@ -1,0 +1,6 @@
+{
+  "step": "c16_me_after_logout",
+  "method": "GET",
+  "path": "/api/auth/me",
+  "auth": "var"
+}

@@ -483,7 +483,8 @@ def main() -> int:
         return 0 if not bad else 1
 
     total = len(results)
-    passed = sum(1 for r in results if r["verdict"] == "PASS")
+    passed = sum(1 for r in results if r["verdict"] in ("PASS", "PASS*"))
+    intentional = sum(1 for r in results if r["verdict"] == "PASS*")
     failed = sum(1 for r in results if r["verdict"] == "FAIL")
     errors = sum(1 for r in results if r["verdict"] == "ERROR")
     summary = {"target": args.base, "total": total, "pass": passed, "fail": failed,
@@ -491,7 +492,8 @@ def main() -> int:
                "generated_at_ms": int(time.time() * 1000), "results": results}
     out_root = Path(args.out or "reports/batches")
     dump(out_root / f"batch_replay_{time.strftime('%Y%m%d-%H%M%S')}.json", summary)
-    print(f"[replay] total={total} PASS={passed} FAIL={failed} ERROR={errors}")
+    print(f"[replay] total={total} PASS={passed}（其中有意差异 {intentional}） "
+          f"FAIL={failed} ERROR={errors}")
     return 0 if failed == 0 and errors == 0 else 1
 
 

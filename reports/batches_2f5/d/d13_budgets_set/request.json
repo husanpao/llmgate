@@ -1,0 +1,6 @@
+{
+  "step": "d13_budgets_set",
+  "method": "PUT",
+  "path": "/api/budgets",
+  "auth": "admin"
+}

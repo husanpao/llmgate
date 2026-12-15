@@ -1,0 +1,421 @@
+{
+  "target": "http://127.0.0.1:4114",
+  "total": 56,
+  "pass": 54,
+  "fail": 2,
+  "error": 0,
+  "pass_rate": 96.43,
+  "generated_at_ms": 1797352873547,
+  "results": [
+    {
+      "step": "a1_live_unauth",
+      "status": 401,
+      "golden_status": 401,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "a2_live_json_content_type",
+      "status": 400,
+      "golden_status": 400,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "a3_live_missing_session",
+      "status": 400,
+      "golden_status": 400,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "a4_live_bad_session_json",
+      "status": 400,
+      "golden_status": 400,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "a5_live_session_missing_model",
+      "status": 400,
+      "golden_status": 400,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "a6_live_unknown_model",
+      "status": 404,
+      "golden_status": 404,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "a7_live_bad_sdp",
+      "status": 400,
+      "golden_status": 500,
+      "verdict": "PASS*",
+      "diffs": [
+        "有意差异：Erlang 500 空体是原实现崩溃；按不合理处优化保留 Go 400"
+      ]
+    },
+    {
+      "step": "a8_live_call_unauth",
+      "status": 401,
+      "golden_status": 401,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "a9_live_call_unknown",
+      "status": 404,
+      "golden_status": 404,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "a10_live_call_ws_upgrade",
+      "status": 404,
+      "golden_status": 404,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "b1_playground_chat",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "b2_playground_messages",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "b3_playground_responses",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "b4_playground_images",
+      "status": 404,
+      "golden_status": 404,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "b5_playground_speech",
+      "status": 404,
+      "golden_status": 404,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "b6_playground_systemone",
+      "status": 404,
+      "golden_status": 404,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "b7_playground_unauth",
+      "status": 401,
+      "golden_status": 401,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "b8_playground_missing_model",
+      "status": 400,
+      "golden_status": 400,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c1_login_bad",
+      "status": 401,
+      "golden_status": 401,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c2_login_admin",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c3_me_admin",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c4_user_create",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c5_user_dup",
+      "status": 400,
+      "golden_status": 400,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c6_users_list",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c7_user_disable",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c8_login_disabled",
+      "status": 401,
+      "golden_status": 401,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c9_user_enable",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c10_login_temp",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c11_me_temp",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c12_change_password",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c13_me_old_token",
+      "status": 401,
+      "golden_status": 401,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c14_login_new_pass",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c15_logout",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c16_me_after_logout",
+      "status": 401,
+      "golden_status": 401,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c17_user_put_missing",
+      "status": 404,
+      "golden_status": 404,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c18_user_delete",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c19_user_delete_again",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "c20_users_list_clean",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d1_cred_create",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d2_cred_get",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d3_cred_rotate_key",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d4_cred_update_base",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d6_cred_from_provider",
+      "status": 400,
+      "golden_status": 200,
+      "verdict": "FAIL",
+      "diffs": [
+        "status: golden=200 actual=400",
+        "$.api_key_hint: 缺失字段",
+        "$.base_url: 缺失字段",
+        "$.created_at: 缺失字段",
+        "$.enabled: 缺失字段",
+        "$.error: 多余字段（golden 无）",
+        "$.headers: 缺失字段",
+        "$.id: 缺失字段",
+        "$.name: 缺失字段",
+        "$.options: 缺失字段",
+        "$.protocol: 缺失字段",
+        "$.provider: 缺失字段",
+        "$.updated_at: 缺失字段"
+      ]
+    },
+    {
+      "step": "d7_cred_dup",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d8_key_create",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d9_key_disable",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d10_key_put_missing",
+      "status": 404,
+      "golden_status": 404,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d11_key_dup",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d12_limits_set",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d13_budgets_set",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "FAIL",
+      "diffs": [
+        "$shape.$.spent_usd: 'float' -> 'int'"
+      ]
+    },
+    {
+      "step": "d14_limits_invalid",
+      "status": 400,
+      "golden_status": 400,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d15_budgets_invalid",
+      "status": 400,
+      "golden_status": 400,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d16_key_delete",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d17_key_delete_again",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d19_cred_delete",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    },
+    {
+      "step": "d20_cred_delete_again",
+      "status": 200,
+      "golden_status": 200,
+      "verdict": "PASS",
+      "diffs": []
+    }
+  ]
+}

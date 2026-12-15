@@ -1,0 +1,6 @@
+{
+  "step": "b2_playground_messages",
+  "method": "POST",
+  "path": "/api/playground/messages",
+  "auth": "admin"
+}

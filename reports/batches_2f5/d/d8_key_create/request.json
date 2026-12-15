@@ -1,0 +1,6 @@
+{
+  "step": "d8_key_create",
+  "method": "POST",
+  "path": "/api/keys",
+  "auth": "admin"
+}

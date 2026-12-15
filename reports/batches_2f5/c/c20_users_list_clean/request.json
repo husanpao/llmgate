@@ -1,0 +1,6 @@
+{
+  "step": "c20_users_list_clean",
+  "method": "GET",
+  "path": "/api/users",
+  "auth": "admin"
+}

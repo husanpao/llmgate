@@ -1,0 +1,6 @@
+{
+  "step": "d7_cred_dup",
+  "method": "POST",
+  "path": "/api/credentials",
+  "auth": "admin"
+}

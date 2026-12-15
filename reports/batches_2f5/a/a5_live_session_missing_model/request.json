@@ -1,0 +1,6 @@
+{
+  "step": "a5_live_session_missing_model",
+  "method": "POST",
+  "path": "/v1/live",
+  "auth": "gateway"
+}
