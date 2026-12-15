@@ -22,8 +22,19 @@ func (e *InUseError) Error() string { return "in use by: " + strings.Join(e.Rout
 
 // Service manages the route table.
 type Service struct {
-	db  *sqlite.DB
-	now func() int64
+	db       *sqlite.DB
+	now      func() int64
+	onChange func()
+}
+
+// SetOnChange registers a hook run after every successful write (the gateway
+// uses it to drop its route snapshot).
+func (s *Service) SetOnChange(fn func()) { s.onChange = fn }
+
+func (s *Service) changed() {
+	if s.onChange != nil {
+		s.onChange()
+	}
 }
 
 // New builds the service.
@@ -103,6 +114,7 @@ func (s *Service) Create(in map[string]any) (route.Route, error) {
 	if err != nil {
 		return route.Route{}, err
 	}
+	s.changed()
 	return s.Get(name)
 }
 
@@ -126,6 +138,7 @@ func (s *Service) Update(name string, in map[string]any) (route.Route, error) {
 	if err != nil {
 		return route.Route{}, err
 	}
+	s.changed()
 	return s.Get(name)
 }
 
@@ -149,9 +162,14 @@ func (s *Service) Delete(name string) error {
 		sort.Strings(users)
 		return &InUseError{Routes: users}
 	}
-	return s.db.WithTx(func(tx *sql.Tx) error {
+	err = s.db.WithTx(func(tx *sql.Tx) error {
 		return sqlite.DeleteRouteRow(tx, name)
 	})
+	if err != nil {
+		return err
+	}
+	s.changed()
+	return nil
 }
 
 func references(r route.Route, name string) bool {

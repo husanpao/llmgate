@@ -64,9 +64,20 @@ func AsError(err error) (*Error, bool) {
 
 // Service manages upstream credentials.
 type Service struct {
-	db   *sqlite.DB
-	keys *secret.Keyring
-	now  func() int64
+	db       *sqlite.DB
+	keys     *secret.Keyring
+	now      func() int64
+	onChange func()
+}
+
+// SetOnChange registers a hook run after every successful write (the gateway
+// uses it to drop its credential snapshot).
+func (s *Service) SetOnChange(fn func()) { s.onChange = fn }
+
+func (s *Service) changed() {
+	if s.onChange != nil {
+		s.onChange()
+	}
 }
 
 // New builds the service. keys seals and opens the stored API keys.
@@ -103,6 +114,7 @@ func (s *Service) Create(in map[string]any) (store.Credential, error) {
 	if err := s.db.CreateCredential(c); err != nil {
 		return store.Credential{}, err
 	}
+	s.changed()
 	return c, nil
 }
 
@@ -123,6 +135,7 @@ func (s *Service) Update(cid string, in map[string]any) (store.Credential, error
 		}
 		return store.Credential{}, err
 	}
+	s.changed()
 	return c, nil
 }
 
@@ -135,7 +148,11 @@ func (s *Service) Delete(cid string) error {
 	if len(users) > 0 {
 		return inUse(users)
 	}
-	return s.db.DeleteCredential(cid)
+	if err := s.db.DeleteCredential(cid); err != nil {
+		return err
+	}
+	s.changed()
+	return nil
 }
 
 // FromProvider creates a credential from the models.dev catalog entry.

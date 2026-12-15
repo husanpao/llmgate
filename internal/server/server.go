@@ -21,8 +21,11 @@ import (
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/gateway"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/routeadmin"
+	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 	"github.com/husanpao/llmgate/internal/webui"
@@ -37,6 +40,7 @@ type Options struct {
 	Exchange    *exchange.Exchange
 	Routes      *routeadmin.Service
 	Credentials *credential.Service
+	Keyring     *secret.Keyring
 	Metrics     *metrics.Registry
 	Version     string
 	Commit      string
@@ -107,6 +111,25 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	})
 	console := webui.Handler()
 
+	// The gateway reads routes and credentials from an in-memory snapshot; the
+	// management API invalidates it after every write.
+	routingTable := routing.NewTable(opts.Store)
+	if opts.Routes != nil {
+		opts.Routes.SetOnChange(routingTable.Invalidate)
+	}
+	if opts.Credentials != nil {
+		opts.Credentials.SetOnChange(routingTable.Invalidate)
+	}
+	gw := gateway.New(gateway.Deps{
+		Config:  opts.Config,
+		Auth:    opts.Auth,
+		Keyring: opts.Keyring,
+		Routes:  routingTable,
+		Logs:    opts.Logs,
+		Metrics: opts.Metrics,
+		Logger:  log,
+	})
+
 	r := chi.NewRouter()
 	r.Use(recoverer(log), accessLog(log))
 	r.NotFound(a.Fallback)
@@ -163,6 +186,10 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		r.HandleFunc("/api/*", a.NotImplemented)
 	})
 
+	r.HandleFunc("/v1/chat/completions", gw.ChatCompletions)
+	r.HandleFunc("/v1/messages", gw.Messages)
+	r.HandleFunc("/v1/responses", gw.Responses)
+	r.HandleFunc("/v1/models", gw.Models)
 	r.HandleFunc("/v1", a.V1NotImplemented)
 	r.HandleFunc("/v1/*", a.V1NotImplemented)
 	return r

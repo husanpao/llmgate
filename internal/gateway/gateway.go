@@ -1,0 +1,705 @@
+// Package gateway implements the proxied model endpoints (/v1/chat/completions,
+// /v1/messages, /v1/responses, /v1/models): gateway key authentication, the
+// protocol-specific error envelope, route selection, upstream calls and SSE
+// forwarding. Protocol translation is delegated to internal/protocol.
+package gateway
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/platform/secret"
+	"github.com/husanpao/llmgate/internal/routing"
+	"github.com/husanpao/llmgate/internal/store"
+	"github.com/husanpao/llmgate/internal/store/logs"
+)
+
+// Usage is the normalized token accounting shared with the log store
+// (lg_usage:usage()).
+type Usage struct {
+	Input      int
+	Output     int
+	CacheRead  int
+	CacheWrite int
+	Reasoning  int
+}
+
+// Total is the token count used for usage aggregates.
+func (u Usage) Total() int { return u.Input + u.Output + u.CacheRead + u.CacheWrite }
+
+// Map renders the usage for the request log.
+func (u Usage) Map() map[string]any {
+	return map[string]any{
+		"input":       u.Input,
+		"output":      u.Output,
+		"cache_read":  u.CacheRead,
+		"cache_write": u.CacheWrite,
+		"reasoning":   u.Reasoning,
+	}
+}
+
+// AdmitRequest describes one request to the flow-control hook.
+type AdmitRequest struct {
+	KeyID           string
+	UserID          string
+	Route           string
+	Tags            []string
+	EstimatedTokens int
+}
+
+// Admitter is the flow-control integration point (rate limits, budgets and
+// concurrency, implemented outside this package). Admit reserves capacity and
+// returns a release function that is called exactly once with the final usage.
+// A LimitError is rendered with the client protocol's error envelope.
+type Admitter interface {
+	Admit(ctx context.Context, req AdmitRequest) (release func(usage Usage), err error)
+}
+
+// LimitError reports a rejected request from the flow-control layer.
+type LimitError struct {
+	Status     int
+	Type       string
+	Message    string
+	RetryAfter int
+}
+
+func (e *LimitError) Error() string { return e.Message }
+
+// Deps are the gateway dependencies.
+type Deps struct {
+	Config   *config.Resolver
+	Auth     *auth.Service
+	Keyring  *secret.Keyring
+	Routes   *routing.Table
+	Logs     *logs.Writer
+	Metrics  *metrics.Registry
+	Logger   *slog.Logger
+	Admitter Admitter
+}
+
+// Handler serves the /v1 endpoints.
+type Handler struct {
+	cfg      *config.Resolver
+	auth     *auth.Service
+	keyring  *secret.Keyring
+	routes   *routing.Table
+	logs     *logs.Writer
+	metrics  *metrics.Registry
+	log      *slog.Logger
+	admitter Admitter
+	client   *http.Client
+}
+
+// New builds the handler.
+func New(d Deps) *Handler {
+	log := d.Logger
+	if log == nil {
+		log = slog.Default()
+	}
+	return &Handler{
+		cfg:      d.Config,
+		auth:     d.Auth,
+		keyring:  d.Keyring,
+		routes:   d.Routes,
+		logs:     d.Logs,
+		metrics:  d.Metrics,
+		log:      log,
+		admitter: d.Admitter,
+		client:   newHTTPClient(),
+	}
+}
+
+// ChatCompletions serves POST /v1/chat/completions.
+func (h *Handler) ChatCompletions(w http.ResponseWriter, r *http.Request) {
+	h.proxy(w, r, FormatOpenAI)
+}
+
+// Messages serves POST /v1/messages.
+func (h *Handler) Messages(w http.ResponseWriter, r *http.Request) {
+	h.proxy(w, r, FormatAnthropic)
+}
+
+// Responses serves POST /v1/responses.
+func (h *Handler) Responses(w http.ResponseWriter, r *http.Request) {
+	h.proxy(w, r, FormatResponses)
+}
+
+// requestState accumulates one proxied request for the final log entry.
+type requestState struct {
+	id        string
+	startedAt int64
+	format    Format
+	stream    bool
+	model     string
+	route     string
+	key       store.APIKey
+	tags      []string
+	client    string
+	attempts  []map[string]any
+
+	credential    string
+	upstreamModel string
+	usage         Usage
+	finishReason  string
+	ttftMs        int64
+	hasTTFT       bool
+	status        int
+	errKind       string
+	errMessage    string
+}
+
+func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
+	state := &requestState{
+		id:        logs.NextID(),
+		startedAt: time.Now().UnixMilli(),
+		format:    f,
+		client:    "other",
+		status:    200,
+	}
+	w.Header().Set("x-request-id", state.id)
+
+	if r.Method != http.MethodPost {
+		h.fail(w, state, nil, &APIError{Status: http.StatusMethodNotAllowed,
+			Type: "invalid_request_error", Message: "Method not allowed"}, false)
+		return
+	}
+	key, apiErr := h.authenticate(r)
+	if apiErr != nil {
+		h.fail(w, state, nil, apiErr, false)
+		return
+	}
+	state.key = key
+
+	body, apiErr := h.readBody(w, r)
+	if apiErr != nil {
+		h.fail(w, state, nil, apiErr, false)
+		return
+	}
+	model, _ := body["model"].(string)
+	if model == "" {
+		h.fail(w, state, body, &APIError{Status: http.StatusBadRequest,
+			Type: "invalid_request_error", Message: "Missing field: model"}, false)
+		return
+	}
+	state.model = model
+	state.route = model
+	state.tags = mergeTags(r.Header.Get("x-litegate-tags"), bodyTags(f, body), key.Tags)
+	stripTags(body)
+	state.stream = isStream(body)
+
+	if f == FormatResponses {
+		if prev, ok := body["previous_response_id"].(string); ok && prev != "" {
+			h.fail(w, state, body, &APIError{Status: http.StatusBadRequest,
+				Type: "invalid_request_error", Message: "Previous response `" + prev + "` not found"}, state.stream)
+			return
+		}
+	}
+
+	res, err := h.routes.Resolve(key, model)
+	if err != nil {
+		h.fail(w, state, body, routeAPIError(err, model), state.stream)
+		return
+	}
+	state.route = res.Route.Name
+
+	strategy, _ := res.Route.Options["strategy"].(string)
+	candidates, err := h.routes.Plan(res, int(h.cfg.Int("route_max_attempts")), strategy)
+	if err != nil {
+		h.fail(w, state, body, &APIError{Status: http.StatusInternalServerError,
+			Type: "api_error", Message: "Internal server error"}, state.stream)
+		return
+	}
+	if len(candidates) == 0 {
+		h.fail(w, state, body, noTargetError(), state.stream)
+		return
+	}
+
+	release, apiErr := h.admit(r.Context(), state, res.Route.Name, body)
+	if apiErr != nil {
+		h.fail(w, state, body, apiErr, state.stream)
+		return
+	}
+	defer func() { release(state.usage) }()
+
+	if key.MaxTokens != nil {
+		clampMaxTokens(f, body, *key.MaxTokens)
+	}
+
+	clientHeaders := anthropicClientHeaders{
+		Version: r.Header.Get("anthropic-version"),
+		Beta:    r.Header.Get("anthropic-beta"),
+	}
+	if state.stream {
+		h.streamProxy(w, r, state, body, candidates, clientHeaders)
+		return
+	}
+	h.syncProxy(w, r, state, body, candidates, clientHeaders)
+}
+
+func (h *Handler) admit(ctx context.Context, st *requestState, route string, body map[string]any) (func(Usage), *APIError) {
+	if h.admitter == nil {
+		return func(Usage) {}, nil
+	}
+	userID := ""
+	if st.key.UserID != nil {
+		userID = *st.key.UserID
+	}
+	release, err := h.admitter.Admit(ctx, AdmitRequest{
+		KeyID:           st.key.ID,
+		UserID:          userID,
+		Route:           route,
+		Tags:            st.tags,
+		EstimatedTokens: estimateTokens(body),
+	})
+	if err != nil {
+		var le *LimitError
+		if errors.As(err, &le) {
+			return nil, &APIError{Status: le.Status, Type: le.Type, Message: le.Message, RetryAfter: le.RetryAfter}
+		}
+		h.log.Error("admission failed", "error", err)
+		return nil, &APIError{Status: http.StatusInternalServerError, Type: "api_error",
+			Message: "Internal server error"}
+	}
+	if release == nil {
+		release = func(Usage) {}
+	}
+	return release, nil
+}
+
+// attempt runs one candidate and reports the outcome. The caller decides whether
+// to fall back based on err.
+func (h *Handler) attemptSync(ctx context.Context, f Format, body map[string]any, cand routing.Candidate,
+	clientHeaders anthropicClientHeaders, st *requestState) (int, []byte, string, *upstreamError, *APIError) {
+
+	req, apiErr := h.prepare(f, body, cand, false, clientHeaders)
+	if apiErr != nil {
+		return 0, nil, "", nil, apiErr
+	}
+	timeout := time.Duration(h.cfg.Int("upstream_timeout_ms")) * time.Millisecond
+	started := time.Now().UnixMilli()
+	status, respBody, err := h.doJSON(ctx, req, timeout)
+	st.attempts = append(st.attempts, attemptInfo(cand, status, err, time.Now().UnixMilli()-started, true))
+	if err != nil {
+		return status, nil, "", err, nil
+	}
+	if status < 200 || status >= 300 {
+		upErr := classifyHTTP(status, respBody)
+		upErr.SameProtocol = sameProtocol(f, cand.Credential)
+		return status, nil, "", upErr, nil
+	}
+	out, shape, apiErr := convertResponse(f, cand, body, respBody, time.Now().Unix())
+	if apiErr != nil {
+		return status, nil, "", nil, apiErr
+	}
+	return status, out, shape, nil, nil
+}
+
+// syncProxy runs the non-streaming attempt loop with fallbacks and the
+// whole-round retry for busy upstreams.
+func (h *Handler) syncProxy(w http.ResponseWriter, r *http.Request, st *requestState,
+	body map[string]any, cands []routing.Candidate, clientHeaders anthropicClientHeaders) {
+
+	rounds := int(h.cfg.Int("patience_rounds"))
+	wait := time.Duration(h.cfg.Int("patience_ms")) * time.Millisecond
+	var lastErr *upstreamError
+	for round := 0; ; round++ {
+		busy := true
+		for i, cand := range cands {
+			status, out, shape, upErr, apiErr := h.attemptSync(r.Context(), st.format, body, cand, clientHeaders, st)
+			if apiErr != nil {
+				h.fail(w, st, body, apiErr, false)
+				return
+			}
+			if upErr == nil {
+				st.credential = cand.Credential.ID
+				st.upstreamModel = cand.UpstreamModel
+				st.usage = usageOf(shape, out)
+				st.finishReason = finishReasonOf(shape, out)
+				h.settle(nil, cand)
+				st.status = status
+				h.writeBody(w, out, status)
+				h.record(st, body, responseText(shape, out))
+				return
+			}
+			lastErr = upErr
+			h.settle(upErr, cand)
+			h.log.Warn("route target failed", "route", st.route, "credential", cand.Credential.ID,
+				"model", cand.UpstreamModel, "kind", upErr.Kind, "remaining", len(cands)-i-1)
+			if !upErr.Retryable && upErr.Kind != "auth" {
+				busy = false
+				break
+			}
+		}
+		if lastErr != nil && !busyKind(lastErr.Kind) {
+			busy = false
+		}
+		if !busy || round >= rounds || wait <= 0 || lastErr == nil {
+			break
+		}
+		select {
+		case <-r.Context().Done():
+			h.fail(w, st, body, &APIError{Status: 499, Type: "api_error",
+				Message: "Client closed the connection before the upstream replied"}, false)
+			return
+		case <-time.After(wait):
+		}
+	}
+	apiErr := toAPIError(st.format, lastErr.SameProtocol, lastErr)
+	h.fail(w, st, body, apiErr, false)
+}
+
+func sameProtocol(f Format, cred store.Credential) bool {
+	return (f == FormatOpenAI && cred.Protocol == "openai") ||
+		(f == FormatAnthropic && cred.Protocol == "anthropic")
+}
+
+func busyKind(kind string) bool {
+	switch kind {
+	case "server", "timeout", "network", "rate_limit":
+		return true
+	}
+	return false
+}
+
+// settle updates the cooldown table and health counters after one attempt.
+func (h *Handler) settle(err *upstreamError, cand routing.Candidate) {
+	cd := h.routes.Cooldown()
+	if err == nil {
+		cd.Succeeded(cand.Credential.ID, cand.UpstreamModel)
+		return
+	}
+	base := h.cfg.Int("route_cooldown_ms")
+	cd.Mark(cand.Credential.ID, cand.UpstreamModel, err.Kind, base, err.RetryAfterMs)
+}
+
+func attemptInfo(cand routing.Candidate, status int, err *upstreamError, duration int64, ok bool) map[string]any {
+	info := map[string]any{
+		"route":          cand.Route,
+		"credential":     cand.Credential.ID,
+		"upstream_model": cand.UpstreamModel,
+		"duration_ms":    duration,
+	}
+	if ok && err == nil {
+		info["ok"] = true
+		return info
+	}
+	info["ok"] = false
+	if err != nil {
+		info["kind"] = err.Kind
+		info["message"] = err.Message
+	} else if status != 0 {
+		info["kind"] = "bad_response"
+	}
+	return info
+}
+
+// fail records the request and writes the client error envelope.
+func (h *Handler) fail(w http.ResponseWriter, st *requestState, body map[string]any, e *APIError, stream bool) {
+	st.status = e.Status
+	st.errKind = e.Type
+	st.errMessage = e.Message
+	h.record(st, body, "")
+	if e.RetryAfter > 0 {
+		w.Header().Set("Retry-After", itoa(e.RetryAfter))
+	}
+	w.Header().Set("content-type", "application/json")
+	w.WriteHeader(e.Status)
+	_, _ = w.Write(renderError(st.format, e))
+}
+
+func (h *Handler) writeBody(w http.ResponseWriter, body []byte, status int) {
+	w.Header().Set("content-type", "application/json")
+	w.WriteHeader(status)
+	_, _ = w.Write(body)
+}
+
+// record stores the request log and increments the Prometheus series.
+func (h *Handler) record(st *requestState, body map[string]any, text string) {
+	if h.logs != nil {
+		h.logs.Record(&logs.Entry{ID: st.id, Log: h.logDoc(st), Messages: h.messages(st, body, text)})
+	}
+	if h.metrics == nil {
+		return
+	}
+	format := st.format.String()
+	labels := []metrics.Label{{Key: "route", Value: st.route}, {Key: "format", Value: format}}
+	statusLabels := append(append([]metrics.Label{}, labels...), metrics.Label{Key: "status", Value: itoa(st.status)})
+	h.metrics.Counter("litegate_requests_total", statusLabels...).Inc()
+	h.metrics.Histogram("litegate_request_duration_seconds", labels...).Observe(time.Now().UnixMilli() - st.startedAt)
+	if st.hasTTFT {
+		h.metrics.Histogram("litegate_ttft_seconds", labels...).Observe(st.ttftMs)
+	}
+	if st.usage.Input > 0 {
+		h.metrics.Counter("litegate_tokens_total",
+			append(append([]metrics.Label{}, labels...), metrics.Label{Key: "type", Value: "input"})...).Add(int64(st.usage.Input))
+	}
+	if st.usage.Output > 0 {
+		h.metrics.Counter("litegate_tokens_total",
+			append(append([]metrics.Label{}, labels...), metrics.Label{Key: "type", Value: "output"})...).Add(int64(st.usage.Output))
+	}
+}
+
+func (h *Handler) logDoc(st *requestState) map[string]any {
+	doc := map[string]any{
+		"id":          st.id,
+		"format":      st.format.String(),
+		"stream":      st.stream,
+		"status":      st.status,
+		"source":      "gateway",
+		"route":       st.route,
+		"model":       st.model,
+		"key_id":      st.key.ID,
+		"attempts":    len(st.attempts),
+		"duration_ms": time.Now().UnixMilli() - st.startedAt,
+		"usage":       st.usage.Map(),
+		"cost":        0.0,
+		"client":      st.client,
+	}
+	if st.key.UserID != nil {
+		doc["user_id"] = *st.key.UserID
+	}
+	if st.credential != "" {
+		doc["credential"] = st.credential
+		doc["upstream_model"] = st.upstreamModel
+	}
+	if st.finishReason != "" {
+		doc["finish_reason"] = st.finishReason
+	}
+	if len(st.tags) > 0 {
+		doc["tags"] = st.tags
+	}
+	if len(st.attempts) > 0 {
+		doc["attempt_list"] = st.attempts
+	}
+	if st.hasTTFT {
+		doc["ttft_ms"] = st.ttftMs
+	}
+	if st.errMessage != "" {
+		doc["error"] = map[string]any{"kind": st.errKind, "message": st.errMessage}
+	}
+	return doc
+}
+
+// messages records the conversation when record_messages is enabled.
+func (h *Handler) messages(st *requestState, body map[string]any, text string) map[string]any {
+	if body == nil {
+		return nil
+	}
+	request := map[string]any{}
+	switch st.format {
+	case FormatAnthropic:
+		request["system"] = body["system"]
+		request["messages"] = body["messages"]
+	case FormatResponses:
+		request["messages"] = []any{map[string]any{"role": "user", "content": body["input"]}}
+	default:
+		request["system"] = body["system"]
+		request["messages"] = body["messages"]
+	}
+	return map[string]any{"request": request, "response": text}
+}
+
+// authenticate resolves the gateway key from Authorization or x-api-key.
+func (h *Handler) authenticate(r *http.Request) (store.APIKey, *APIError) {
+	key := ""
+	if h := r.Header.Get("Authorization"); strings.HasPrefix(h, "Bearer ") || strings.HasPrefix(h, "bearer ") {
+		key = strings.TrimSpace(h[len("Bearer "):])
+	}
+	if key == "" {
+		key = r.Header.Get("x-api-key")
+	}
+	if key == "" {
+		return store.APIKey{}, authError("missing")
+	}
+	k, err := h.auth.AuthenticateKey(key)
+	if err != nil {
+		kind := "invalid"
+		var ae *auth.Error
+		if errors.As(err, &ae) {
+			kind = string(ae.Kind) + ":" + ae.Field
+		}
+		switch {
+		case strings.HasSuffix(kind, ":disabled"):
+			return store.APIKey{}, authError("disabled")
+		case strings.HasSuffix(kind, ":expired"):
+			return store.APIKey{}, authError("expired")
+		default:
+			return store.APIKey{}, authError("invalid")
+		}
+	}
+	return k, nil
+}
+
+// readBody reads and decodes a JSON object body bounded by max_body_bytes.
+func (h *Handler) readBody(w http.ResponseWriter, r *http.Request) (map[string]any, *APIError) {
+	max := h.cfg.Int("max_body_bytes")
+	limited := io.LimitReader(r.Body, max+1)
+	data, err := io.ReadAll(limited)
+	if err != nil {
+		return nil, &APIError{Status: http.StatusBadRequest, Type: "invalid_request_error",
+			Message: "Request body must be a JSON object"}
+	}
+	if int64(len(data)) > max {
+		return nil, &APIError{Status: http.StatusRequestEntityTooLarge, Type: "invalid_request_error",
+			Message: "Request body too large"}
+	}
+	body, ok := decodeObject(data)
+	if !ok {
+		return nil, &APIError{Status: http.StatusBadRequest, Type: "invalid_request_error",
+			Message: "Request body must be a JSON object"}
+	}
+	return body, nil
+}
+
+// ---------------------------------------------------------------- helpers ----
+
+func decodeObject(data []byte) (map[string]any, bool) {
+	dec := json.NewDecoder(strings.NewReader(string(data)))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err != nil {
+		return nil, false
+	}
+	obj, ok := v.(map[string]any)
+	return obj, ok
+}
+
+func mustEncode(v any) []byte {
+	out, err := encodeJSON(v)
+	if err != nil {
+		return []byte("{}")
+	}
+	return out
+}
+
+func isStream(body map[string]any) bool {
+	v, _ := body["stream"].(bool)
+	return v
+}
+
+// clampMaxTokens enforces the key's per-request output cap
+// (lg_router:clamp_max_tokens/3).
+func clampMaxTokens(f Format, body map[string]any, cap int64) {
+	field := "max_tokens"
+	switch f {
+	case FormatResponses:
+		field = "max_output_tokens"
+	case FormatOpenAI:
+		if _, ok := body["max_completion_tokens"]; ok {
+			field = "max_completion_tokens"
+		}
+	}
+	if n, ok := asInt(body[field]); ok {
+		if int64(n) > cap {
+			body[field] = cap
+		}
+		return
+	}
+	body[field] = cap
+}
+
+func asInt(v any) (int, bool) {
+	switch x := v.(type) {
+	case json.Number:
+		n, err := x.Int64()
+		if err != nil {
+			return 0, false
+		}
+		return int(n), true
+	case int:
+		return x, true
+	case int64:
+		return int(x), true
+	case float64:
+		return int(x), true
+	default:
+		return 0, false
+	}
+}
+
+// bodyTags reads metadata.tags (Anthropic metadata has no tags field).
+func bodyTags(f Format, body map[string]any) []string {
+	if f == FormatAnthropic {
+		return nil
+	}
+	meta, ok := body["metadata"].(map[string]any)
+	if !ok {
+		return nil
+	}
+	switch tags := meta["tags"].(type) {
+	case string:
+		return strings.Split(tags, ",")
+	case []any:
+		out := make([]string, 0, len(tags))
+		for _, v := range tags {
+			if s, ok := v.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	return nil
+}
+
+func stripTags(body map[string]any) {
+	meta, ok := body["metadata"].(map[string]any)
+	if !ok {
+		return
+	}
+	delete(meta, "tags")
+	if len(meta) == 0 {
+		delete(body, "metadata")
+	}
+}
+
+// mergeTags normalizes the three tag sources and keeps the first eight.
+func mergeTags(header string, body []string, keyTags []string) []string {
+	all := make([]string, 0, len(body)+len(keyTags)+2)
+	if header != "" {
+		all = append(all, strings.Split(header, ",")...)
+	}
+	all = append(all, body...)
+	all = append(all, keyTags...)
+	seen := map[string]bool{}
+	out := make([]string, 0, len(all))
+	for _, raw := range all {
+		tag := strings.TrimSpace(raw)
+		if tag == "" || len(tag) > 64 || seen[tag] || !validTag(tag) {
+			continue
+		}
+		seen[tag] = true
+		out = append(out, tag)
+		if len(out) == 8 {
+			break
+		}
+	}
+	return out
+}
+
+func validTag(t string) bool {
+	for _, c := range t {
+		switch {
+		case c >= 'A' && c <= 'Z', c >= 'a' && c <= 'z', c >= '0' && c <= '9':
+		case c == '_' || c == '.' || c == ':' || c == '/' || c == '-':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// estimateTokens is a coarse prompt estimate for admission control: four bytes
+// per token over the message payload.
+func estimateTokens(body map[string]any) int {
+	data := mustEncode(body)
+	return len(data) / 4
+}

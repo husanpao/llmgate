@@ -489,17 +489,20 @@ func TestUnimplementedAndUnknownEndpoints(t *testing.T) {
 	}
 
 	status, _, body = env.do(t, http.MethodPost, "/v1/chat/completions", map[string]any{"model": "x"})
-	if status != 501 {
-		t.Fatalf("v1 openai stub: %d %s", status, body)
+	if status != 401 {
+		t.Fatalf("v1 chat without key: %d %s", status, body)
 	}
-	v1 := decode(t, body)
-	e := v1["error"].(map[string]any)
-	if e["type"] != "api_error" || e["code"] != "not_implemented" {
+	e := decode(t, body)["error"].(map[string]any)
+	if e["type"] != "authentication_error" || e["message"] != "Missing API key" {
 		t.Fatalf("openai envelope: %s", body)
 	}
 	status, _, body = env.do(t, http.MethodPost, "/v1/messages", map[string]any{"model": "x"})
-	if status != 501 || decode(t, body)["type"] != "error" {
+	if status != 401 || decode(t, body)["type"] != "error" {
 		t.Fatalf("anthropic envelope: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPost, "/v1/embeddings", map[string]any{"model": "x"})
+	if status != 501 {
+		t.Fatalf("undocumented v1 endpoint must stay 501: %d %s", status, body)
 	}
 }
 

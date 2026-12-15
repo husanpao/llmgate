@@ -130,6 +130,7 @@ func run() error {
 		Exchange:    exchangeSvc,
 		Routes:      routeSvc,
 		Credentials: credentialSvc,
+		Keyring:     keyring,
 		Metrics:     registry,
 		Version:     buildinfo.Version,
 		Commit:      buildinfo.Commit,
