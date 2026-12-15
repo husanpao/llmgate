@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "invalid_request",
+      "message": "Invalid field: group_by: nope"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "usage_bad_group",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/usage?group_by=nope"
+  },
+  "status": 400
+}

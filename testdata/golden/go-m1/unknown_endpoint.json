@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "not_found",
+      "message": "Not found"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "unknown_endpoint",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/does-not-exist"
+  },
+  "status": 404
+}

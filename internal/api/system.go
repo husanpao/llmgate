@@ -1,6 +1,8 @@
 package api
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
 	"net"
 	"net/http"
 	"strings"
@@ -140,21 +142,52 @@ func parseLang(v string) string {
 }
 
 // Health implements GET /health.
+//
+// A store write failure is reported as degraded but keeps the 200 status: the
+// gateway still proxies requests, only logs and usage may be lost.
 func (a *API) Health(w http.ResponseWriter, _ *http.Request) {
 	if err := a.db.Ping(); err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "unavailable"})
 		return
+	}
+	if a.logs != nil {
+		if store, degraded := a.logs.Health(); degraded {
+			writeJSON(w, http.StatusOK, map[string]any{"status": "degraded", "store": store})
+			return
+		}
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(a.healthBody)
 }
 
-// Metrics is a placeholder until the metrics milestone.
-func (a *API) Metrics(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.WriteHeader(http.StatusNotImplemented)
-	_, _ = w.Write([]byte("metrics not implemented yet\n"))
+// Metrics implements GET /metrics (Prometheus text format). When metrics_token
+// is set the caller must present it as a bearer token; the comparison hashes both
+// sides so it is length independent.
+func (a *API) Metrics(w http.ResponseWriter, r *http.Request) {
+	token := a.cfg.Str("metrics_token")
+	if token != "" && !bearerEqual(r, token) {
+		w.Header().Set("WWW-Authenticate", "Bearer")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte("unauthorized\n"))
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+	if err := a.metrics.Render(w); err != nil {
+		a.log.Warn("rendering metrics failed", "error", err)
+	}
+}
+
+func bearerEqual(r *http.Request, token string) bool {
+	header := r.Header.Get("Authorization")
+	if !strings.HasPrefix(header, "Bearer ") {
+		return false
+	}
+	given := strings.TrimPrefix(header, "Bearer ")
+	want := sha256.Sum256([]byte(token))
+	got := sha256.Sum256([]byte(given))
+	return subtle.ConstantTimeCompare(got[:], want[:]) == 1
 }
 
 // V1NotImplemented answers proxied endpoints in the client protocol's error

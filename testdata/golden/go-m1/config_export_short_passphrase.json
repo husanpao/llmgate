@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "invalid_request",
+      "message": "Invalid field: passphrase"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "config_export_short_passphrase",
+  "request": {
+    "as": "admin",
+    "method": "POST",
+    "path": "/api/config/export"
+  },
+  "status": 400
+}

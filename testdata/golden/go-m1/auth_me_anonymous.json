@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "unauthorized",
+      "message": "Login required"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "auth_me_anonymous",
+  "request": {
+    "as": null,
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  "status": 401
+}

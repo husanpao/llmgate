@@ -1,0 +1,13 @@
+{
+  "body": "{\"auth_enabled\":true,\"created_at\":<epoch-ms>,\"enabled\":true,\"id\":\"<id>\",\"insecure_exposed\":false,\"role\":\"admin\",\"username\":\"admin\"}",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "auth_me_admin",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  "status": 200
+}

@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "invalid_request",
+      "message": "Not a LiteGate config file"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "config_import_invalid_format",
+  "request": {
+    "as": "admin",
+    "method": "POST",
+    "path": "/api/config/import"
+  },
+  "status": 400
+}

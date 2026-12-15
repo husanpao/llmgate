@@ -6,38 +6,50 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/husanpao/llmgate/internal/api/openapi"
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/config/exchange"
+	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/store"
+	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 )
 
 // Options configures the API.
 type Options struct {
-	Config  *config.Resolver
-	Store   *sqlite.DB
-	Auth    *auth.Service
-	Version string
-	Commit  string
-	Logger  *slog.Logger
+	Config   *config.Resolver
+	Store    *sqlite.DB
+	Auth     *auth.Service
+	Logs     *logs.Writer
+	Exchange *exchange.Exchange
+	Metrics  *metrics.Registry
+	Version  string
+	Commit   string
+	Logger   *slog.Logger
 }
 
 // API serves the management endpoints.
 type API struct {
-	cfg     *config.Resolver
-	db      *sqlite.DB
-	auth    *auth.Service
-	version string
-	commit  string
-	log     *slog.Logger
+	cfg      *config.Resolver
+	db       *sqlite.DB
+	auth     *auth.Service
+	logs     *logs.Writer
+	exchange *exchange.Exchange
+	metrics  *metrics.Registry
+	version  string
+	commit   string
+	log      *slog.Logger
 
 	// documented maps "METHOD segment-count" to path templates so the
 	// not-implemented check never scans the whole document per request.
@@ -61,10 +73,17 @@ func New(opts Options) *API {
 	if err != nil {
 		versionBody = []byte(`{"version":"unknown","commit":"dev"}`)
 	}
+	reg := opts.Metrics
+	if reg == nil {
+		reg = metrics.Default
+	}
 	return &API{
 		cfg:         opts.Config,
 		db:          opts.Store,
 		auth:        opts.Auth,
+		logs:        opts.Logs,
+		exchange:    opts.Exchange,
+		metrics:     reg,
 		version:     opts.Version,
 		commit:      opts.Commit,
 		log:         log,
@@ -171,17 +190,26 @@ func (a *API) readJSON(w http.ResponseWriter, r *http.Request) (map[string]any, 
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {
-	data, err := json.Marshal(body)
-	if err != nil {
+	buf := jsonBufPool.Get().(*bytes.Buffer)
+	buf.Reset()
+	defer jsonBufPool.Put(buf)
+	enc := json.NewEncoder(buf)
+	// The reference encoder emits <, > and & literally; escaping them would make
+	// log payloads differ byte for byte.
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(body); err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
 		_, _ = w.Write([]byte(`{"error":{"code":"internal_error","message":"Internal server error"}}`))
 		return
 	}
+	data := bytes.TrimRight(buf.Bytes(), "\n")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_, _ = w.Write(data)
 }
+
+var jsonBufPool = sync.Pool{New: func() any { return new(bytes.Buffer) }}
 
 func writeError(w http.ResponseWriter, status int, code, message string) {
 	writeJSON(w, status, map[string]any{
@@ -226,6 +254,15 @@ func describe(e *auth.Error) string {
 func badRequest(w http.ResponseWriter, message string) {
 	writeError(w, http.StatusBadRequest, "invalid_request", message)
 }
+
+// internal logs an unexpected failure and answers with the generic envelope.
+func (a *API) internal(w http.ResponseWriter, err error) {
+	a.log.Error("api request failed", "error", err)
+	writeError(w, http.StatusInternalServerError, "internal_error", "Internal server error")
+}
+
+// nowMS is the millisecond clock the API reports.
+func nowMS() int64 { return time.Now().UnixMilli() }
 
 func notFound(w http.ResponseWriter) {
 	writeError(w, http.StatusNotFound, "not_found", "Not found")

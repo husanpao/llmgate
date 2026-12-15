@@ -1,0 +1,24 @@
+{
+  "body": {
+    "catalog_sync": null,
+    "counts": {
+      "catalog_models": 0,
+      "credentials": 0,
+      "keys": 0,
+      "routes": 0
+    },
+    "hourly": [],
+    "usage_24h": {}
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "known_gap": "overview counts and usage depend on the instance contents",
+  "name": "overview",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/overview"
+  },
+  "status": 200
+}

@@ -1,0 +1,16 @@
+{
+  "body": {
+    "items": [],
+    "next_cursor": null
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "logs_window_empty",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/logs?from=1&to=2"
+  },
+  "status": 200
+}

@@ -128,18 +128,56 @@
       "as": "admin"
     },
     {
-      "name": "logs_list",
+      "name": "logs_window_empty",
       "method": "GET",
-      "path": "/api/logs?limit=1",
+      "path": "/api/logs?from=1&to=2",
+      "as": "admin"
+    },
+    {
+      "name": "sessions_window_empty",
+      "method": "GET",
+      "path": "/api/sessions?from=1&to=2",
+      "as": "admin"
+    },
+    {
+      "name": "usage_window_empty",
+      "method": "GET",
+      "path": "/api/usage?from=1&to=2",
+      "as": "admin"
+    },
+    {
+      "name": "usage_bad_group",
+      "method": "GET",
+      "path": "/api/usage?group_by=nope",
+      "as": "admin"
+    },
+    {
+      "name": "store_shape",
+      "method": "GET",
+      "path": "/api/store",
       "as": "admin",
-      "known_gap": "request log storage lands in M1"
+      "skip_body": true
+    },
+    {
+      "name": "config_export_short_passphrase",
+      "method": "POST",
+      "path": "/api/config/export",
+      "body": { "passphrase": "short" },
+      "as": "admin"
+    },
+    {
+      "name": "config_import_invalid_format",
+      "method": "POST",
+      "path": "/api/config/import",
+      "body": { "data": "not a config", "passphrase": "test-passphrase-123" },
+      "as": "admin"
     },
     {
       "name": "overview",
       "method": "GET",
       "path": "/api/overview",
       "as": "admin",
-      "known_gap": "usage aggregation lands in M1"
+      "known_gap": "overview counts and usage depend on the instance contents"
     },
     {
       "name": "v1_chat_without_key",
@@ -152,8 +190,7 @@
       "name": "metrics",
       "method": "GET",
       "path": "/metrics",
-      "skip_body": true,
-      "known_gap": "prometheus metrics land in M2"
+      "skip_body": true
     }
   ]
 }

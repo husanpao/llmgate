@@ -19,8 +19,11 @@ import (
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/buildinfo"
 	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/config/exchange"
+	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/platform/secret"
 	"github.com/husanpao/llmgate/internal/server"
+	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 )
 
@@ -66,7 +69,6 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("crypto: %w", err)
 	}
-	_ = keyring
 
 	db, err := sqlite.Open(filepath.Join(dataDir, "litegate.db"))
 	if err != nil {
@@ -74,6 +76,25 @@ func run() error {
 	}
 	defer func() { _ = db.Close() }()
 	cfg.AttachStore(db)
+
+	registry := metrics.New()
+	writer := logs.New(logs.Options{
+		DB:       db,
+		Registry: registry,
+		Logger:   logger,
+		Soft:     int(cfg.Int("store_queue_soft")),
+		Hard:     int(cfg.Int("store_queue_hard")),
+		RecordMessages: func() bool {
+			return cfg.Bool("record_messages")
+		},
+	})
+	defer func() {
+		if err := writer.Close(); err != nil {
+			logger.Error("closing the store writer failed", "error", err)
+		}
+	}()
+
+	exchangeSvc := exchange.New(db, keyring, cfg)
 
 	svc := auth.New(db,
 		auth.WithTTL(func() int64 { return cfg.Int("session_ttl_ms") }),
@@ -98,12 +119,15 @@ func run() error {
 	}
 
 	srv, err := server.New(server.Options{
-		Config:  cfg,
-		Store:   db,
-		Auth:    svc,
-		Version: buildinfo.Version,
-		Commit:  buildinfo.Commit,
-		Logger:  logger,
+		Config:   cfg,
+		Store:    db,
+		Auth:     svc,
+		Logs:     writer,
+		Exchange: exchangeSvc,
+		Metrics:  registry,
+		Version:  buildinfo.Version,
+		Commit:   buildinfo.Commit,
+		Logger:   logger,
 	})
 	if err != nil {
 		return err
@@ -112,6 +136,9 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	go writer.StartJanitor(ctx.Done(),
+		func() int64 { return cfg.Int("log_retention_days") },
+		func() int64 { return cfg.Int("usage_retention_days") })
 	go janitor(ctx, svc, logger)
 	return srv.Run(ctx)
 }

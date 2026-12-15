@@ -1,0 +1,20 @@
+{
+  "body": {
+    "default": 604800000,
+    "editable": true,
+    "key": "session_ttl_ms",
+    "restart": false,
+    "source": "default",
+    "value": 604800000
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "settings_unset",
+  "request": {
+    "as": "admin",
+    "method": "PUT",
+    "path": "/api/settings/session_ttl_ms"
+  },
+  "status": 200
+}

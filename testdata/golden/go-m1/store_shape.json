@@ -1,0 +1,12 @@
+{
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "store_shape",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/store"
+  },
+  "status": 200
+}

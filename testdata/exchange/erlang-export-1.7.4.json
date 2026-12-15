@@ -1,0 +1,22 @@
+{
+  "alert_channels": [],
+  "alert_rules": [],
+  "api_keys": [],
+  "budgets": [],
+  "check": "wRVmw2gS2BmbTkRKf1zYYel+AGUAeQCl2Nj5VJ76P5GYy5waKjvd8zQbVAwpI925bg==",
+  "credentials": [],
+  "exported_at": 1797343209230,
+  "format": "litegate-config",
+  "kdf": {
+    "alg": "pbkdf2-sha256",
+    "iter": 200000,
+    "salt": "AE8NgrgGL/X4iRywuUr1yg=="
+  },
+  "limits": [],
+  "middleware": [],
+  "model_overlays": [],
+  "routes": [],
+  "settings": [],
+  "users": [],
+  "version": 1
+}

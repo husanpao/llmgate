@@ -1,0 +1,16 @@
+{
+  "body": {
+    "items": [],
+    "next_cursor": null
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "sessions_window_empty",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/sessions?from=1&to=2"
+  },
+  "status": 200
+}

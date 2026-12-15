@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "invalid_credentials",
+      "message": "Invalid username or password"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "login_failure",
+  "request": {
+    "as": null,
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  "status": 401
+}

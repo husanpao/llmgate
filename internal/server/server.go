@@ -19,25 +19,30 @@ import (
 	"github.com/husanpao/llmgate/internal/api"
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/config/exchange"
+	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 	"github.com/husanpao/llmgate/internal/webui"
 )
 
 // Options are the server dependencies.
 type Options struct {
-	Config  *config.Resolver
-	Store   *sqlite.DB
-	Auth    *auth.Service
-	Version string
-	Commit  string
-	Logger  *slog.Logger
+	Config   *config.Resolver
+	Store    *sqlite.DB
+	Auth     *auth.Service
+	Logs     *logs.Writer
+	Exchange *exchange.Exchange
+	Metrics  *metrics.Registry
+	Version  string
+	Commit   string
+	Logger   *slog.Logger
 }
 
 // Server owns the listeners.
 type Server struct {
 	cfg  *config.Resolver
 	log  *slog.Logger
-	api  *api.API
 	main *http.Server
 	tls  *http.Server
 
@@ -56,14 +61,6 @@ func New(opts Options) (*Server, error) {
 	s := &Server{
 		cfg: opts.Config,
 		log: log,
-		api: api.New(api.Options{
-			Config:  opts.Config,
-			Store:   opts.Store,
-			Auth:    opts.Auth,
-			Version: opts.Version,
-			Commit:  opts.Commit,
-			Logger:  log,
-		}),
 	}
 	// idle_timeout must stay above the upstream timeout: a non-streaming
 	// request keeps the connection quiet while waiting for the upstream.
@@ -92,12 +89,15 @@ func Router(opts Options) http.Handler {
 
 func router(opts Options, log *slog.Logger) http.Handler {
 	a := api.New(api.Options{
-		Config:  opts.Config,
-		Store:   opts.Store,
-		Auth:    opts.Auth,
-		Version: opts.Version,
-		Commit:  opts.Commit,
-		Logger:  log,
+		Config:   opts.Config,
+		Store:    opts.Store,
+		Auth:     opts.Auth,
+		Logs:     opts.Logs,
+		Exchange: opts.Exchange,
+		Metrics:  opts.Metrics,
+		Version:  opts.Version,
+		Commit:   opts.Commit,
+		Logger:   log,
 	})
 	console := webui.Handler()
 
@@ -133,6 +133,16 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		r.Delete("/api/keys/{id}", a.DeleteKey)
 		r.Get("/api/settings", a.Settings)
 		r.Put("/api/settings/{key}", a.UpdateSetting)
+		r.Get("/api/logs", a.ListLogs)
+		r.Get("/api/logs/{id}", a.GetLog)
+		r.Get("/api/sessions", a.ListSessions)
+		r.Get("/api/sessions/{id}", a.GetSession)
+		r.Get("/api/usage", a.Usage)
+		r.Get("/api/overview", a.Overview)
+		r.Get("/api/store", a.StoreStatus)
+		r.Post("/api/store/cleanup", a.StoreCleanup)
+		r.Post("/api/config/export", a.ConfigExport)
+		r.Post("/api/config/import", a.ConfigImport)
 		r.HandleFunc("/api/*", a.NotImplemented)
 	})
 

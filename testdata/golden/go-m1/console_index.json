@@ -1,0 +1,13 @@
+{
+  "headers": {
+    "cache-control": "no-cache",
+    "content-type": "text/html; charset=utf-8"
+  },
+  "name": "console_index",
+  "request": {
+    "as": null,
+    "method": "GET",
+    "path": "/console/"
+  },
+  "status": 200
+}

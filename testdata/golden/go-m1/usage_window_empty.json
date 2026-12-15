@@ -1,0 +1,13 @@
+{
+  "body": [],
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "usage_window_empty",
+  "request": {
+    "as": "admin",
+    "method": "GET",
+    "path": "/api/usage?from=1&to=2"
+  },
+  "status": 200
+}

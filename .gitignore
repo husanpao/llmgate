@@ -10,3 +10,4 @@ internal/webui/static/assets/
 internal/webui/static/index.html
 internal/webui/static/favicon.svg
 .screenshots/
+__pycache__/

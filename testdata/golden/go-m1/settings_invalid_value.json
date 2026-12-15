@@ -1,0 +1,18 @@
+{
+  "body": {
+    "error": {
+      "code": "invalid_request",
+      "message": "Invalid field: value"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "name": "settings_invalid_value",
+  "request": {
+    "as": "admin",
+    "method": "PUT",
+    "path": "/api/settings/session_ttl_ms"
+  },
+  "status": 400
+}

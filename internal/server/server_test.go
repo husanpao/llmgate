@@ -14,6 +14,10 @@ import (
 
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/config/exchange"
+	"github.com/husanpao/llmgate/internal/obs/metrics"
+	"github.com/husanpao/llmgate/internal/platform/secret"
+	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
 	"github.com/husanpao/llmgate/internal/webui"
 )
@@ -43,13 +47,28 @@ func newTestEnv(t *testing.T, consoleAuth bool) *testEnv {
 	t.Cleanup(func() { _ = db.Close() })
 	cfg.AttachStore(db)
 	svc := auth.New(db, auth.WithTTL(func() int64 { return cfg.Int("session_ttl_ms") }))
+	keyring, err := secret.New(make([]byte, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := metrics.New()
+	writer := logs.New(logs.Options{
+		DB:       db,
+		Registry: registry,
+		Soft:     int(cfg.Int("store_queue_soft")),
+		Hard:     int(cfg.Int("store_queue_hard")),
+	})
+	t.Cleanup(func() { _ = writer.Close() })
 	handler := Router(Options{
-		Config:  cfg,
-		Store:   db,
-		Auth:    svc,
-		Version: "1.7.4",
-		Commit:  "dev",
-		Logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Config:   cfg,
+		Store:    db,
+		Auth:     svc,
+		Logs:     writer,
+		Exchange: exchange.New(db, keyring, cfg),
+		Metrics:  registry,
+		Version:  "1.7.4",
+		Commit:   "dev",
+		Logger:   slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
@@ -436,7 +455,7 @@ func TestConsoleAuthRequiresAdmin(t *testing.T) {
 func TestUnimplementedAndUnknownEndpoints(t *testing.T) {
 	env := newTestEnv(t, false)
 
-	status, _, body := env.do(t, http.MethodGet, "/api/logs", nil)
+	status, _, body := env.do(t, http.MethodGet, "/api/routes", nil)
 	if status != 501 || errCode(t, body) != "not_implemented" {
 		t.Fatalf("documented but unimplemented: %d %s", status, body)
 	}
