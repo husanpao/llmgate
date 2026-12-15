@@ -1,6 +1,6 @@
 # 覆盖矩阵：85 path / 108 operation
 
-数据源：`contracts/openapi.json`（Erlang 1.7.4 录制，85 path / 108 operation） + `golden/index.json`（97 例） + `collector/m2_admin_write.py`（29 步写链路）。
+数据源：`contracts/openapi.json`（Erlang 1.7.4 录制，85 path / 108 operation） + `golden/index.json`（97 例） + `golden/batches`（A-D 有序链路） + `collector/m2_admin_write.py`（29 步写链路）。
 
 口径：“已测”= 至少一条用例打到该 operation；“仅错误路径”= 只有 4xx 断言、没有 2xx 成功断言。
 
@@ -8,23 +8,23 @@
 
 | 口径 | 已测 | 待补 | known_gap | 合计 |
 |---|---|---|---|---|
-| operation | 49（golden 44 + 管理写 5） | 56 | 3 | 108 |
-| path | 44 | 39 | 2 | 85 |
+| operation | 67（golden 44 + batch 19 + 管理写 4） | 40 | 1 | 108 |
+| path | 58 | 27 | 0 | 85 |
 
 ## 分组
 
 | 分组 | operation | 已测 | 待补 | known_gap |
 |---|---|---|---|---|
-| 网关 | 11 | 9 | 0 | 2 |
-| Playground | 6 | 0 | 6 | 0 |
+| 网关 | 11 | 11 | 0 | 0 |
+| Playground | 6 | 6 | 0 | 0 |
 | 运维 | 4 | 4 | 0 | 0 |
-| 认证 | 4 | 1 | 3 | 0 |
+| 认证 | 4 | 4 | 0 | 0 |
 | 概览 | 1 | 1 | 0 | 0 |
 | 模型目录 | 8 | 2 | 5 | 1 |
-| 上游凭证 | 8 | 4 | 4 | 0 |
+| 上游凭证 | 8 | 5 | 3 | 0 |
 | 路由表 | 6 | 6 | 0 | 0 |
-| API Key | 4 | 1 | 3 | 0 |
-| 限额与预算 | 4 | 2 | 2 | 0 |
+| API Key | 4 | 3 | 1 | 0 |
+| 限额与预算 | 4 | 4 | 0 | 0 |
 | 日志与用量 | 5 | 3 | 2 | 0 |
 | 上游健康 | 7 | 3 | 4 | 0 |
 | 订阅套餐 | 2 | 1 | 1 | 0 |
@@ -32,7 +32,7 @@
 | 脱敏 | 7 | 2 | 5 | 0 |
 | 运行参数与存储 | 15 | 4 | 11 | 0 |
 | 配置备份 | 2 | 2 | 0 | 0 |
-| 用户 | 4 | 1 | 3 | 0 |
+| 用户 | 4 | 3 | 1 | 0 |
 
 ## 矩阵
 
@@ -44,19 +44,19 @@
 | 4 | POST | `/v1/responses` | 网关 | 已测-golden | error_auth_missing、error_missing_model、nonstream_float_echo |
 | 5 | POST | `/v1/embeddings` | 网关 | 已测-golden(仅错误路径) | embeddings_upstream_unsupported |
 | 6 | GET | `/v1/models` | 网关 | 已测-golden | list、list_auth_missing |
-| 7 | POST | `/v1/live` | 网关 | known_gap | WebRTC 媒体面 |
-| 8 | GET | `/v1/live/{callId}` | 网关 | known_gap | Sideband-WS 音频面 |
-| 9 | POST | `/api/playground/chat` | Playground | 待补 | B | OpenAI 格式代理，复用 chat 路由，断言 200/usage 与下游字段 |
-| 10 | POST | `/api/playground/messages` | Playground | 待补 | B | Anthropic 格式，断言 200 与 stop_reason |
-| 11 | POST | `/api/playground/responses` | Playground | 待补 | B | Responses 格式，断言 200 与 output |
+| 7 | POST | `/v1/live` | 网关 | 已测-batch(部分 known_gap) | a1_live_unauth、a2_live_json_content_type、a3_live_missing_session；媒体面 known_gap：WebRTC 媒体面 |
+| 8 | GET | `/v1/live/{callId}` | 网关 | 已测-batch(部分 known_gap) | a10_live_call_ws_upgrade、a8_live_call_unauth、a9_live_call_unknown；媒体面 known_gap：Sideband-WS 音频面 |
+| 9 | POST | `/api/playground/chat` | Playground | 已测-batch | b1_playground_chat、b7_playground_unauth、b8_playground_missing_model |
+| 10 | POST | `/api/playground/messages` | Playground | 已测-batch | b2_playground_messages |
+| 11 | POST | `/api/playground/responses` | Playground | 已测-batch | b3_playground_responses |
 | 12 | GET | `/health` | 运维 | 已测-golden | get |
 | 13 | GET | `/metrics` | 运维 | 已测-golden | get |
 | 14 | GET | `/api/openapi.json` | 运维 | 已测-golden | openapi |
 | 15 | GET | `/api/version` | 运维 | 已测-golden | version |
-| 16 | POST | `/api/auth/login` | 认证 | 待补 | C | 错误口令 401、成功 200 + cookie；当前仅被脚本隐式使用，无断言用例 |
-| 17 | POST | `/api/auth/logout` | 认证 | 待补 | C | 登出后旧 cookie 访问 /api/auth/me 得 401 |
+| 16 | POST | `/api/auth/login` | 认证 | 已测-batch | c10_login_temp、c14_login_new_pass、c1_login_bad |
+| 17 | POST | `/api/auth/logout` | 认证 | 已测-batch | c15_logout |
 | 18 | GET | `/api/auth/me` | 认证 | 已测-golden | auth_me、auth_me_unauth |
-| 19 | PUT | `/api/auth/password` | 认证 | 待补 | C | 改密后旧会话失效、新口令可登录、再改回 |
+| 19 | PUT | `/api/auth/password` | 认证 | 已测-batch | c12_change_password |
 | 20 | GET | `/api/overview` | 概览 | 已测-golden | overview |
 | 21 | GET | `/api/catalog/providers` | 模型目录 | 已测-golden | catalog_providers |
 | 22 | GET | `/api/catalog/models` | 模型目录 | 已测-golden | catalog_models |
@@ -67,8 +67,8 @@
 | 27 | POST | `/api/catalog/sync` | 模型目录 | known_gap | 依赖 models.dev 外网 |
 | 28 | POST | `/api/catalog/import` | 模型目录 | 待补 | F | 离线导入固定 api.json（替代 sync 内容验证）；坏格式 400 |
 | 29 | GET | `/api/credentials` | 上游凭证 | 已测-golden | credentials |
-| 30 | POST | `/api/credentials` | 上游凭证 | 已测-管理写 | m2_admin_write 29 步 |
-| 31 | POST | `/api/credentials/from-provider` | 上游凭证 | 待补 | D | 按目录供应商创建；缺 provider 400；未知 provider 404 |
+| 30 | POST | `/api/credentials` | 上游凭证 | 已测-batch | d1_cred_create、d7_cred_dup |
+| 31 | POST | `/api/credentials/from-provider` | 上游凭证 | 已测-batch | d6_cred_from_provider |
 | 32 | GET | `/api/credentials/{id}` | 上游凭证 | 待补 | D | 详情 Key 只回末 4 位；不存在 404 |
 | 33 | PUT | `/api/credentials/{id}` | 上游凭证 | 待补 | D | 只改 api_key 保持其余字段（golden 已确认真实字段名是 api_key）；不存在 404 |
 | 34 | DELETE | `/api/credentials/{id}` | 上游凭证 | 已测-管理写 | m2_admin_write 29 步 |
@@ -79,13 +79,13 @@
 | 39 | DELETE | `/api/routes/{name}` | 路由表 | 已测-管理写 | m2_admin_write 29 步 |
 | 40 | GET | `/api/routes/{name}/capabilities` | 路由表 | 已测-golden | route_capabilities |
 | 41 | GET | `/api/keys` | API Key | 已测-golden | keys |
-| 42 | POST | `/api/keys` | API Key | 待补 | D | 创建返回完整 Key 仅一次 + 重名 409 |
-| 43 | PUT | `/api/keys/{id}` | API Key | 待补 | D | 改名/限额/停用；不存在 404 |
+| 42 | POST | `/api/keys` | API Key | 已测-batch | d11_key_dup、d8_key_create |
+| 43 | PUT | `/api/keys/{id}` | API Key | 已测-batch | d10_key_put_missing |
 | 44 | DELETE | `/api/keys/{id}` | API Key | 待补 | D | 删除后 401；重复删除 404 |
 | 45 | GET | `/api/limits` | 限额与预算 | 已测-golden | limits |
-| 46 | PUT | `/api/limits` | 限额与预算 | 待补 | D | 三项全空即删除；非法值 400 |
+| 46 | PUT | `/api/limits` | 限额与预算 | 已测-batch | d12_limits_set、d14_limits_invalid |
 | 47 | GET | `/api/budgets` | 限额与预算 | 已测-golden | budgets |
-| 48 | PUT | `/api/budgets` | 限额与预算 | 待补 | D | 按 key/user/tag 三种 scope；max_usd 非法 400 |
+| 48 | PUT | `/api/budgets` | 限额与预算 | 已测-batch | d13_budgets_set、d15_budgets_invalid |
 | 49 | GET | `/api/logs` | 日志与用量 | 已测-golden | logs、logs_invalid_cursor、logs_page1 |
 | 50 | GET | `/api/logs/{id}` | 日志与用量 | 待补 | G | 详情含对话内容；未知 id 404 |
 | 51 | GET | `/api/sessions` | 日志与用量 | 已测-golden | sessions、sessions_page1 |
@@ -123,15 +123,15 @@
 | 83 | POST | `/api/config/export` | 配置备份 | 已测-golden(仅错误路径) | config_export_no_passphrase、config_export_short_passphrase |
 | 84 | POST | `/api/config/import` | 配置备份 | 已测-golden(仅错误路径) | config_import_bad_mode、config_import_invalid_format |
 | 85 | GET | `/api/users` | 用户 | 已测-golden | users |
-| 86 | POST | `/api/users` | 用户 | 待补 | C | 创建用户 + 重名 409 + 弱口令 400 |
-| 87 | PUT | `/api/users/{id}` | 用户 | 待补 | C | 改角色/改密；不存在 404 |
+| 86 | POST | `/api/users` | 用户 | 已测-batch | c4_user_create、c5_user_dup |
+| 87 | PUT | `/api/users/{id}` | 用户 | 已测-batch | c17_user_put_missing |
 | 88 | DELETE | `/api/users/{id}` | 用户 | 待补 | C | 删除后列表消失；删自己/最后一个 admin 的拒绝路径 |
 | 89 | POST | `/v1/images/generations` | 网关 | 已测-golden(仅错误路径) | images_upstream_unsupported |
 | 90 | POST | `/v1/audio/speech` | 网关 | 已测-golden(仅错误路径) | speech_upstream_unsupported |
 | 91 | POST | `/v1/systemone` | 网关 | 已测-golden(仅错误路径) | systemone_upstream_unsupported |
-| 92 | POST | `/api/playground/images` | Playground | 待补 | B | 图片生成，断言 200 或上游不支持 404（契约同 /v1/images/generations） |
-| 93 | POST | `/api/playground/speech` | Playground | 待补 | B | 语音合成，断言 audio 字节流 content-type |
-| 94 | POST | `/api/playground/systemone` | Playground | 待补 | B | 结构化决策，断言 200 与 decision 字段 |
+| 92 | POST | `/api/playground/images` | Playground | 已测-batch | b4_playground_images |
+| 93 | POST | `/api/playground/speech` | Playground | 已测-batch | b5_playground_speech |
+| 94 | POST | `/api/playground/systemone` | Playground | 已测-batch | b6_playground_systemone |
 | 95 | POST | `/api/otlp/test` | 运行参数与存储 | 待补 | F | 本地 mock collector 收 span；未配 endpoint 400 |
 | 96 | POST | `/api/otlp/test-metric` | 运行参数与存储 | 待补 | F | 本地 mock collector 收 metric；未配 endpoint 400 |
 | 97 | GET | `/api/balances` | 上游凭证 | 已测-golden | balances |
@@ -170,10 +170,8 @@
 
 | 批次 | 主题 | 用例数 |
 |---|---|---|
-| A | `/v1/live` 握手 / 鉴权 / 错误（known_gap 的替代用例） | 2 端点 × 4 例 |
-| B | Playground 6 条 | 6 |
-| C | 认证 / 用户 CRUD | 6 |
-| D | 凭证 / Key / 限额 / 预算 CRUD | 8 |
+| C | 认证 / 用户 CRUD | 1 |
+| D | 凭证 / Key / 限额 / 预算 CRUD | 3 |
 | E | 告警 / 脱敏 | 12 |
 | F | 目录 / settings / 备份 / store / middleware / otlp | 16 |
 | G | 健康 / 套餐 / 余额 / unfit / live-stream / 日志详情 | 8 |

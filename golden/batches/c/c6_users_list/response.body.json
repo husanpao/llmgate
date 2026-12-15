@@ -1,0 +1,18 @@
+[
+  {
+    "budget": null,
+    "created_at": 1797339436854,
+    "enabled": true,
+    "id": "user_06H7KHTPN69JQYVT71R9X445ZM",
+    "role": "admin",
+    "username": "admin"
+  },
+  {
+    "budget": null,
+    "created_at": 1797352019507,
+    "enabled": true,
+    "id": "user_06H7N1TNQTTV8YQBQ7DC1QEADC",
+    "role": "user",
+    "username": "golden-tmp-user"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "batch": "c",
+  "step": "c10_login_temp",
+  "method": "POST",
+  "path_tpl": "/api/auth/login",
+  "auth": "none",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.token": "str",
+    "$.user": "object",
+    "$.user.created_at": "int",
+    "$.user.enabled": "bool",
+    "$.user.id": "str",
+    "$.user.role": "str",
+    "$.user.username": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "token",
+      "user"
+    ],
+    "scalar_types": {
+      "token": "str"
+    },
+    "array_keys": [],
+    "object_keys": [
+      "user"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

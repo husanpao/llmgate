@@ -1,0 +1,10 @@
+{
+  "step": "d3_cred_rotate_key",
+  "method": "PUT",
+  "path_tpl": "/api/credentials/{cred_id}",
+  "path": "/api/credentials/cred_06H7N1YFE1RVYJDGESNFYWKDER",
+  "auth": "admin",
+  "body": {
+    "api_key": "sk-golden-tmp-rotated"
+  }
+}

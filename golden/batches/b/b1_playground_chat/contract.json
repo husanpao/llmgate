@@ -1,0 +1,67 @@
+{
+  "batch": "b",
+  "step": "b1_playground_chat",
+  "method": "POST",
+  "path_tpl": "/api/playground/chat",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.choices": "array",
+    "$.choices[]": "object",
+    "$.choices[].finish_reason": "str",
+    "$.choices[].index": "int",
+    "$.choices[].logprobs": "null",
+    "$.choices[].message": "object",
+    "$.choices[].message.content": "str",
+    "$.choices[].message.reasoning_content": "str",
+    "$.choices[].message.refusal": "null",
+    "$.choices[].message.role": "str",
+    "$.created": "int",
+    "$.id": "str",
+    "$.model": "str",
+    "$.object": "str",
+    "$.system_fingerprint": "null",
+    "$.usage": "object",
+    "$.usage.completion_tokens": "int",
+    "$.usage.completion_tokens_details": "object",
+    "$.usage.completion_tokens_details.reasoning_tokens": "int",
+    "$.usage.prompt_tokens": "int",
+    "$.usage.prompt_tokens_details": "object",
+    "$.usage.prompt_tokens_details.cached_tokens": "int",
+    "$.usage.total_tokens": "int"
+  },
+  "envelope": {
+    "root_keys": [
+      "choices",
+      "created",
+      "id",
+      "model",
+      "object",
+      "system_fingerprint",
+      "usage"
+    ],
+    "scalar_types": {
+      "id": "str",
+      "object": "str",
+      "created": "int",
+      "model": "str",
+      "system_fingerprint": "null"
+    },
+    "array_keys": [
+      "choices"
+    ],
+    "object_keys": [
+      "usage"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

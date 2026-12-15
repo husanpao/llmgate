@@ -1,0 +1,17 @@
+{
+  "step": "b6_playground_systemone",
+  "method": "POST",
+  "path_tpl": "/api/playground/systemone",
+  "path": "/api/playground/systemone",
+  "auth": "admin",
+  "body": {
+    "model": "qwen4-35b-a3b",
+    "state": "order paid 24h ago",
+    "questions": {
+      "escalate": {
+        "type": "noul",
+        "instructions": "notify on-call?"
+      }
+    }
+  }
+}

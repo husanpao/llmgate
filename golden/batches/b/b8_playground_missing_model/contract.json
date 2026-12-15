@@ -1,0 +1,39 @@
+{
+  "batch": "b",
+  "step": "b8_playground_missing_model",
+  "method": "POST",
+  "path_tpl": "/api/playground/chat",
+  "auth": "admin",
+  "status": 400,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": {
+    "code": null,
+    "type": "invalid_request_error",
+    "message": "Missing field: model"
+  },
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "null",
+    "$.error.message": "str",
+    "$.error.param": "null",
+    "$.error.type": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "error"
+    ],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": [
+      "error"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

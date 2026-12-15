@@ -1,0 +1,8 @@
+{
+  "step": "a10_live_call_ws_upgrade",
+  "method": "GET",
+  "path_tpl": "/v1/live/golden-tmp-nope",
+  "path": "/v1/live/golden-tmp-nope",
+  "auth": "gateway",
+  "body": null
+}

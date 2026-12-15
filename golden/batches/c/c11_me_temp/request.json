@@ -1,0 +1,8 @@
+{
+  "step": "c11_me_temp",
+  "method": "GET",
+  "path_tpl": "/api/auth/me",
+  "path": "/api/auth/me",
+  "auth": "var",
+  "body": null
+}

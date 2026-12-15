@@ -1,0 +1,8 @@
+{
+  "step": "d20_cred_delete_again",
+  "method": "DELETE",
+  "path_tpl": "/api/credentials/{cred_id}",
+  "path": "/api/credentials/cred_06H7N1YFE1RVYJDGESNFYWKDER",
+  "auth": "admin",
+  "body": null
+}

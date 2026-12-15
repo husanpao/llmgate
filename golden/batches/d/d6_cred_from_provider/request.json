@@ -1,0 +1,12 @@
+{
+  "step": "d6_cred_from_provider",
+  "method": "POST",
+  "path_tpl": "/api/credentials/from-provider",
+  "path": "/api/credentials/from-provider",
+  "auth": "admin",
+  "body": {
+    "provider": "zhipuai",
+    "api_key": "sk-golden-tmp-prov",
+    "name": "golden-tmp-cred-prov"
+  }
+}

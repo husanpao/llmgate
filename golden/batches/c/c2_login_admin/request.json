@@ -1,0 +1,11 @@
+{
+  "step": "c2_login_admin",
+  "method": "POST",
+  "path_tpl": "/api/auth/login",
+  "path": "/api/auth/login",
+  "auth": "none",
+  "body": {
+    "username": "admin",
+    "password": "<ADMIN_PASS>"
+  }
+}

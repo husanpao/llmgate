@@ -1,0 +1,11 @@
+{
+  "step": "c14_login_new_pass",
+  "method": "POST",
+  "path_tpl": "/api/auth/login",
+  "path": "/api/auth/login",
+  "auth": "none",
+  "body": {
+    "username": "golden-tmp-user",
+    "password": "golden-tmp-pass-2"
+  }
+}

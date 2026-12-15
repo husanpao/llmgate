@@ -1,0 +1,10 @@
+{
+  "max_parallel": 2,
+  "rpm": 60,
+  "scope": {
+    "key_id": "<ID>",
+    "type": "key"
+  },
+  "tpm": 60000,
+  "updated_at": 0
+}

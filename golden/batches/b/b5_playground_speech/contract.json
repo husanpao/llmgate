@@ -1,0 +1,39 @@
+{
+  "batch": "b",
+  "step": "b5_playground_speech",
+  "method": "POST",
+  "path_tpl": "/api/playground/speech",
+  "auth": "admin",
+  "status": 404,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": {
+    "code": 404,
+    "type": "not_found_error",
+    "message": "upstream: no route for POST /v1/audio/speech (HTTP 404, code 404)"
+  },
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "int",
+    "$.error.message": "str",
+    "$.error.param": "null",
+    "$.error.type": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "error"
+    ],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": [
+      "error"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

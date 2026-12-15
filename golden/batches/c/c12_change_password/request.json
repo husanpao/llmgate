@@ -1,0 +1,10 @@
+{
+  "step": "c12_change_password",
+  "method": "PUT",
+  "path_tpl": "/api/auth/password",
+  "path": "/api/auth/password",
+  "auth": "var",
+  "body": {
+    "password": "golden-tmp-pass-2"
+  }
+}

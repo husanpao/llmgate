@@ -1,0 +1,31 @@
+{
+  "batch": "d",
+  "step": "d17_key_delete_again",
+  "method": "DELETE",
+  "path_tpl": "/api/keys/{key_id}",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.ok": "bool"
+  },
+  "envelope": {
+    "root_keys": [
+      "ok"
+    ],
+    "scalar_types": {
+      "ok": "bool"
+    },
+    "array_keys": [],
+    "object_keys": []
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

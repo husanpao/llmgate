@@ -1,0 +1,11 @@
+{
+  "step": "c1_login_bad",
+  "method": "POST",
+  "path_tpl": "/api/auth/login",
+  "path": "/api/auth/login",
+  "auth": "none",
+  "body": {
+    "username": "admin",
+    "password": "golden-tmp-wrong"
+  }
+}

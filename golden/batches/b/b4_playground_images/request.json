@@ -1,0 +1,13 @@
+{
+  "step": "b4_playground_images",
+  "method": "POST",
+  "path_tpl": "/api/playground/images",
+  "path": "/api/playground/images",
+  "auth": "admin",
+  "body": {
+    "model": "qwen4-35b-a3b",
+    "prompt": "a cat",
+    "n": 1,
+    "size": "1024x1024"
+  }
+}

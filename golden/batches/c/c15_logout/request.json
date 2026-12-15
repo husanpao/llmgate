@@ -1,0 +1,8 @@
+{
+  "step": "c15_logout",
+  "method": "POST",
+  "path_tpl": "/api/auth/logout",
+  "path": "/api/auth/logout",
+  "auth": "var",
+  "body": null
+}

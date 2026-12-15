@@ -1,0 +1,62 @@
+{
+  "batch": "b",
+  "step": "b2_playground_messages",
+  "method": "POST",
+  "path_tpl": "/api/playground/messages",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.content": "array",
+    "$.content[]": "object",
+    "$.content[].signature": "str",
+    "$.content[].thinking": "str",
+    "$.content[].type": "str",
+    "$.content[].text": "str",
+    "$.id": "str",
+    "$.model": "str",
+    "$.role": "str",
+    "$.stop_reason": "str",
+    "$.stop_sequence": "null",
+    "$.type": "str",
+    "$.usage": "object",
+    "$.usage.cache_read_input_tokens": "int",
+    "$.usage.input_tokens": "int",
+    "$.usage.output_tokens": "int"
+  },
+  "envelope": {
+    "root_keys": [
+      "content",
+      "id",
+      "model",
+      "role",
+      "stop_reason",
+      "stop_sequence",
+      "type",
+      "usage"
+    ],
+    "scalar_types": {
+      "id": "str",
+      "type": "str",
+      "role": "str",
+      "model": "str",
+      "stop_reason": "str",
+      "stop_sequence": "null"
+    },
+    "array_keys": [
+      "content"
+    ],
+    "object_keys": [
+      "usage"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

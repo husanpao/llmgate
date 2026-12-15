@@ -1,0 +1,28 @@
+{
+  "batch": "c",
+  "step": "c6_users_list",
+  "method": "GET",
+  "path_tpl": "/api/users",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "array",
+    "$[]": "object",
+    "$[].budget": "null",
+    "$[].created_at": "int",
+    "$[].enabled": "bool",
+    "$[].id": "str",
+    "$[].role": "str",
+    "$[].username": "str"
+  },
+  "envelope": {},
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

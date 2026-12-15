@@ -1,0 +1,37 @@
+{
+  "batch": "c",
+  "step": "c5_user_dup",
+  "method": "POST",
+  "path_tpl": "/api/users",
+  "auth": "admin",
+  "status": 400,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": {
+    "code": "invalid_request",
+    "type": null,
+    "message": "Already exists"
+  },
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "str",
+    "$.error.message": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "error"
+    ],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": [
+      "error"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

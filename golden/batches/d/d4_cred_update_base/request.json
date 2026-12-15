@@ -1,0 +1,10 @@
+{
+  "step": "d4_cred_update_base",
+  "method": "PUT",
+  "path_tpl": "/api/credentials/{cred_id}",
+  "path": "/api/credentials/cred_06H7N1YFE1RVYJDGESNFYWKDER",
+  "auth": "admin",
+  "body": {
+    "base_url": "http://127.0.0.1:9/v1"
+  }
+}

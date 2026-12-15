@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": null,
+    "message": "Missing multipart field: session",
+    "param": null,
+    "type": "invalid_request_error"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "batch": "c",
+  "step": "c7_user_disable",
+  "method": "PUT",
+  "path_tpl": "/api/users/{user_id}",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.created_at": "int",
+    "$.enabled": "bool",
+    "$.id": "str",
+    "$.role": "str",
+    "$.username": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "created_at",
+      "enabled",
+      "id",
+      "role",
+      "username"
+    ],
+    "scalar_types": {
+      "created_at": "int",
+      "enabled": "bool",
+      "id": "str",
+      "role": "str",
+      "username": "str"
+    },
+    "array_keys": [],
+    "object_keys": []
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

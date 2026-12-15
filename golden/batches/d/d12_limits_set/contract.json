@@ -1,0 +1,46 @@
+{
+  "batch": "d",
+  "step": "d12_limits_set",
+  "method": "PUT",
+  "path_tpl": "/api/limits",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "shape",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.max_parallel": "int",
+    "$.rpm": "int",
+    "$.scope": "object",
+    "$.scope.key_id": "str",
+    "$.scope.type": "str",
+    "$.tpm": "int",
+    "$.updated_at": "int"
+  },
+  "envelope": {
+    "root_keys": [
+      "max_parallel",
+      "rpm",
+      "scope",
+      "tpm",
+      "updated_at"
+    ],
+    "scalar_types": {
+      "max_parallel": "int",
+      "rpm": "int",
+      "tpm": "int",
+      "updated_at": "int"
+    },
+    "array_keys": [],
+    "object_keys": [
+      "scope"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "step": "a6_live_unknown_model",
+  "method": "POST",
+  "path_tpl": "/v1/live",
+  "path": "/v1/live",
+  "auth": "gateway",
+  "multipart": {
+    "sdp": "v=0",
+    "session": "{\"model\":\"golden-tmp-no-route\"}"
+  }
+}

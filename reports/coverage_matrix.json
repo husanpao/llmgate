@@ -120,8 +120,8 @@
       "path": "/v1/live",
       "tag": "网关",
       "summary": "OpenAI Realtime WebRTC call",
-      "status": "known_gap",
-      "note": "WebRTC 媒体面",
+      "status": "已测-batch(部分 known_gap)",
+      "note": "a1_live_unauth、a2_live_json_content_type、a3_live_missing_session；媒体面 known_gap：WebRTC 媒体面",
       "case_ids": []
     },
     {
@@ -129,8 +129,8 @@
       "path": "/v1/live/{callId}",
       "tag": "网关",
       "summary": "OpenAI Realtime sideband WebSocket",
-      "status": "known_gap",
-      "note": "Sideband-WS 音频面",
+      "status": "已测-batch(部分 known_gap)",
+      "note": "a10_live_call_ws_upgrade、a8_live_call_unauth、a9_live_call_unknown；媒体面 known_gap：Sideband-WS 音频面",
       "case_ids": []
     },
     {
@@ -138,8 +138,8 @@
       "path": "/api/playground/chat",
       "tag": "Playground",
       "summary": "Chat Completions 格式",
-      "status": "待补",
-      "note": "B | OpenAI 格式代理，复用 chat 路由，断言 200/usage 与下游字段",
+      "status": "已测-batch",
+      "note": "b1_playground_chat、b7_playground_unauth、b8_playground_missing_model",
       "case_ids": []
     },
     {
@@ -147,8 +147,8 @@
       "path": "/api/playground/messages",
       "tag": "Playground",
       "summary": "Messages 格式",
-      "status": "待补",
-      "note": "B | Anthropic 格式，断言 200 与 stop_reason",
+      "status": "已测-batch",
+      "note": "b2_playground_messages",
       "case_ids": []
     },
     {
@@ -156,8 +156,8 @@
       "path": "/api/playground/responses",
       "tag": "Playground",
       "summary": "Responses 格式",
-      "status": "待补",
-      "note": "B | Responses 格式，断言 200 与 output",
+      "status": "已测-batch",
+      "note": "b3_playground_responses",
       "case_ids": []
     },
     {
@@ -209,8 +209,8 @@
       "path": "/api/auth/login",
       "tag": "认证",
       "summary": "登录（console_auth = true 时）",
-      "status": "待补",
-      "note": "C | 错误口令 401、成功 200 + cookie；当前仅被脚本隐式使用，无断言用例",
+      "status": "已测-batch",
+      "note": "c10_login_temp、c14_login_new_pass、c1_login_bad",
       "case_ids": []
     },
     {
@@ -218,8 +218,8 @@
       "path": "/api/auth/logout",
       "tag": "认证",
       "summary": "退出登录",
-      "status": "待补",
-      "note": "C | 登出后旧 cookie 访问 /api/auth/me 得 401",
+      "status": "已测-batch",
+      "note": "c15_logout",
       "case_ids": []
     },
     {
@@ -239,8 +239,8 @@
       "path": "/api/auth/password",
       "tag": "认证",
       "summary": "修改自己的密码",
-      "status": "待补",
-      "note": "C | 改密后旧会话失效、新口令可登录、再改回",
+      "status": "已测-batch",
+      "note": "c12_change_password",
       "case_ids": []
     },
     {
@@ -346,8 +346,8 @@
       "path": "/api/credentials",
       "tag": "上游凭证",
       "summary": "创建凭证",
-      "status": "已测-管理写",
-      "note": "m2_admin_write 29 步",
+      "status": "已测-batch",
+      "note": "d1_cred_create、d7_cred_dup",
       "case_ids": []
     },
     {
@@ -355,8 +355,8 @@
       "path": "/api/credentials/from-provider",
       "tag": "上游凭证",
       "summary": "由目录供应商一键创建",
-      "status": "待补",
-      "note": "D | 按目录供应商创建；缺 provider 400；未知 provider 404",
+      "status": "已测-batch",
+      "note": "d6_cred_from_provider",
       "case_ids": []
     },
     {
@@ -462,8 +462,8 @@
       "path": "/api/keys",
       "tag": "API Key",
       "summary": "创建网关 Key（完整 Key 只在响应中返回一次）",
-      "status": "待补",
-      "note": "D | 创建返回完整 Key 仅一次 + 重名 409",
+      "status": "已测-batch",
+      "note": "d11_key_dup、d8_key_create",
       "case_ids": []
     },
     {
@@ -471,8 +471,8 @@
       "path": "/api/keys/{id}",
       "tag": "API Key",
       "summary": "更新 Key",
-      "status": "待补",
-      "note": "D | 改名/限额/停用；不存在 404",
+      "status": "已测-batch",
+      "note": "d10_key_put_missing",
       "case_ids": []
     },
     {
@@ -500,8 +500,8 @@
       "path": "/api/limits",
       "tag": "限额与预算",
       "summary": "设置限额（三项全空即删除）",
-      "status": "待补",
-      "note": "D | 三项全空即删除；非法值 400",
+      "status": "已测-batch",
+      "note": "d12_limits_set、d14_limits_invalid",
       "case_ids": []
     },
     {
@@ -520,8 +520,8 @@
       "path": "/api/budgets",
       "tag": "限额与预算",
       "summary": "设置预算（scope.type：key | user | tag；max_usd: null 删除）",
-      "status": "待补",
-      "note": "D | 按 key/user/tag 三种 scope；max_usd 非法 400",
+      "status": "已测-batch",
+      "note": "d13_budgets_set、d15_budgets_invalid",
       "case_ids": []
     },
     {
@@ -899,8 +899,8 @@
       "path": "/api/users",
       "tag": "用户",
       "summary": "创建用户",
-      "status": "待补",
-      "note": "C | 创建用户 + 重名 409 + 弱口令 400",
+      "status": "已测-batch",
+      "note": "c4_user_create、c5_user_dup",
       "case_ids": []
     },
     {
@@ -908,8 +908,8 @@
       "path": "/api/users/{id}",
       "tag": "用户",
       "summary": "更新用户",
-      "status": "待补",
-      "note": "C | 改角色/改密；不存在 404",
+      "status": "已测-batch",
+      "note": "c17_user_put_missing",
       "case_ids": []
     },
     {
@@ -959,8 +959,8 @@
       "path": "/api/playground/images",
       "tag": "Playground",
       "summary": "图片生成",
-      "status": "待补",
-      "note": "B | 图片生成，断言 200 或上游不支持 404（契约同 /v1/images/generations）",
+      "status": "已测-batch",
+      "note": "b4_playground_images",
       "case_ids": []
     },
     {
@@ -968,8 +968,8 @@
       "path": "/api/playground/speech",
       "tag": "Playground",
       "summary": "语音合成（返回音频）",
-      "status": "待补",
-      "note": "B | 语音合成，断言 audio 字节流 content-type",
+      "status": "已测-batch",
+      "note": "b5_playground_speech",
       "case_ids": []
     },
     {
@@ -977,8 +977,8 @@
       "path": "/api/playground/systemone",
       "tag": "Playground",
       "summary": "结构化决策（System One）",
-      "status": "待补",
-      "note": "B | 结构化决策，断言 200 与 decision 字段",
+      "status": "已测-batch",
+      "note": "b6_playground_systemone",
       "case_ids": []
     },
     {
@@ -1123,19 +1123,19 @@
     "/v1/responses": "已测",
     "/v1/embeddings": "已测(仅错误)",
     "/v1/models": "已测",
-    "/v1/live": "known_gap",
-    "/v1/live/{callId}": "known_gap",
-    "/api/playground/chat": "待补",
-    "/api/playground/messages": "待补",
-    "/api/playground/responses": "待补",
+    "/v1/live": "已测",
+    "/v1/live/{callId}": "已测",
+    "/api/playground/chat": "已测",
+    "/api/playground/messages": "已测",
+    "/api/playground/responses": "已测",
     "/health": "已测",
     "/metrics": "已测",
     "/api/openapi.json": "已测",
     "/api/version": "已测",
-    "/api/auth/login": "待补",
-    "/api/auth/logout": "待补",
+    "/api/auth/login": "已测",
+    "/api/auth/logout": "已测",
     "/api/auth/me": "已测",
-    "/api/auth/password": "待补",
+    "/api/auth/password": "已测",
     "/api/overview": "已测",
     "/api/catalog/providers": "已测",
     "/api/catalog/models": "已测",
@@ -1143,13 +1143,13 @@
     "/api/catalog/sync": "待补",
     "/api/catalog/import": "待补",
     "/api/credentials": "已测",
-    "/api/credentials/from-provider": "待补",
+    "/api/credentials/from-provider": "已测",
     "/api/credentials/{id}": "待补",
     "/api/routes": "已测",
     "/api/routes/{name}": "已测",
     "/api/routes/{name}/capabilities": "已测",
     "/api/keys": "已测",
-    "/api/keys/{id}": "待补",
+    "/api/keys/{id}": "已测",
     "/api/limits": "已测",
     "/api/budgets": "已测",
     "/api/logs": "已测",
@@ -1183,13 +1183,13 @@
     "/api/config/export": "已测(仅错误)",
     "/api/config/import": "已测(仅错误)",
     "/api/users": "已测",
-    "/api/users/{id}": "待补",
+    "/api/users/{id}": "已测",
     "/v1/images/generations": "已测(仅错误)",
     "/v1/audio/speech": "已测(仅错误)",
     "/v1/systemone": "已测(仅错误)",
-    "/api/playground/images": "待补",
-    "/api/playground/speech": "待补",
-    "/api/playground/systemone": "待补",
+    "/api/playground/images": "已测",
+    "/api/playground/speech": "已测",
+    "/api/playground/systemone": "已测",
     "/api/otlp/test": "待补",
     "/api/otlp/test-metric": "待补",
     "/api/balances": "已测",
@@ -1207,15 +1207,16 @@
     "ops": {
       "已测-golden": 38,
       "已测-golden(仅错误路径)": 6,
-      "known_gap": 3,
-      "待补": 56,
-      "已测-管理写": 5
+      "已测-batch(部分 known_gap)": 2,
+      "已测-batch": 17,
+      "待补": 40,
+      "known_gap": 1,
+      "已测-管理写": 4
     },
     "paths": {
-      "已测": 38,
+      "已测": 52,
       "已测(仅错误)": 6,
-      "known_gap": 2,
-      "待补": 39
+      "待补": 27
     }
   }
 }

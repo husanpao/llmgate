@@ -1,0 +1,8 @@
+{
+  "step": "c6_users_list",
+  "method": "GET",
+  "path_tpl": "/api/users",
+  "path": "/api/users",
+  "auth": "admin",
+  "body": null
+}

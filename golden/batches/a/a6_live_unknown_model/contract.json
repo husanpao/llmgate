@@ -1,0 +1,39 @@
+{
+  "batch": "a",
+  "step": "a6_live_unknown_model",
+  "method": "POST",
+  "path_tpl": "/v1/live",
+  "auth": "gateway",
+  "status": 404,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": {
+    "code": null,
+    "type": "invalid_request_error",
+    "message": "The model `golden-tmp-no-route` does not exist"
+  },
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "null",
+    "$.error.message": "str",
+    "$.error.param": "null",
+    "$.error.type": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "error"
+    ],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": [
+      "error"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

@@ -1,0 +1,516 @@
+{
+  "generated_at_ms": 1797352099355,
+  "base_url": "https://litegate.showserver.icu",
+  "batches": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "steps": [
+    {
+      "step": "a1_live_unauth",
+      "status": 401,
+      "expect": 401,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a2_live_json_content_type",
+      "status": 400,
+      "expect": 400,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a3_live_missing_session",
+      "status": 400,
+      "expect": 400,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a4_live_bad_session_json",
+      "status": 400,
+      "expect": 400,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a5_live_session_missing_model",
+      "status": 400,
+      "expect": 400,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a6_live_unknown_model",
+      "status": 404,
+      "expect": 404,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a7_live_bad_sdp",
+      "status": 500,
+      "expect": null,
+      "mode": "binary",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a8_live_call_unauth",
+      "status": 401,
+      "expect": 401,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a9_live_call_unknown",
+      "status": 404,
+      "expect": 404,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "a10_live_call_ws_upgrade",
+      "status": 404,
+      "expect": 404,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "b1_playground_chat",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "b2_playground_messages",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "b3_playground_responses",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "b4_playground_images",
+      "status": 404,
+      "expect": 404,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "b5_playground_speech",
+      "status": 404,
+      "expect": 404,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "b6_playground_systemone",
+      "status": 404,
+      "expect": 404,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "b7_playground_unauth",
+      "status": 401,
+      "expect": 401,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "b8_playground_missing_model",
+      "status": 400,
+      "expect": 400,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c1_login_bad",
+      "status": 401,
+      "expect": 401,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c2_login_admin",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c3_me_admin",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c4_user_create",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c5_user_dup",
+      "status": 400,
+      "expect": null,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c6_users_list",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c7_user_disable",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c8_login_disabled",
+      "status": 401,
+      "expect": null,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c9_user_enable",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c10_login_temp",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c11_me_temp",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c12_change_password",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c13_me_old_token",
+      "status": 401,
+      "expect": 401,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c14_login_new_pass",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c15_logout",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c16_me_after_logout",
+      "status": 401,
+      "expect": 401,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c17_user_put_missing",
+      "status": 404,
+      "expect": 404,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c18_user_delete",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c19_user_delete_again",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "c20_users_list_clean",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d1_cred_create",
+      "status": 200,
+      "expect": 200,
+      "mode": "shape",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d2_cred_get",
+      "status": 200,
+      "expect": 200,
+      "mode": "shape",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d3_cred_rotate_key",
+      "status": 200,
+      "expect": 200,
+      "mode": "shape",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d4_cred_update_base",
+      "status": 200,
+      "expect": 200,
+      "mode": "shape",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d6_cred_from_provider",
+      "status": 200,
+      "expect": null,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d7_cred_dup",
+      "status": 200,
+      "expect": null,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d8_key_create",
+      "status": 200,
+      "expect": 200,
+      "mode": "shape",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d9_key_disable",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d10_key_put_missing",
+      "status": 404,
+      "expect": 404,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d11_key_dup",
+      "status": 200,
+      "expect": null,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d12_limits_set",
+      "status": 200,
+      "expect": 200,
+      "mode": "shape",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d13_budgets_set",
+      "status": 200,
+      "expect": 200,
+      "mode": "shape",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d14_limits_invalid",
+      "status": 400,
+      "expect": 400,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d15_budgets_invalid",
+      "status": 400,
+      "expect": 400,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d16_key_delete",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d17_key_delete_again",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d19_cred_delete",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    },
+    {
+      "step": "d20_cred_delete_again",
+      "status": 200,
+      "expect": 200,
+      "mode": "strict",
+      "checks": {
+        "status_match": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "batch": "c",
+  "step": "c11_me_temp",
+  "method": "GET",
+  "path_tpl": "/api/auth/me",
+  "auth": "var",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.auth_enabled": "bool",
+    "$.created_at": "int",
+    "$.enabled": "bool",
+    "$.id": "str",
+    "$.insecure_exposed": "bool",
+    "$.role": "str",
+    "$.username": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "auth_enabled",
+      "created_at",
+      "enabled",
+      "id",
+      "insecure_exposed",
+      "role",
+      "username"
+    ],
+    "scalar_types": {
+      "auth_enabled": "bool",
+      "created_at": "int",
+      "enabled": "bool",
+      "id": "str",
+      "insecure_exposed": "bool",
+      "role": "str",
+      "username": "str"
+    },
+    "array_keys": [],
+    "object_keys": []
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

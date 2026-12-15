@@ -1,0 +1,18 @@
+[
+  {
+    "budget": null,
+    "created_at": 0,
+    "enabled": true,
+    "id": "<ID>",
+    "role": "admin",
+    "username": "admin"
+  },
+  {
+    "budget": null,
+    "created_at": 0,
+    "enabled": true,
+    "id": "<ID>",
+    "role": "user",
+    "username": "golden-tmp-user"
+  }
+]

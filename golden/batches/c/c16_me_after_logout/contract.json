@@ -1,0 +1,37 @@
+{
+  "batch": "c",
+  "step": "c16_me_after_logout",
+  "method": "GET",
+  "path_tpl": "/api/auth/me",
+  "auth": "var",
+  "status": 401,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": {
+    "code": "unauthorized",
+    "type": null,
+    "message": "Session expired"
+  },
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "str",
+    "$.error.message": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "error"
+    ],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": [
+      "error"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

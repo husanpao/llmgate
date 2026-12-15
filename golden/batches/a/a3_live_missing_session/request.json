@@ -1,0 +1,10 @@
+{
+  "step": "a3_live_missing_session",
+  "method": "POST",
+  "path_tpl": "/v1/live",
+  "path": "/v1/live",
+  "auth": "gateway",
+  "multipart": {
+    "sdp": "v=0"
+  }
+}

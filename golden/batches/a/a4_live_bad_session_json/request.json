@@ -1,0 +1,11 @@
+{
+  "step": "a4_live_bad_session_json",
+  "method": "POST",
+  "path_tpl": "/v1/live",
+  "path": "/v1/live",
+  "auth": "gateway",
+  "multipart": {
+    "sdp": "v=0",
+    "session": "{bad"
+  }
+}

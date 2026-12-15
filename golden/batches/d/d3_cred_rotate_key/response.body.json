@@ -1,0 +1,13 @@
+{
+  "api_key_hint": "...ated",
+  "base_url": "http://127.0.0.1:9/v1",
+  "created_at": 1797352050544,
+  "enabled": true,
+  "headers": {},
+  "id": "cred_06H7N1YFE1RVYJDGESNFYWKDER",
+  "name": "golden-tmp-cred",
+  "options": {},
+  "protocol": "openai",
+  "provider": "seppia",
+  "updated_at": 1797352055632
+}

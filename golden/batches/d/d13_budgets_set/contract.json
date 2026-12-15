@@ -1,0 +1,40 @@
+{
+  "batch": "d",
+  "step": "d13_budgets_set",
+  "method": "PUT",
+  "path_tpl": "/api/budgets",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "shape",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.max_usd": "int",
+    "$.period": "str",
+    "$.resets_at": "int",
+    "$.spent_usd": "float"
+  },
+  "envelope": {
+    "root_keys": [
+      "max_usd",
+      "period",
+      "resets_at",
+      "spent_usd"
+    ],
+    "scalar_types": {
+      "max_usd": "int",
+      "period": "str",
+      "resets_at": "int",
+      "spent_usd": "float"
+    },
+    "array_keys": [],
+    "object_keys": []
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

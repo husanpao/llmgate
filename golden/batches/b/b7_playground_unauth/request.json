@@ -1,0 +1,16 @@
+{
+  "step": "b7_playground_unauth",
+  "method": "POST",
+  "path_tpl": "/api/playground/chat",
+  "path": "/api/playground/chat",
+  "auth": "none",
+  "body": {
+    "model": "qwen4-35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ]
+  }
+}

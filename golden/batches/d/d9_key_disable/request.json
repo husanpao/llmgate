@@ -1,0 +1,10 @@
+{
+  "step": "d9_key_disable",
+  "method": "PUT",
+  "path_tpl": "/api/keys/{key_id}",
+  "path": "/api/keys/key_06H7N1ZXWNSHPX8WXM9GWR8JA8",
+  "auth": "admin",
+  "body": {
+    "enabled": false
+  }
+}

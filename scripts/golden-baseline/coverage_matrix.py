@@ -159,6 +159,19 @@ def main() -> int:
         if int(c.get("expected_status") or c.get("status") or 0) < 300:
             happy.add(key)
 
+    # 批次用例（A-D 有序链路，逐用例 contract.json）
+    batch_hits: dict[tuple[str, str], list[str]] = defaultdict(list)
+    for cpath in sorted(Path("golden/batches").glob("*/*/contract.json")):
+        try:
+            c = json.loads(cpath.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        tpl = re.sub(r"\{[^}]+\}", "[^/]+", c.get("path_tpl") or "")
+        for p in spec["paths"]:
+            if re.fullmatch(re.sub(r"\{[^}]+\}", "[^/]+", p), tpl):
+                batch_hits[(c.get("method", "").upper(), p)].append(c.get("step", ""))
+                break
+
     ops: list[dict] = []
     for path, item in spec["paths"].items():
         for method, op in item.items():
@@ -170,6 +183,12 @@ def main() -> int:
                 note = "、".join(golden[key][:3])
                 if key not in happy:
                     status = "已测-golden(仅错误路径)"
+            elif key in batch_hits:
+                status = "已测-batch"
+                note = "、".join(batch_hits[key][:3])
+                if key in KNOWN_GAPS:
+                    status = "已测-batch(部分 known_gap)"
+                    note += f"；媒体面 known_gap：{KNOWN_GAPS[key]['gap']}"
             elif key in WRITE_OPS and golden.get(key) is None:
                 status = "已测-管理写"
                 note = "m2_admin_write 29 步"
@@ -199,7 +218,8 @@ def main() -> int:
     path_status = {}
     for p, items in by_path.items():
         st = {i["status"] for i in items}
-        if any(s.startswith("已测-golden") and "仅错误" not in s for s in st):
+        if any(s.startswith("已测-golden") and "仅错误" not in s for s in st) or \
+                any(s.startswith("已测-batch") for s in st):
             path_status[p] = "已测"
         elif any(s.startswith("已测-golden") for s in st):
             path_status[p] = "已测(仅错误)"
@@ -216,11 +236,14 @@ def main() -> int:
     cnt = Counter(o["status"] for o in ops)
     pcnt = Counter(path_status.values())
     path_tested = sum(v for k, v in pcnt.items() if k.startswith("已测"))
+    golden_total = cnt['已测-golden'] + cnt['已测-golden(仅错误路径)']
+    batch_total = cnt['已测-batch'] + cnt['已测-batch(部分 known_gap)']
     lines = [
         "# 覆盖矩阵：85 path / 108 operation",
         "",
         f"数据源：`contracts/openapi.json`（Erlang 1.7.4 录制，{len(by_path)} path / {len(ops)} operation）"
-        f" + `golden/index.json`（{len(index['cases'])} 例） + `collector/m2_admin_write.py`（29 步写链路）。",
+        f" + `golden/index.json`（{len(index['cases'])} 例） + `golden/batches`（A-D 有序链路）"
+        f" + `collector/m2_admin_write.py`（29 步写链路）。",
         "",
         "口径：“已测”= 至少一条用例打到该 operation；“仅错误路径”= 只有 4xx 断言、没有 2xx 成功断言。",
         "",
@@ -228,7 +251,7 @@ def main() -> int:
         "",
         "| 口径 | 已测 | 待补 | known_gap | 合计 |",
         "|---|---|---|---|---|",
-        f"| operation | {total_tested}（golden {cnt['已测-golden'] + cnt['已测-golden(仅错误路径)']} + 管理写 {cnt['已测-管理写']}） | {cnt['待补']} | {cnt['known_gap']} | {len(ops)} |",
+        f"| operation | {total_tested}（golden {golden_total} + batch {batch_total} + 管理写 {cnt['已测-管理写']}） | {cnt['待补']} | {cnt['known_gap']} | {len(ops)} |",
         f"| path | {path_tested} | {pcnt['待补']} | {pcnt['known_gap']} | {len(by_path)} |",
         "",
         "## 分组",
@@ -242,7 +265,8 @@ def main() -> int:
     for tag in dict.fromkeys(TAGS_ZH.get(o["tag"], o["tag"]) for o in ops):
         c = tag_cnt[tag]
         lines.append(
-            f"| {tag} | {sum(c.values())} | {c['已测-golden'] + c['已测-golden(仅错误路径)'] + c['已测-管理写']} | {c['待补']} | {c['known_gap']} |"
+            f"| {tag} | {sum(c.values())} | "
+            f"{sum(v for k, v in c.items() if k.startswith('已测'))} | {c['待补']} | {c['known_gap']} |"
         )
     lines += [
         "",
@@ -264,13 +288,13 @@ def main() -> int:
 
     lines += ["", "## known_gap 明细", "", "| 方法 | 路径 | 缺口 | 原因 | 替代验证 |", "|---|---|---|---|---|"]
     for o in ops:
-        if o["status"] != "known_gap":
+        key = (o["method"], o["path"])
+        if key not in KNOWN_GAPS:
             continue
-        g = KNOWN_GAPS[(o["method"], o["path"])]
+        g = KNOWN_GAPS[key]
         lines.append(f"| {o['method']} | `{o['path']}` | {g['gap']} | {g['why']} | {g['instead']} |")
 
     lines += ["", "## 待补批次", "", "| 批次 | 主题 | 用例数 |", "|---|---|---|"]
-    lines.append("| A | `/v1/live` 握手 / 鉴权 / 错误（known_gap 的替代用例） | 2 端点 × 4 例 |")
     batch_names = {
         "B": "Playground 6 条",
         "C": "认证 / 用户 CRUD",

@@ -1,0 +1,39 @@
+{
+  "batch": "a",
+  "step": "a9_live_call_unknown",
+  "method": "GET",
+  "path_tpl": "/v1/live/golden-tmp-nope",
+  "auth": "gateway",
+  "status": 404,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": {
+    "code": null,
+    "type": "not_found_error",
+    "message": "Realtime call not found"
+  },
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "null",
+    "$.error.message": "str",
+    "$.error.param": "null",
+    "$.error.type": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "error"
+    ],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": [
+      "error"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "status": 404,
+  "content_type": "application/json",
+  "duration_ms": 1726,
+  "bytes": 135,
+  "transport_error": null,
+  "headers": {
+    "date": "Tue, 15 Dec 2026 16:26:51 GMT",
+    "content-type": "application/json",
+    "content-length": "135",
+    "connection": "keep-alive",
+    "server": "cloudflare",
+    "x-litegate-attempts": "1",
+    "x-litegate-target": "seppia%20%2F%20qwen4-35b-a3b",
+    "x-request-id": "fff99d515fd65df400000fb5",
+    "cf-cache-status": "DYNAMIC",
+    "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=3rsNhXnmiYDxxUFglqI6A0PTWd4Y6LHVZlbJ6awYNk%2FV6sLTj7sGf2tQIyJTG1y4sRuDk5XwRQoEz7FlBeIymGJCQt14foK413hN5re2Cd9LYiuW%2FIFmME34nMvxFByXJnuqvXUsqiZDUA%3D%3D\"}]}",
+    "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "cf-ray": "a6a6cff2899b0eac-AMS",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  }
+}

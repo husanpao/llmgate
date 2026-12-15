@@ -1,0 +1,12 @@
+{
+  "step": "c5_user_dup",
+  "method": "POST",
+  "path_tpl": "/api/users",
+  "path": "/api/users",
+  "auth": "admin",
+  "body": {
+    "username": "golden-tmp-user",
+    "password": "golden-tmp-pass-1",
+    "role": "user"
+  }
+}

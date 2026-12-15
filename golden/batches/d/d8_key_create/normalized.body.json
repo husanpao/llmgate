@@ -1,0 +1,16 @@
+{
+  "allowed_routes": "all",
+  "budget": null,
+  "created_at": 0,
+  "enabled": true,
+  "expires_at": null,
+  "id": "<ID>",
+  "key": "<SECRET>",
+  "limit": null,
+  "max_tokens": null,
+  "name": "golden-tmp-key",
+  "options": {},
+  "prefix": "<SECRET>",
+  "tags": [],
+  "user_id": null
+}

@@ -1,0 +1,19 @@
+{
+  "batch": "a",
+  "step": "a7_live_bad_sdp",
+  "method": "POST",
+  "path_tpl": "/v1/live",
+  "auth": "gateway",
+  "status": 500,
+  "content_type": "",
+  "mode": "binary",
+  "transport_error": null,
+  "error": null,
+  "shape": {},
+  "envelope": {},
+  "body_empty": true,
+  "note": "Erlang 记录值即契约；若为 5xx 空体需架构师确认",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

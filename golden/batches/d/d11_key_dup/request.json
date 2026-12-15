@@ -1,0 +1,11 @@
+{
+  "step": "d11_key_dup",
+  "method": "POST",
+  "path_tpl": "/api/keys",
+  "path": "/api/keys",
+  "auth": "admin",
+  "body": {
+    "name": "golden-tmp-key",
+    "allowed_routes": "all"
+  }
+}

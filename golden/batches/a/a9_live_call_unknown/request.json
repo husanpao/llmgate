@@ -1,0 +1,8 @@
+{
+  "step": "a9_live_call_unknown",
+  "method": "GET",
+  "path_tpl": "/v1/live/golden-tmp-nope",
+  "path": "/v1/live/golden-tmp-nope",
+  "auth": "gateway",
+  "body": null
+}

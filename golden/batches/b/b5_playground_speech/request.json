@@ -1,0 +1,13 @@
+{
+  "step": "b5_playground_speech",
+  "method": "POST",
+  "path_tpl": "/api/playground/speech",
+  "path": "/api/playground/speech",
+  "auth": "admin",
+  "body": {
+    "model": "qwen4-35b-a3b",
+    "input": "hi",
+    "voice": "alloy",
+    "response_format": "wav"
+  }
+}

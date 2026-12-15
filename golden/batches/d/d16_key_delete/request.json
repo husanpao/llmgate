@@ -1,0 +1,8 @@
+{
+  "step": "d16_key_delete",
+  "method": "DELETE",
+  "path_tpl": "/api/keys/{key_id}",
+  "path": "/api/keys/key_06H7N1ZXWNSHPX8WXM9GWR8JA8",
+  "auth": "admin",
+  "body": null
+}

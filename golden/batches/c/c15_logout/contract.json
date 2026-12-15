@@ -1,0 +1,31 @@
+{
+  "batch": "c",
+  "step": "c15_logout",
+  "method": "POST",
+  "path_tpl": "/api/auth/logout",
+  "auth": "var",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.ok": "bool"
+  },
+  "envelope": {
+    "root_keys": [
+      "ok"
+    ],
+    "scalar_types": {
+      "ok": "bool"
+    },
+    "array_keys": [],
+    "object_keys": []
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

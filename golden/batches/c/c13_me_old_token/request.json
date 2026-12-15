@@ -1,0 +1,8 @@
+{
+  "step": "c13_me_old_token",
+  "method": "GET",
+  "path_tpl": "/api/auth/me",
+  "path": "/api/auth/me",
+  "auth": "var",
+  "body": null
+}

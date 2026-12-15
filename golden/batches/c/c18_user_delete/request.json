@@ -1,0 +1,8 @@
+{
+  "step": "c18_user_delete",
+  "method": "DELETE",
+  "path_tpl": "/api/users/{user_id}",
+  "path": "/api/users/user_06H7N1TNQTTV8YQBQ7DC1QEADC",
+  "auth": "admin",
+  "body": null
+}

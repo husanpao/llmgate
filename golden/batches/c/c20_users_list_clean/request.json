@@ -1,0 +1,8 @@
+{
+  "step": "c20_users_list_clean",
+  "method": "GET",
+  "path_tpl": "/api/users",
+  "path": "/api/users",
+  "auth": "admin",
+  "body": null
+}

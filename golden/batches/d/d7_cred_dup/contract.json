@@ -1,0 +1,62 @@
+{
+  "batch": "d",
+  "step": "d7_cred_dup",
+  "method": "POST",
+  "path_tpl": "/api/credentials",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.api_key_hint": "str",
+    "$.base_url": "str",
+    "$.created_at": "int",
+    "$.enabled": "bool",
+    "$.headers": "object",
+    "$.id": "str",
+    "$.name": "str",
+    "$.options": "object",
+    "$.protocol": "str",
+    "$.provider": "str",
+    "$.updated_at": "int"
+  },
+  "envelope": {
+    "root_keys": [
+      "api_key_hint",
+      "base_url",
+      "created_at",
+      "enabled",
+      "headers",
+      "id",
+      "name",
+      "options",
+      "protocol",
+      "provider",
+      "updated_at"
+    ],
+    "scalar_types": {
+      "api_key_hint": "str",
+      "base_url": "str",
+      "created_at": "int",
+      "enabled": "bool",
+      "id": "str",
+      "name": "str",
+      "protocol": "str",
+      "provider": "str",
+      "updated_at": "int"
+    },
+    "array_keys": [],
+    "object_keys": [
+      "headers",
+      "options"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

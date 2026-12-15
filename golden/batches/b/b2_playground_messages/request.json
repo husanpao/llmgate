@@ -1,0 +1,17 @@
+{
+  "step": "b2_playground_messages",
+  "method": "POST",
+  "path_tpl": "/api/playground/messages",
+  "path": "/api/playground/messages",
+  "auth": "admin",
+  "body": {
+    "model": "qwen4-35b-a3b",
+    "max_tokens": 128,
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ]
+  }
+}

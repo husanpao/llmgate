@@ -1,0 +1,11 @@
+{
+  "step": "b3_playground_responses",
+  "method": "POST",
+  "path_tpl": "/api/playground/responses",
+  "path": "/api/playground/responses",
+  "auth": "admin",
+  "body": {
+    "model": "qwen4-35b-a3b",
+    "input": "hi"
+  }
+}

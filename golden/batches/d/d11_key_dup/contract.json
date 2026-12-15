@@ -1,0 +1,72 @@
+{
+  "batch": "d",
+  "step": "d11_key_dup",
+  "method": "POST",
+  "path_tpl": "/api/keys",
+  "auth": "admin",
+  "status": 200,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": null,
+  "shape": {
+    "$": "object",
+    "$.allowed_routes": "str",
+    "$.budget": "null",
+    "$.created_at": "int",
+    "$.enabled": "bool",
+    "$.expires_at": "null",
+    "$.id": "str",
+    "$.key": "str",
+    "$.limit": "null",
+    "$.max_tokens": "null",
+    "$.name": "str",
+    "$.options": "object",
+    "$.prefix": "str",
+    "$.tags": "array",
+    "$.user_id": "null"
+  },
+  "envelope": {
+    "root_keys": [
+      "allowed_routes",
+      "budget",
+      "created_at",
+      "enabled",
+      "expires_at",
+      "id",
+      "key",
+      "limit",
+      "max_tokens",
+      "name",
+      "options",
+      "prefix",
+      "tags",
+      "user_id"
+    ],
+    "scalar_types": {
+      "allowed_routes": "str",
+      "budget": "null",
+      "created_at": "int",
+      "enabled": "bool",
+      "expires_at": "null",
+      "id": "str",
+      "key": "str",
+      "limit": "null",
+      "max_tokens": "null",
+      "name": "str",
+      "prefix": "str",
+      "user_id": "null"
+    },
+    "array_keys": [
+      "tags"
+    ],
+    "object_keys": [
+      "options"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

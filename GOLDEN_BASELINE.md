@@ -402,3 +402,15 @@ Go 没有像 Erlang 那样补默认值。修法：`/v1/messages` 原生路径在
 （内容取自已录制的 `golden/admin/openapi` 样本，85 path / 108 operation，v1.7.4），不再依赖 `raw/`。
 
 详见 `reports/go_replay_2d7a9b9.md`。
+
+## 14. 批次 A–D：Erlang 录制与 M6 回放（`adbbbc0`）
+
+- 新增 `collector/batches.py`（A/B/C/D 共 56 步用例定义）与 `collector/batch_suite.py`
+  （record/replay 双模，有序链路、变量捕获、`golden-tmp-*` 自动清理、口令不落盘）。
+- Erlang 1.7.4 录制：56/56 与预期一致，cleanup 无残留；样例见 `golden/batches/`。
+- Go M6 `adbbbc0` 回放：**51/56（91.07%）**，A 7/10、B 8/8、C 20/20、D 16/18。
+- 5 个差异：`a1` 缺 Key 文案（Invalid vs Missing）、`a6` 未知模型 error.type、
+  `a7` 坏 SDP（Erlang 500 空体 vs Go 400）、`d6` from-provider 不支持 zhipuai、
+  `d13` budgets 响应结构（扁平 vs 嵌套 status）。
+- `/v1/live` 媒体面仍为 known_gap；M7 推送后 A–H 统一复跑。
+- 详见 `reports/batches_ad_m6.md`，原始结果 `reports/batches_m6/`。

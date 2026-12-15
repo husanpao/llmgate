@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": null,
+    "message": "Content-Type must be multipart/form-data",
+    "param": null,
+    "type": "invalid_request_error"
+  }
+}

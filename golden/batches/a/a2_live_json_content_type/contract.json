@@ -1,0 +1,39 @@
+{
+  "batch": "a",
+  "step": "a2_live_json_content_type",
+  "method": "POST",
+  "path_tpl": "/v1/live",
+  "auth": "gateway",
+  "status": 400,
+  "content_type": "application/json",
+  "mode": "strict",
+  "transport_error": null,
+  "error": {
+    "code": null,
+    "type": "invalid_request_error",
+    "message": "Content-Type must be multipart/form-data"
+  },
+  "shape": {
+    "$": "object",
+    "$.error": "object",
+    "$.error.code": "null",
+    "$.error.message": "str",
+    "$.error.param": "null",
+    "$.error.type": "str"
+  },
+  "envelope": {
+    "root_keys": [
+      "error"
+    ],
+    "scalar_types": {},
+    "array_keys": [],
+    "object_keys": [
+      "error"
+    ]
+  },
+  "body_empty": false,
+  "note": "",
+  "recorded_checks": {
+    "status_match": true
+  }
+}

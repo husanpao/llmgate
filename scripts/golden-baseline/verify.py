@@ -29,7 +29,8 @@ def main(root: str = "golden") -> int:
     checked = 0
 
     disk_dirs = {str(p.relative_to(base)) for p in base.glob("*/*")
-                 if p.is_dir() and not str(p.relative_to(base)).startswith("admin.write/")}
+                 if p.is_dir()
+                 and not str(p.relative_to(base)).startswith(("admin.write/", "batches/"))}
     listed = {c["dir"].split("golden/", 1)[-1] for c in index["cases"]}
     for missing in sorted(listed - disk_dirs):
         problems.append(f"index 记录了但磁盘缺失：{missing}")
