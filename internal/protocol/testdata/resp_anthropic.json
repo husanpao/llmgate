@@ -1,0 +1,14 @@
+{
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude",
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "content": [
+    {"type": "thinking", "thinking": "t", "signature": ""},
+    {"type": "text", "text": "hello"},
+    {"type": "tool_use", "id": "tu", "name": "f", "input": {}}
+  ],
+  "usage": {"input_tokens": 5, "output_tokens": 7}
+}

@@ -1,0 +1,1 @@
+{"error":{"message":"upstream: 'temperature' must be in [0.0, 2.0] (HTTP 400)","type":"invalid_request_error"},"type":"error"}

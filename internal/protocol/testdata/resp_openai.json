@@ -1,0 +1,21 @@
+{
+  "id": "cc",
+  "object": "chat.completion",
+  "model": "gpt",
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "length",
+      "message": {
+        "role": "assistant",
+        "content": "hi",
+        "tool_calls": [{"id": "c", "type": "function", "function": {"name": "f", "arguments": "{\"x\":2}"}}]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10,
+    "completion_tokens": 3,
+    "prompt_tokens_details": {"cached_tokens": 4}
+  }
+}

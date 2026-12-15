@@ -1,0 +1,10 @@
+data: {"choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":null,"index":0}],"created":1700000000,"id":"msg_2","model":"claude-y","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"reasoning_content":"hmm"},"finish_reason":null,"index":0}],"created":1700000000,"id":"msg_2","model":"claude-y","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{"content":"Hi"},"finish_reason":null,"index":0}],"created":1700000000,"id":"msg_2","model":"claude-y","object":"chat.completion.chunk"}
+
+data: {"choices":[{"delta":{},"finish_reason":"stop","index":0}],"created":1700000000,"id":"msg_2","model":"claude-y","object":"chat.completion.chunk"}
+
+data: [DONE]
+

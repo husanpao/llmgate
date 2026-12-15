@@ -1,0 +1,32 @@
+{
+  "model": "x",
+  "max_tokens": 50,
+  "stream": true,
+  "system": [{"type": "text", "text": "s1"}, {"type": "text", "text": "s2"}],
+  "stop_sequences": ["X"],
+  "metadata": {"user_id": "u"},
+  "tools": [
+    {"name": "get", "input_schema": {}},
+    {"type": "web_search_20250305", "name": "web_search"}
+  ],
+  "tool_choice": {"type": "tool", "name": "get"},
+  "messages": [
+    {"role": "user", "content": "q"},
+    {
+      "role": "assistant",
+      "content": [
+        {"type": "thinking", "thinking": "hmm"},
+        {"type": "text", "text": "let me"},
+        {"type": "tool_use", "id": "t1", "name": "get", "input": {"a": 1}}
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {"type": "text", "text": "and"},
+        {"type": "tool_result", "tool_use_id": "t1", "content": [{"type": "text", "text": "res"}]},
+        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": "AA"}}
+      ]
+    }
+  ]
+}
