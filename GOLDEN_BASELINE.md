@@ -353,3 +353,52 @@ Go 没有像 Erlang 那样补默认值。修法：`/v1/messages` 原生路径在
 
 同时把两类环境噪声写入 `contracts/protocol.json` 的 `known_gaps`（G14）：冷库分页游标、上游工具调用流抖动，
 后续用确定性 mock 上游稳定。
+
+## 13. 最终复跑（`2d7a9b9`，golden 最小配置 import）—— 97/97
+
+### 13.1 复跑方式
+
+空数据目录 `/tmp/lg-clean` 起实例 → 线上导出 `mode=replace` 导入 → 按最小配置收敛：
+
+| 项 | 处理 |
+|---|---|
+| routes / rules / aliases / settings | 保留导入值（`qwen4-35b-a3b` 带 `rules:[{use:qwen4-35b-a3b-anthropic, when:{client:[anthropic]}}]` 与别名 `seppia/Qwen4-35B-A3B`） |
+| credentials | `base_url` 与 `api_key` 全部替换为本地测试值，不保留线上上游地址与密钥 |
+| api_keys | 删除导入的 `default`，重建本地 `golden-baseline` |
+| users | 仅保留 `admin`，导入的密码哈希用本地密码覆盖，导入后需重新登录（旧会话失效） |
+
+### 13.2 结果
+
+| 轮次 | PASS | FAIL | 通过率 |
+|---|---|---|---|
+| 冷库首轮 | 96 | 1 | 98.97% |
+| **热库复跑** | **97** | **0** | **100%** |
+| 管理写 29 步 | 29 | 0 | 100% |
+
+冷库唯一失败是 `admin/sessions_page1`（`next_cursor` 为 null，库内还没有第二页），属 §11.4 已定性的 G14 数据量问题，热库复跑转 PASS。
+
+### 13.3 重点用例收敛
+
+| 用例 | `fca2a31` | `2d7a9b9` |
+|---|---|---|
+| `v1.messages/max_tokens_defaulted` | 400 `upstream: 'max_tokens' is required` | **200**，`usage.input_tokens=23`、`stop_reason=end_turn`，`max_tokens` 已自动补默认值 |
+
+`2d7a9b9` 的 `defaultMaxTokens`（`internal/gateway/gateway.go`）生效，原生 Anthropic 路径不再依赖客户端传 `max_tokens`。
+
+### 13.4 全链路收敛
+
+| 目标 | PASS | 通过率 |
+|---|---|---|
+| Erlang 1.7.4（自证） | 97/97 | 100% |
+| Go M3 `e1620f9` | 66/97 | 68.04% |
+| Go M4 `d1aa458` | 74/97 | 76.29% |
+| Go M5 `d214754` | 93/97 | 95.88% |
+| Go M5r `fca2a31` | 96/97 | 98.97% |
+| **Go `2d7a9b9`（最终）** | **97/97** | **100%** |
+
+### 13.5 工具修正
+
+清理 `raw/` 后 `make_report.py` 取不到 OpenAPI 规格而崩溃（除零）。规格来源改为 `contracts/openapi.json`
+（内容取自已录制的 `golden/admin/openapi` 样本，85 path / 108 operation，v1.7.4），不再依赖 `raw/`。
+
+详见 `reports/go_replay_2d7a9b9.md`。

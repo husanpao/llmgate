@@ -58,7 +58,7 @@ def load_json(p: Path, default=None):
 def main() -> int:
     golden = Path("golden")
     index = load_json(golden / "index.json") or {"cases": []}
-    spec = load_json(Path("raw/openapi.json"), {}) or {}
+    spec = load_json(Path("contracts/openapi.json"), {}) or {}
     protocol = load_json(Path("contracts/protocol.json"), {}) or {}
 
     recorded_by_path = defaultdict(list)
