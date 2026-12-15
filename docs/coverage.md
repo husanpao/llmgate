@@ -174,6 +174,7 @@
 |---|---|---|---|
 | KNOWN-GAP-1 | 中间件 `.beam` 插件 ABI / Erlang 远程节点 | Go 只加载内置实现（`model_map`/`param_override`/`system_prompt`/`word_guard`）；`plugins/rescan` 只重扫内置实现与配置，不加载 Erlang 模块 | 既有 `.beam` 插件需改写为内置实现或 HTTP 钩子；控制台对应条目标注 `missing_impl`。依据 `03-compat-matrix.md` GAP-01/GAP-02 |
 | KNOWN-GAP-2 | `/v1/live` Realtime 媒体面 | 信令面 1:1：POST 透传 SDP、改写 `session.model`、改写 `Location` 为 `/v1/live/{id}`；sideband WebSocket 双向转发；鉴权/404/400 与参考一致。网关不解析/不终结 WebRTC 媒体，媒体由客户端与上游直连 | 与参考实现相同（Erlang 也只是 `gun` 反向代理，不做媒体终结），因此媒体面不构成行为差异；本项标注是为避免把"媒体质量"计入网关验证 |
+| KNOWN-GAP-3 | `/v1/live` 坏 SDP（A–D `a7`） | 参考实现对无法解析的 Realtime 请求体（坏 SDP/无效 session）返回 **500 空体**（解析崩溃行为）；Go 返回 **400** `invalid_request_error`（如 `Invalid session JSON` / `Missing field: model`） | **有意差异**：原实现是崩溃而非契约，按"不合理处优化"保留 400，不回退 500；客户端可据此修正请求 |
 
 ## M7 补齐（M6 已知差异闭环）
 

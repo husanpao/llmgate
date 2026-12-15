@@ -224,6 +224,45 @@ func TestLiveRealtime(t *testing.T) {
 		t.Fatalf("session model not rewritten: %s", seenModel)
 	}
 
+	// Missing auth uses the realtime endpoint's fixed "Invalid API key" message.
+	var anonBuf bytes.Buffer
+	anonMW := multipart.NewWriter(&anonBuf)
+	_ = anonMW.WriteField("sdp", "v=0\r\n")
+	_ = anonMW.WriteField("session", `{"model":"pg"}`)
+	_ = anonMW.Close()
+	anonCreate, _ := http.NewRequest(http.MethodPost, env.server.URL+"/v1/live", &anonBuf)
+	anonCreate.Header.Set("content-type", anonMW.FormDataContentType())
+	anonResp, err := http.DefaultClient.Do(anonCreate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	anonCreateBody, _ := io.ReadAll(anonResp.Body)
+	_ = anonResp.Body.Close()
+	if anonResp.StatusCode != 401 || !strings.Contains(string(anonCreateBody), `"Invalid API key"`) ||
+		!strings.Contains(string(anonCreateBody), `"authentication_error"`) {
+		t.Fatalf("anonymous create: %d %s", anonResp.StatusCode, anonCreateBody)
+	}
+
+	// An unknown model resolves to invalid_request_error (not not_found_error).
+	var missBuf bytes.Buffer
+	missMW := multipart.NewWriter(&missBuf)
+	_ = missMW.WriteField("sdp", "v=0\r\n")
+	_ = missMW.WriteField("session", `{"model":"does-not-exist"}`)
+	_ = missMW.Close()
+	missReq, _ := http.NewRequest(http.MethodPost, env.server.URL+"/v1/live", &missBuf)
+	missReq.Header.Set("content-type", missMW.FormDataContentType())
+	missReq.Header.Set("authorization", "Bearer "+key)
+	missResp, err := http.DefaultClient.Do(missReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missBody, _ := io.ReadAll(missResp.Body)
+	_ = missResp.Body.Close()
+	if missResp.StatusCode != 404 || !strings.Contains(string(missBody), `"invalid_request_error"`) ||
+		strings.Contains(string(missBody), "not_found_error") {
+		t.Fatalf("unknown model: %d %s", missResp.StatusCode, missBody)
+	}
+
 	sideband, err := http.NewRequest(http.MethodGet, env.server.URL+"/v1/live/rtc_missing", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -513,5 +552,41 @@ func TestMiddlewareCrudAndCredentialFromProvider(t *testing.T) {
 	})
 	if status != 200 || decode(t, body)["name"] != "acme-cred" {
 		t.Fatalf("from-provider: %d %s", status, body)
+	}
+
+	// An unmapped SDK with a catalog API URL still produces an OpenAI credential
+	// (the zhipuai golden case).
+	status, _, body = env.do(t, http.MethodPost, "/api/catalog/import", map[string]any{
+		"zhipuai": map[string]any{
+			"name": "智谱 AI", "npm": "@zhipuai/ai-sdk-provider",
+			"api": "https://open.bigmodel.cn/api/paas/v4", "models": map[string]any{},
+		},
+	})
+	if status != 200 {
+		t.Fatalf("zhipuai catalog import: %d %s", status, body)
+	}
+	status, _, body = env.do(t, http.MethodPost, "/api/credentials/from-provider", map[string]any{
+		"provider": "zhipuai", "api_key": "sk-golden-tmp-prov", "name": "golden-tmp-cred-prov",
+	})
+	if status != 200 {
+		t.Fatalf("zhipuai from-provider: %d %s", status, body)
+	}
+	zhipu := decode(t, body)
+	if zhipu["protocol"] != "openai" || zhipu["base_url"] != "https://open.bigmodel.cn/api/paas/v4" ||
+		zhipu["provider"] != "zhipuai" || zhipu["api_key_hint"] != "...prov" {
+		t.Fatalf("zhipuai credential: %s", body)
+	}
+	if headers, ok := zhipu["headers"].(map[string]any); !ok || len(headers) != 0 {
+		t.Fatalf("zhipuai headers: %s", body)
+	}
+	if options, ok := zhipu["options"].(map[string]any); !ok || len(options) != 0 {
+		t.Fatalf("zhipuai options: %s", body)
+	}
+	// Without an explicit name the catalog display name is used.
+	status, _, body = env.do(t, http.MethodPost, "/api/credentials/from-provider", map[string]any{
+		"provider": "zhipuai",
+	})
+	if status != 200 || decode(t, body)["name"] != "智谱 AI" {
+		t.Fatalf("zhipuai default name: %d %s", status, body)
 	}
 }

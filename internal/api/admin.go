@@ -94,6 +94,13 @@ func (a *API) SetBudget(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"deleted": true})
 		return
 	}
+	// PUT returns the flat budget status (lg_limits:budget_status/1): period,
+	// max_usd, spent_usd and resets_at, without the scope/updated_at wrapper the
+	// list endpoint carries.
+	if inner, ok := status["status"].(map[string]any); ok {
+		writeJSON(w, http.StatusOK, inner)
+		return
+	}
 	writeJSON(w, http.StatusOK, status)
 }
 

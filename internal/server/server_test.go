@@ -545,9 +545,18 @@ func TestLimitsBudgetsCatalogAndLive(t *testing.T) {
 		t.Fatalf("set budget: %d %s", status, body)
 	}
 	budget := decode(t, body)
-	inner, _ := budget["status"].(map[string]any)
-	if inner["spent_usd"] != float64(0) || inner["max_usd"] != 2.5 {
+	// PUT returns the flat budget status (period/max_usd/spent_usd/resets_at).
+	if budget["spent_usd"] != float64(0) || budget["max_usd"] != 2.5 || budget["period"] != "day" {
 		t.Fatalf("budget status: %s", body)
+	}
+	if budget["resets_at"] == nil {
+		t.Fatalf("budget resets_at missing: %s", body)
+	}
+	if _, ok := budget["status"]; ok {
+		t.Fatalf("budget PUT must be flat: %s", body)
+	}
+	if _, ok := budget["scope"]; ok {
+		t.Fatalf("budget PUT must not carry scope: %s", body)
 	}
 	status, _, body = env.do(t, http.MethodPut, "/api/budgets", map[string]any{
 		"scope": map[string]any{"type": "route", "route": "r"}, "max_usd": 1,

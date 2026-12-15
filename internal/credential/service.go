@@ -157,7 +157,7 @@ func (s *Service) Delete(cid string) error {
 
 // FromProvider creates a credential from the models.dev catalog entry.
 func (s *Service) FromProvider(providerID string, apiKey, name *string) (store.Credential, error) {
-	npm, api, ok, err := s.db.CatalogProvider(providerID)
+	providerName, npm, api, ok, err := s.db.CatalogProvider(providerID)
 	if err != nil {
 		return store.Credential{}, err
 	}
@@ -166,7 +166,12 @@ func (s *Service) FromProvider(providerID string, apiKey, name *string) (store.C
 	}
 	protocol, baseURL, ok := protocolFromNPM(npm)
 	if !ok {
-		return store.Credential{}, &Error{Kind: KindUnsupportedProvider, Field: providerID}
+		// Providers whose SDK is not mapped but that expose an OpenAI-compatible
+		// API (e.g. zhipuai) still get a usable credential from the catalog URL.
+		if api == "" {
+			return store.Credential{}, &Error{Kind: KindUnsupportedProvider, Field: providerID}
+		}
+		protocol, baseURL = "openai", api
 	}
 	if api != "" {
 		baseURL = api
@@ -181,6 +186,8 @@ func (s *Service) FromProvider(providerID string, apiKey, name *string) (store.C
 	}
 	if name != nil {
 		in["name"] = *name
+	} else if providerName != "" {
+		in["name"] = providerName
 	} else {
 		in["name"] = providerID
 	}

@@ -171,8 +171,26 @@ func TestFromProviderUsesCatalog(t *testing.T) {
 		t.Fatalf("from provider: %v", err)
 	}
 	if created.Protocol != "anthropic" || created.BaseURL != "https://api.anthropic.com" ||
-		created.Name != "anthropic" || created.Provider == nil || *created.Provider != "anthropic" {
+		created.Name != "Anthropic" || created.Provider == nil || *created.Provider != "anthropic" {
 		t.Fatalf("created: %+v", created)
+	}
+
+	// Providers whose npm is unmapped but that expose an OpenAI-compatible API
+	// (zhipuai) fall back to that URL; the default name is the catalog display
+	// name.
+	if _, err := db.SQLDB().Exec(`INSERT INTO catalog_provider
+		(id, name, npm, api, env, synced_at) VALUES (?, ?, ?, ?, '[]', 1)`,
+		"zhipuai", "智谱 AI", "@zhipuai/ai-sdk-provider",
+		"https://open.bigmodel.cn/api/paas/v4"); err != nil {
+		t.Fatal(err)
+	}
+	zhipu, err := svc.FromProvider("zhipuai", nil, nil)
+	if err != nil {
+		t.Fatalf("zhipuai from provider: %v", err)
+	}
+	if zhipu.Protocol != "openai" || zhipu.BaseURL != "https://open.bigmodel.cn/api/paas/v4" ||
+		zhipu.Name != "智谱 AI" || zhipu.Provider == nil || *zhipu.Provider != "zhipuai" {
+		t.Fatalf("zhipuai credential: %+v", zhipu)
 	}
 
 	key := "sk-test-123456789"

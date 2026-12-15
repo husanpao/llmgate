@@ -83,6 +83,9 @@ func (h *Handler) LiveCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	key, apiErr := h.authenticate(r)
 	if apiErr != nil {
+		// lg_web_realtime always answers auth failures with "Invalid API key",
+		// including a missing header.
+		apiErr.Message = "Invalid API key"
 		h.fail(w, st, nil, apiErr, false)
 		return
 	}
@@ -110,7 +113,11 @@ func (h *Handler) LiveCreate(w http.ResponseWriter, r *http.Request) {
 
 	res, err := h.routes.Resolve(key, model)
 	if err != nil {
-		h.fail(w, st, session, routeAPIError(err, model), false)
+		// lg_web_realtime:error_type/1 maps every non-5xx/non-429 failure to
+		// invalid_request_error, unlike the chat endpoints.
+		apiErr := routeAPIError(err, model)
+		apiErr.Type = "invalid_request_error"
+		h.fail(w, st, session, apiErr, false)
 		return
 	}
 	st.route = res.Route.Name
