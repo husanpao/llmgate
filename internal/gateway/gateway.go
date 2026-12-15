@@ -14,15 +14,19 @@ import (
 	"strings"
 	"time"
 
+	"github.com/husanpao/llmgate/internal/alerts"
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/balance"
 	"github.com/husanpao/llmgate/internal/catalog"
 	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/health"
 	"github.com/husanpao/llmgate/internal/limits"
 	"github.com/husanpao/llmgate/internal/live"
+	"github.com/husanpao/llmgate/internal/middleware"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
+	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/store"
 	"github.com/husanpao/llmgate/internal/store/logs"
@@ -106,6 +110,12 @@ type Deps struct {
 	Plans    *plans.Service
 	Balance  *balance.Service
 	Live     *live.Hub
+	Health   *health.Service
+	Alerts   *alerts.Service
+	// Middleware and Redact are wired for route-level request rewriting and
+	// redaction; nil disables both.
+	Middleware *middleware.Service
+	Redact     *redact.Service
 }
 
 // Handler serves the /v1 endpoints.
@@ -123,6 +133,10 @@ type Handler struct {
 	plans    *plans.Service
 	balance  *balance.Service
 	live     *live.Hub
+	health   *health.Service
+	alerts   *alerts.Service
+	mw       *middleware.Service
+	redact   *redact.Service
 	client   *http.Client
 }
 
@@ -146,6 +160,10 @@ func New(d Deps) *Handler {
 		plans:    d.Plans,
 		balance:  d.Balance,
 		live:     d.Live,
+		health:   d.Health,
+		alerts:   d.Alerts,
+		mw:       d.Middleware,
+		redact:   d.Redact,
 		client:   newHTTPClient(),
 	}
 }
@@ -181,6 +199,7 @@ type requestState struct {
 	estimatedTokens int
 
 	credential    string
+	lastCredName  string
 	upstreamModel string
 	provider      string
 	cost          float64
@@ -483,6 +502,19 @@ func busyKind(kind string) bool {
 // settle updates the cooldown table and health counters after one attempt.
 func (h *Handler) settle(err *upstreamError, cand routing.Candidate) {
 	cd := h.routes.Cooldown()
+	outcome := "ok"
+	message := ""
+	if err != nil {
+		outcome = err.Kind
+		message = err.Message
+	}
+	if h.health != nil {
+		h.health.Record(health.Target{Credential: cand.Credential.ID, Model: cand.UpstreamModel},
+			outcome, 0, message)
+	}
+	if h.alerts != nil {
+		h.alerts.TargetResult(cand.Credential.ID, cand.UpstreamModel, outcome, message)
+	}
 	if err == nil {
 		cd.Succeeded(cand.Credential.ID, cand.UpstreamModel)
 		if h.plans != nil {
@@ -559,6 +591,7 @@ func (h *Handler) liveAttemptStart(st *requestState, cand routing.Candidate) {
 		"route": cand.Route, "credential": cand.Credential.ID,
 		"credential_name": cand.Credential.Name, "upstream_model": cand.UpstreamModel,
 	})
+	st.lastCredName = cand.Credential.Name
 }
 
 func (h *Handler) liveAttemptEnd(st *requestState, info map[string]any) {
@@ -596,7 +629,32 @@ func (h *Handler) finishLive(st *requestState) {
 	if st.hasTTFT {
 		info["ttft_ms"] = st.ttftMs
 	}
+	info["narrative"] = st.narrative()
 	h.live.RequestEnd(st.id, info)
+}
+
+// narrative renders the Chinese live-view story of the last request
+// (lg_live:info/1 narrative).
+func (st *requestState) narrative() []map[string]any {
+	out := []map[string]any{{
+		"text": "客户端 " + st.client + " 请求了 " + st.route, "tone": "info",
+	}}
+	if st.status >= 400 && st.errMessage != "" {
+		who := st.lastCredName
+		if who == "" {
+			who = st.credential
+		}
+		upstream := st.upstreamModel
+		if upstream == "" {
+			upstream = st.model
+		}
+		out = append(out, map[string]any{
+			"text": who + "（" + upstream + "）拒绝了请求，客户端收到 " +
+				itoa(st.status) + "：" + st.errMessage,
+			"tone": "error",
+		})
+	}
+	return out
 }
 
 func (h *Handler) fail(w http.ResponseWriter, st *requestState, body map[string]any, e *APIError, stream bool) {

@@ -147,6 +147,15 @@ func (h *Hub) RequestEnd(id string, info map[string]any) {
 	if status, ok := numeric(info["status"]); ok && status >= 400 {
 		v.Errors++
 	}
+	if narr, ok := info["narrative"].([]map[string]any); ok && route != "" {
+		h.last[route] = map[string]any{
+			"route": route, "narrative": narr, "ts": h.now(),
+		}
+	} else if narr, ok := info["narrative"].([]any); ok && route != "" {
+		h.last[route] = map[string]any{
+			"route": route, "narrative": narr, "ts": h.now(),
+		}
+	}
 	h.mu.Unlock()
 	h.publish("request_end", withID(map[string]any{
 		"route": route, "client": client, "key_name": keyName,
@@ -279,6 +288,10 @@ func (h *Hub) State(route string) map[string]any {
 		}
 	}
 	targetsFn := h.targets
+	last := map[string]any(nil)
+	if entry := h.last[selected]; entry != nil {
+		last = clone(entry)
+	}
 	h.mu.Unlock()
 
 	var targets []map[string]any
@@ -290,7 +303,7 @@ func (h *Hub) State(route string) map[string]any {
 	}
 	return map[string]any{
 		"routes": routes, "active": active, "selected": nullIfEmpty(selected),
-		"targets": targets, "last": nil, "window_ms": windowMS,
+		"targets": targets, "last": last, "window_ms": windowMS,
 	}
 }
 

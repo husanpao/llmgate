@@ -484,8 +484,8 @@ func TestUnimplementedAndUnknownEndpoints(t *testing.T) {
 		t.Fatalf("catalog providers start empty: %d %s", status, body)
 	}
 	status, _, body = env.do(t, http.MethodPost, "/api/backups", nil)
-	if status != 501 || errCode(t, body) != "not_implemented" {
-		t.Fatalf("documented but unimplemented: %d %s", status, body)
+	if status != 400 || errCode(t, body) != "invalid_request" {
+		t.Fatalf("backups without a passphrase: %d %s", status, body)
 	}
 	status, _, body = env.do(t, http.MethodGet, "/api/routes", nil)
 	if status != 200 {
@@ -516,8 +516,8 @@ func TestUnimplementedAndUnknownEndpoints(t *testing.T) {
 		t.Fatalf("anthropic envelope: %d %s", status, body)
 	}
 	status, _, body = env.do(t, http.MethodPost, "/v1/embeddings", map[string]any{"model": "x"})
-	if status != 501 {
-		t.Fatalf("undocumented v1 endpoint must stay 501: %d %s", status, body)
+	if status != 401 || decode(t, body)["error"].(map[string]any)["type"] != "authentication_error" {
+		t.Fatalf("v1 embeddings requires a key: %d %s", status, body)
 	}
 }
 

@@ -39,6 +39,7 @@ type APIError struct {
 	Type       string
 	Message    string
 	Code       any
+	Param      any
 	RetryAfter int
 	Raw        []byte
 }
@@ -87,14 +88,14 @@ func renderError(f Format, e *APIError) []byte {
 	if e.Raw != nil {
 		return e.Raw
 	}
-	body, err := encodeJSON(errorMap(f, e.Type, e.Message, e.Code))
+	body, err := encodeJSON(errorMap(f, e.Type, e.Message, e.Code, e.Param))
 	if err != nil {
 		return []byte(`{"error":{"message":"Internal server error","type":"api_error"}}`)
 	}
 	return body
 }
 
-func errorMap(f Format, typ, msg string, code any) map[string]any {
+func errorMap(f Format, typ, msg string, code, param any) map[string]any {
 	if f == FormatAnthropic {
 		return map[string]any{
 			"type":  "error",
@@ -102,7 +103,7 @@ func errorMap(f Format, typ, msg string, code any) map[string]any {
 		}
 	}
 	return map[string]any{
-		"error": map[string]any{"message": msg, "type": typ, "code": code, "param": nil},
+		"error": map[string]any{"message": msg, "type": typ, "code": code, "param": param},
 	}
 }
 
@@ -110,7 +111,7 @@ func errorMap(f Format, typ, msg string, code any) map[string]any {
 func errorFrame(f Format, typ, msg string) []byte {
 	switch f {
 	case FormatAnthropic:
-		body, _ := encodeJSON(errorMap(FormatAnthropic, typ, msg, nil))
+		body, _ := encodeJSON(errorMap(FormatAnthropic, typ, msg, nil, nil))
 		return sseEncodeEvent("error", body)
 	case FormatResponses:
 		body, _ := encodeJSON(map[string]any{
@@ -134,6 +135,11 @@ type upstreamError struct {
 	RetryAfterMs   int64
 	UpstreamStatus int
 	Body           []byte
+	// VendorCode and Param are lifted from the upstream error body so the
+	// rendered envelope keeps them (lg_llm_error:render).
+	VendorCode any
+	Param      any
+	RequestID  string
 	// SameProtocol marks a failure of a credential speaking the client protocol:
 	// 4xx bodies are then forwarded verbatim.
 	SameProtocol bool
@@ -245,6 +251,7 @@ func classifyHTTP(status int, body []byte) *upstreamError {
 	}
 	retryable := kind == "rate_limit" || kind == "credit" || kind == "quota" ||
 		kind == "unserved" || kind == "server"
+	code, param := upstreamExtras(body)
 	return &upstreamError{
 		Kind:           kind,
 		Status:         status,
@@ -252,7 +259,26 @@ func classifyHTTP(status int, body []byte) *upstreamError {
 		Retryable:      retryable,
 		UpstreamStatus: status,
 		Body:           body,
+		VendorCode:     code,
+		Param:          param,
 	}
+}
+
+// upstreamExtras lifts error.code and error.param from an upstream body.
+func upstreamExtras(body []byte) (any, any) {
+	var obj map[string]any
+	if len(body) == 0 || json.Unmarshal(body, &obj) != nil {
+		return nil, nil
+	}
+	e, ok := obj["error"].(map[string]any)
+	if !ok {
+		return nil, nil
+	}
+	code := e["code"]
+	if n, ok := code.(float64); ok && n == float64(int64(n)) {
+		code = int64(n)
+	}
+	return code, e["param"]
 }
 
 // upstreamMessage extracts the human readable error from an upstream body.
@@ -350,21 +376,89 @@ func clientType(f Format, e *upstreamError) string {
 	}
 }
 
-// toAPIError renders one upstream failure for the client. Same-protocol 4xx
-// bodies are forwarded verbatim so the upstream's error code and param survive.
+// toAPIError renders one upstream failure for the client. The upstream message
+// is explained and the vendor code/param survive (lg_llm_error:render/5).
 func toAPIError(f Format, sameProtocol bool, e *upstreamError) *APIError {
-	if sameProtocol && e.UpstreamStatus >= 400 && e.UpstreamStatus < 500 && len(e.Body) > 0 {
-		return &APIError{Status: e.UpstreamStatus, Raw: e.Body}
-	}
+	_ = sameProtocol
 	api := &APIError{
 		Status:  e.Status,
 		Type:    clientType(f, e),
-		Message: e.Message,
+		Message: explainMessage(e),
+		Code:    e.VendorCode,
+		Param:   e.Param,
 	}
 	if e.RetryAfterMs > 0 {
 		api.RetryAfter = int((e.RetryAfterMs + 999) / 1000)
 	}
 	return api
+}
+
+// explainMessage renders lg_llm_explain:message/2's first line: the upstream
+// text plus the HTTP status, vendor code and request id that are not already
+// part of it.
+func explainMessage(e *upstreamError) string {
+	msg := strings.TrimSpace(e.Message)
+	if msg == "" {
+		msg = "Upstream returned HTTP " + itoa(e.Status)
+	}
+	if e.UpstreamStatus == 0 || strings.HasPrefix(msg, "upstream: ") {
+		return msg
+	}
+	named := []string{}
+	if !strings.Contains(msg, "HTTP "+itoa(e.UpstreamStatus)) {
+		named = append(named, "HTTP "+itoa(e.UpstreamStatus))
+	}
+	if code := codeText(e.VendorCode); code != "" && !strings.Contains(msg, "code "+code) {
+		named = append(named, "code "+code)
+	}
+	if e.RequestID != "" && !strings.Contains(msg, "request id "+e.RequestID) {
+		named = append(named, "request id "+e.RequestID)
+	}
+	line := msg
+	if len(named) > 0 {
+		line += " (" + strings.Join(named, ", ") + ")"
+	}
+	return "upstream: " + line
+}
+
+func codeText(code any) string {
+	switch v := code.(type) {
+	case nil:
+		return ""
+	case string:
+		return v
+	case int64:
+		return itoa64(v)
+	case float64:
+		if v == float64(int64(v)) {
+			return itoa64(int64(v))
+		}
+		return ""
+	default:
+		return ""
+	}
+}
+
+func itoa64(n int64) string {
+	if n == 0 {
+		return "0"
+	}
+	var buf [20]byte
+	i := len(buf)
+	neg := n < 0
+	if neg {
+		n = -n
+	}
+	for n > 0 {
+		i--
+		buf[i] = byte('0' + n%10)
+		n /= 10
+	}
+	if neg {
+		i--
+		buf[i] = '-'
+	}
+	return string(buf[i:])
 }
 
 func itoa(n int) string {

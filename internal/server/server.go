@@ -17,8 +17,10 @@ import (
 	"golang.org/x/net/netutil"
 
 	"github.com/husanpao/llmgate/internal/admit"
+	"github.com/husanpao/llmgate/internal/alerts"
 	"github.com/husanpao/llmgate/internal/api"
 	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/backup"
 	"github.com/husanpao/llmgate/internal/balance"
 	"github.com/husanpao/llmgate/internal/caps"
 	"github.com/husanpao/llmgate/internal/catalog"
@@ -27,11 +29,14 @@ import (
 	"github.com/husanpao/llmgate/internal/credential"
 	"github.com/husanpao/llmgate/internal/flowgateway"
 	"github.com/husanpao/llmgate/internal/gateway"
+	"github.com/husanpao/llmgate/internal/health"
 	"github.com/husanpao/llmgate/internal/limits"
 	"github.com/husanpao/llmgate/internal/live"
+	"github.com/husanpao/llmgate/internal/middleware"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/plans"
 	"github.com/husanpao/llmgate/internal/platform/secret"
+	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routeadmin"
 	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/store/logs"
@@ -170,6 +175,69 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		Logger:  log,
 	})
 
+	alertsSvc := alerts.New(opts.Store, opts.Keyring, log)
+	backupSvc := backup.New(backup.Options{
+		Config: opts.Config, Store: opts.Store, Logger: log,
+		Export: func(passphrase string) (map[string]any, error) {
+			if opts.Exchange == nil {
+				return nil, fmt.Errorf("exchange is not configured")
+			}
+			return opts.Exchange.Export(passphrase)
+		},
+	})
+	middlewareSvc := middleware.New(opts.Store, opts.Config, log)
+	redactSvc := redact.New(opts.Config)
+
+	// Health snapshot: configured targets, the cooldown table, plan quota and
+	// live concurrency counters (ignored when max_concurrency is not set).
+	healthSvc := health.New(health.Options{
+		Targets: func() []health.Target {
+			out := []health.Target{}
+			for _, rt := range routingTable.Routes() {
+				for _, t := range rt.Targets {
+					if t.Credential != "" && t.UpstreamModel != "" && t.ModelRef == nil && t.Route == "" {
+						out = append(out, health.Target{Credential: t.Credential, Model: t.UpstreamModel})
+					}
+				}
+			}
+			return out
+		},
+		Credentials: func() []health.CredentialInfo {
+			out := []health.CredentialInfo{}
+			if opts.Credentials == nil {
+				return out
+			}
+			list, err := opts.Credentials.List()
+			if err != nil {
+				return out
+			}
+			for _, c := range list {
+				out = append(out, health.CredentialInfo{
+					ID: c.ID, Name: c.Name, Protocol: c.Protocol,
+					MaxConcurrency: int(optionInt(c.Options, "max_concurrency")),
+				})
+			}
+			return out
+		},
+		Cooldown: routingTable.Cooldown(),
+		PlanState: func(credID string) any {
+			if opts.Plans == nil {
+				return nil
+			}
+			for _, item := range opts.Plans.All() {
+				if item["credential"] == credID {
+					return opts.Plans.State(credID).Kind
+				}
+			}
+			return nil
+		},
+		Inflight: admitter.Limiter().Inflight,
+		Queued:   admitter.Limiter().Queued,
+		Probe: func(ctx context.Context, credID string) (string, string, int64) {
+			return probeCredential(ctx, opts, credID)
+		},
+	})
+
 	a := api.New(api.Options{
 		Config:      opts.Config,
 		Store:       opts.Store,
@@ -185,6 +253,12 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		Balance:     opts.Balance,
 		Live:        opts.Live,
 		Caps:        capsSvc,
+		Health:      healthSvc,
+		Alerts:      alertsSvc,
+		Backups:     backupSvc,
+		Middleware:  middlewareSvc,
+		Redact:      redactSvc,
+		RoutesTable: routingTable,
 		Version:     opts.Version,
 		Commit:      opts.Commit,
 		Logger:      log,
@@ -192,19 +266,23 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	console := webui.Handler()
 
 	gw := gateway.New(gateway.Deps{
-		Config:   opts.Config,
-		Auth:     opts.Auth,
-		Keyring:  opts.Keyring,
-		Routes:   routingTable,
-		Logs:     opts.Logs,
-		Metrics:  opts.Metrics,
-		Logger:   log,
-		Admitter: admitter,
-		Catalog:  opts.Catalog,
-		Limits:   opts.Limits,
-		Plans:    opts.Plans,
-		Balance:  opts.Balance,
-		Live:     opts.Live,
+		Config:     opts.Config,
+		Auth:       opts.Auth,
+		Keyring:    opts.Keyring,
+		Routes:     routingTable,
+		Logs:       opts.Logs,
+		Metrics:    opts.Metrics,
+		Logger:     log,
+		Admitter:   admitter,
+		Catalog:    opts.Catalog,
+		Limits:     opts.Limits,
+		Plans:      opts.Plans,
+		Balance:    opts.Balance,
+		Live:       opts.Live,
+		Health:     healthSvc,
+		Alerts:     alertsSvc,
+		Middleware: middlewareSvc,
+		Redact:     redactSvc,
 	})
 
 	r := chi.NewRouter()
@@ -277,6 +355,37 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		r.Post("/api/balances/refresh", a.BalancesRefresh)
 		r.Get("/api/live/state", a.LiveState)
 		r.Get("/api/live/stream", a.LiveStream)
+		r.Get("/api/health", a.AdminHealth)
+		r.Post("/api/health/reset", a.HealthReset)
+		r.Post("/api/health/probe", a.HealthProbe)
+		r.Get("/api/unfit", a.Unfit)
+		r.Post("/api/unfit/forget", a.UnfitForget)
+		r.Get("/api/backups", a.Backups)
+		r.Post("/api/backups", a.BackupRun)
+		r.Delete("/api/backups/{name}", a.BackupDelete)
+		r.Get("/api/alerts/channels", a.AlertChannels)
+		r.Post("/api/alerts/channels", a.AlertChannelCreate)
+		r.Put("/api/alerts/channels/{id}", a.AlertChannelUpdate)
+		r.Delete("/api/alerts/channels/{id}", a.AlertChannelDelete)
+		r.Post("/api/alerts/channels/{id}/test", a.AlertChannelTest)
+		r.Get("/api/alerts/rules", a.AlertRules)
+		r.Post("/api/alerts/rules", a.AlertRuleCreate)
+		r.Put("/api/alerts/rules/{id}", a.AlertRuleUpdate)
+		r.Delete("/api/alerts/rules/{id}", a.AlertRuleDelete)
+		r.Get("/api/alerts/history", a.AlertHistory)
+		r.Get("/api/middleware", a.MiddlewareList)
+		r.Post("/api/middleware", a.MiddlewareCreate)
+		r.Put("/api/middleware/{id}", a.MiddlewareUpdate)
+		r.Delete("/api/middleware/{id}", a.MiddlewareDelete)
+		r.Post("/api/middleware/plugins/rescan", a.MiddlewareRescan)
+		r.Post("/api/middleware/test", a.MiddlewareTest)
+		r.Get("/api/redact/config", a.RedactConfig)
+		r.Put("/api/redact/config", a.RedactConfigSave)
+		r.Get("/api/redact/summary", a.RedactSummary)
+		r.Get("/api/redact/requests", a.RedactRequests)
+		r.Get("/api/redact/values", a.RedactValues)
+		r.Get("/api/redact/types", a.RedactTypes)
+		r.Post("/api/redact/preview", a.RedactPreview)
 		r.Post("/api/config/export", a.ConfigExport)
 		r.Post("/api/config/import", a.ConfigImport)
 		r.HandleFunc("/api/*", a.NotImplemented)
@@ -286,8 +395,8 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	r.HandleFunc("/v1/messages", gw.Messages)
 	r.HandleFunc("/v1/responses", gw.Responses)
 	r.HandleFunc("/v1/models", gw.Models)
-	r.HandleFunc("/v1", a.V1NotImplemented)
-	r.HandleFunc("/v1/*", a.V1NotImplemented)
+	r.HandleFunc("/v1", gw.Ops)
+	r.HandleFunc("/v1/*", gw.Ops)
 	return r
 }
 

@@ -127,6 +127,22 @@ func (c *Cooldown) Info(credID, model string) map[string]any {
 	return map[string]any{"remaining_ms": best.until - now, "kind": best.kind, "scope": scope}
 }
 
+// Reset clears the cooldown of one target and of its credential
+// (lg_cooldown:reset/1).
+func (c *Cooldown) Reset(credID, model string) {
+	c.mu.Lock()
+	delete(c.until, coolKey(credID, model))
+	delete(c.until, coolKey(credID, "*"))
+	c.mu.Unlock()
+}
+
+// Clear drops every cooldown (lg_cooldown:clear/0).
+func (c *Cooldown) Clear() {
+	c.mu.Lock()
+	c.until = map[string]entry{}
+	c.mu.Unlock()
+}
+
 // Sweep drops expired entries; the server calls it periodically.
 func (c *Cooldown) Sweep() {
 	now := c.now()

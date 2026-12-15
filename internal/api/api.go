@@ -16,19 +16,25 @@ import (
 	"sync"
 	"time"
 
+	"github.com/husanpao/llmgate/internal/alerts"
 	"github.com/husanpao/llmgate/internal/api/openapi"
 	"github.com/husanpao/llmgate/internal/auth"
+	"github.com/husanpao/llmgate/internal/backup"
 	"github.com/husanpao/llmgate/internal/balance"
 	"github.com/husanpao/llmgate/internal/caps"
 	"github.com/husanpao/llmgate/internal/catalog"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/health"
 	"github.com/husanpao/llmgate/internal/limits"
 	"github.com/husanpao/llmgate/internal/live"
+	"github.com/husanpao/llmgate/internal/middleware"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/plans"
+	"github.com/husanpao/llmgate/internal/redact"
 	"github.com/husanpao/llmgate/internal/routeadmin"
+	"github.com/husanpao/llmgate/internal/routing"
 	"github.com/husanpao/llmgate/internal/store"
 	"github.com/husanpao/llmgate/internal/store/logs"
 	"github.com/husanpao/llmgate/internal/store/sqlite"
@@ -50,6 +56,12 @@ type Options struct {
 	Balance     *balance.Service
 	Live        *live.Hub
 	Caps        *caps.Service
+	Health      *health.Service
+	Alerts      *alerts.Service
+	Backups     *backup.Service
+	Middleware  *middleware.Service
+	Redact      *redact.Service
+	RoutesTable *routing.Table
 	Version     string
 	Commit      string
 	Logger      *slog.Logger
@@ -71,6 +83,12 @@ type API struct {
 	balance     *balance.Service
 	live        *live.Hub
 	caps        *caps.Service
+	health      *health.Service
+	alerts      *alerts.Service
+	backups     *backup.Service
+	middleware  *middleware.Service
+	redact      *redact.Service
+	routesTable *routing.Table
 	version     string
 	commit      string
 	log         *slog.Logger
@@ -116,6 +134,12 @@ func New(opts Options) *API {
 		balance:     opts.Balance,
 		live:        opts.Live,
 		caps:        opts.Caps,
+		health:      opts.Health,
+		alerts:      opts.Alerts,
+		backups:     opts.Backups,
+		middleware:  opts.Middleware,
+		redact:      opts.Redact,
+		routesTable: opts.RoutesTable,
 		version:     opts.Version,
 		commit:      opts.Commit,
 		log:         log,

@@ -1,0 +1,347 @@
+[
+ {
+  "kind": "PRIVATE_KEY",
+  "group": "secret",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Private key (PEM)",
+   "zh": "私钥（PEM）"
+  },
+  "desc": {
+   "en": "Whole PEM block from BEGIN … PRIVATE KEY to END",
+   "zh": "-----BEGIN … PRIVATE KEY----- 到 END 的整段"
+  },
+  "example": "-----BEGIN RSA PRIVATE KEY-----\nMIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf9Cnzj4p4WGeKLs1Pt8Qu\n-----END RSA PRIVATE KEY-----"
+ },
+ {
+  "kind": "API_KEY",
+  "group": "secret",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "API key",
+   "zh": "API Key"
+  },
+  "desc": {
+   "en": "Vendor key prefixes: sk-, ghp_, AIza, AKIA, xoxb-, hf_ and more",
+   "zh": "各家 API Key 的固定前缀：sk-、ghp_、AIza、AKIA、xoxb-、hf_ 等"
+  },
+  "example": "key <SECRET>"
+ },
+ {
+  "kind": "JWT",
+  "group": "secret",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "JWT",
+   "zh": "JWT 令牌"
+  },
+  "desc": {
+   "en": "Three base64url segments starting with eyJ",
+   "zh": "三段 base64url、以 eyJ 开头的令牌"
+  },
+  "example": "eyJhbGciOiJIUzI1.eyJzdWIiOiIxMjM0.abcdefghijk"
+ },
+ {
+  "kind": "PASSWORD",
+  "group": "secret",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Password",
+   "zh": "口令"
+  },
+  "desc": {
+   "en": "Password in URLs (user:pass@host) or after 密码 / パスワード cues",
+   "zh": "URL 里的口令（user:口令@host）、「密码 / 口令：」后面的值"
+  },
+  "example": "postgres://admin:s3cretpw@db:5432/x"
+ },
+ {
+  "kind": "SECRET",
+  "group": "secret",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Secret value",
+   "zh": "机密值"
+  },
+  "desc": {
+   "en": "Values of password= / token= / api_key=, *_KEY / *_TOKEN env vars, Authorization and Cookie headers",
+   "zh": "password= / token= / api_key= 的值、*_KEY / *_TOKEN 环境变量、Authorization 与 Cookie 头"
+  },
+  "example": "password=hunter2xyz"
+ },
+ {
+  "kind": "CRYPTO",
+  "group": "secret",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Crypto wallet secret",
+   "zh": "加密钱包私钥"
+  },
+  "desc": {
+   "en": "Bitcoin WIF keys, extended private keys (xprv …), BIP-39 mnemonics, Ethereum private keys after a cue; checksums required, addresses are not masked",
+   "zh": "比特币 WIF 私钥、扩展私钥（xprv 等）、BIP-39 助记词、「私钥」后面的以太坊私钥；都要过校验，地址不算"
+  },
+  "example": "wif 5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ"
+ },
+ {
+  "kind": "EMAIL",
+  "group": "pii",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Email",
+   "zh": "邮箱"
+  },
+  "desc": {
+   "en": "Email addresses; example domains, noreply, git@ and file names are skipped",
+   "zh": "电子邮件地址；示例域名、noreply、git@、文件名不算"
+  },
+  "example": "mail zhang.san@corp.cn"
+ },
+ {
+  "kind": "PHONE",
+  "group": "pii",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Mobile number",
+   "zh": "手机号"
+  },
+  "desc": {
+   "en": "Mainland China mobile numbers; order numbers, amounts and paths are skipped",
+   "zh": "中国大陆手机号；订单号、金额、路径里的不算"
+  },
+  "example": "手机 13812345678 找我"
+ },
+ {
+  "kind": "ID_NUMBER",
+  "group": "pii",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Chinese ID number",
+   "zh": "身份证号"
+  },
+  "desc": {
+   "en": "18-digit Chinese resident ID with a valid birth date and check digit",
+   "zh": "中国居民身份证号，出生日期与校验位都要对"
+  },
+  "example": "身份证 11010519491231002X"
+ },
+ {
+  "kind": "BANK_CARD",
+  "group": "pii",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Bank card number",
+   "zh": "银行卡号"
+  },
+  "desc": {
+   "en": "15–19 digit card numbers passing the Luhn check",
+   "zh": "15–19 位、Luhn 校验通过的卡号"
+  },
+  "example": "card 4111 1111 1111 1111"
+ },
+ {
+  "kind": "PASSPORT",
+  "group": "pii",
+  "default": true,
+  "detector": "cue",
+  "name": {
+   "en": "Passport number",
+   "zh": "护照号"
+  },
+  "desc": {
+   "en": "Passport numbers after a 护照 / passport cue",
+   "zh": "「护照 / passport」后面的护照号"
+  },
+  "example": "护照号码：E12345678"
+ },
+ {
+  "kind": "IBAN",
+  "group": "pii",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "IBAN",
+   "zh": "IBAN"
+  },
+  "desc": {
+   "en": "International bank account numbers with valid length and mod-97 check",
+   "zh": "国际银行账号，国家长度与 mod-97 校验都要对"
+  },
+  "example": "iban GB82WEST12345698765432"
+ },
+ {
+  "kind": "BIRTHDAY",
+  "group": "pii",
+  "default": true,
+  "detector": "cue",
+  "name": {
+   "en": "Birthday",
+   "zh": "生日"
+  },
+  "desc": {
+   "en": "Valid dates after a 出生日期 / 生日 / date of birth cue",
+   "zh": "「出生日期 / 生日 / date of birth」后面的合法日期"
+  },
+  "example": "出生日期：1990年5月20日"
+ },
+ {
+  "kind": "SSN",
+  "group": "pii",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "US Social Security number",
+   "zh": "美国社会安全号"
+  },
+  "desc": {
+   "en": "ddd-dd-dddd, or 9 digits after an SSN / Social Security cue; invalid areas (000, 666, 9xx) are skipped",
+   "zh": "ddd-dd-dddd，或「SSN / Social Security」后面的 9 位数；000、666、9xx 等无效号段不算"
+  },
+  "example": "SSN 123-45-6789"
+ },
+ {
+  "kind": "PERSON",
+  "group": "pii",
+  "default": true,
+  "detector": "heuristic",
+  "name": {
+   "en": "Person name",
+   "zh": "人名"
+  },
+  "desc": {
+   "en": "Chinese names after cues (联系人：) or surname + title (王先生); with a model detector, names without cues too",
+   "zh": "「联系人：」等提示词后的中文名、姓加称谓（王先生）；配了模型识别器时还认无提示的名字"
+  },
+  "example": "联系人：王建国"
+ },
+ {
+  "kind": "ADDRESS",
+  "group": "pii",
+  "default": true,
+  "detector": "model",
+  "name": {
+   "en": "Street address",
+   "zh": "具体地址"
+  },
+  "desc": {
+   "en": "Locatable street addresses, found only by the model detector (cities and districts are not)",
+   "zh": "能找到具体位置的地址，只由模型识别器认（城市、区名不算）"
+  },
+  "example": "北京市朝阳区建国路88号"
+ },
+ {
+  "kind": "MAC",
+  "group": "network",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "MAC address",
+   "zh": "MAC 地址"
+  },
+  "desc": {
+   "en": "Network hardware addresses",
+   "zh": "网卡物理地址"
+  },
+  "example": "00:1A:2B:3C:4D:5E"
+ },
+ {
+  "kind": "SERIAL",
+  "group": "network",
+  "default": true,
+  "detector": "cue",
+  "name": {
+   "en": "Serial number",
+   "zh": "序列号"
+  },
+  "desc": {
+   "en": "6–32 alphanumerics (with a digit) after a 序列号 / S/N / Serial cue",
+   "zh": "「序列号 / S/N / Serial」后面的 6–32 位字母数字（至少一个数字）"
+  },
+  "example": "S/N: C02XK1ABJGH5"
+ },
+ {
+  "kind": "IP",
+  "group": "network",
+  "default": false,
+  "detector": "rule",
+  "name": {
+   "en": "Public IP address",
+   "zh": "公网 IP 地址"
+  },
+  "desc": {
+   "en": "Public IPv4 addresses; private, loopback and multicast ranges are skipped",
+   "zh": "公网 IPv4 地址；内网、回环、组播等不算"
+  },
+  "example": "server 8.8.8.8"
+ },
+ {
+  "kind": "HOME_USER",
+  "group": "network",
+  "default": false,
+  "detector": "rule",
+  "name": {
+   "en": "User name in home paths",
+   "zh": "主目录里的用户名"
+  },
+  "desc": {
+   "en": "The name in /home/<name>, /Users/<name>, C:\\Users\\<name>; generic names (root, Public, runner …) are skipped",
+   "zh": "/home/名字、/Users/名字、C:\\Users\\名字 里的名字；root、Public、runner 等通用名不算"
+  },
+  "example": "cd /home/zhangsan/project"
+ },
+ {
+  "kind": "USER_HOST",
+  "group": "network",
+  "default": false,
+  "detector": "rule",
+  "name": {
+   "en": "User and host name",
+   "zh": "用户名和主机名"
+  },
+  "desc": {
+   "en": "user@host in shell prompts and ssh / scp / rsync targets; service accounts such as git@github.com are skipped",
+   "zh": "命令行里的「用户@主机」（提示符、ssh / scp / rsync 的目标）；git@github.com 这类服务账号不算"
+  },
+  "example": "zhangsan@build-01:~/src$ make"
+ },
+ {
+  "kind": "BUCKET",
+  "group": "network",
+  "default": false,
+  "detector": "rule",
+  "name": {
+   "en": "Cloud storage bucket",
+   "zh": "云存储桶"
+  },
+  "desc": {
+   "en": "Bucket names in s3:// gs:// oss:// cos:// URLs and provider storage hostnames; example names are skipped",
+   "zh": "s3:// gs:// oss:// cos:// 等地址与各家存储域名里的桶名；示例桶名不算"
+  },
+  "example": "aws s3 cp s3://acme-prod-logs/2026/ ."
+ },
+ {
+  "kind": "WORD",
+  "group": "custom",
+  "default": true,
+  "detector": "rule",
+  "name": {
+   "en": "Custom words",
+   "zh": "自定义词"
+  },
+  "desc": {
+   "en": "Words in the word list without a type",
+   "zh": "脱敏词里没指定类型的词"
+  },
+  "example": ""
+ }
+]

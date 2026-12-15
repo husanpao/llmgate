@@ -242,7 +242,7 @@ func TestChatPassthroughAndUpstreamShape(t *testing.T) {
 	}
 }
 
-func TestChatSameProtocol4xxPassesThrough(t *testing.T) {
+func TestChatSameProtocol4xxExplained(t *testing.T) {
 	env := newTestEnv(t)
 	upstreamBody := `{"error":{"code":"bad","message":"wrong temperature","param":"temperature","type":"invalid_request_error"}}`
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -256,8 +256,20 @@ func TestChatSameProtocol4xxPassesThrough(t *testing.T) {
 	resp, body := env.post(t, "/v1/chat/completions", map[string]any{
 		"model": "gpt-test", "messages": []any{}, "temperature": 2.5,
 	}, nil)
-	if resp.StatusCode != 400 || string(body) != upstreamBody {
+	if resp.StatusCode != 400 {
 		t.Fatalf("status %d body %s", resp.StatusCode, body)
+	}
+	var obj map[string]any
+	if err := json.Unmarshal(body, &obj); err != nil {
+		t.Fatal(err)
+	}
+	errObj := obj["error"].(map[string]any)
+	if errObj["message"] != "upstream: wrong temperature (HTTP 400, code bad)" {
+		t.Fatalf("message: %s", body)
+	}
+	if errObj["code"] != "bad" || errObj["param"] != "temperature" ||
+		errObj["type"] != "invalid_request_error" {
+		t.Fatalf("envelope: %s", body)
 	}
 }
 
@@ -283,7 +295,7 @@ func TestMessagesCrossProtocolErrorEnvelope(t *testing.T) {
 		t.Fatal(err)
 	}
 	errObj, _ := obj["error"].(map[string]any)
-	if errObj["type"] != "invalid_request_error" || errObj["message"] != "bad request" {
+	if errObj["type"] != "invalid_request_error" || errObj["message"] != "upstream: bad request (HTTP 400)" {
 		t.Fatalf("unexpected envelope: %s", body)
 	}
 	if _, ok := errObj["code"]; ok {

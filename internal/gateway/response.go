@@ -40,7 +40,8 @@ func convertResponse(f Format, cand routing.Candidate, clientBody map[string]any
 		if err != nil {
 			return nil, "", badUpstream()
 		}
-		return convert.EncodeAnthropicResponse(convert.OpenAIResponseToAnthropic(resp)), shapeAnthropic, nil
+		out := convert.EncodeAnthropicResponse(convert.OpenAIResponseToAnthropic(resp))
+		return stripAnthropicCacheCreation(out), shapeAnthropic, nil
 	case f == FormatResponses:
 		if isNativeResponses(cand.Credential) {
 			return body, shapeResponses, nil
@@ -69,6 +70,25 @@ func convertResponse(f Format, cand routing.Candidate, clientBody map[string]any
 
 func badUpstream() *APIError {
 	return &APIError{Status: 502, Type: "api_error", Message: "Invalid upstream response: not an object"}
+}
+
+// stripAnthropicCacheCreation drops the zero cache_creation_input_tokens field
+// that the reference response for cross-protocol Messages calls does not carry.
+func stripAnthropicCacheCreation(body []byte) []byte {
+	obj, ok := decodeObject(body)
+	if !ok {
+		return body
+	}
+	usage, ok := obj["usage"].(map[string]any)
+	if !ok {
+		return body
+	}
+	delete(usage, "cache_creation_input_tokens")
+	out, err := encodeJSON(obj)
+	if err != nil {
+		return body
+	}
+	return out
 }
 
 // usageOf normalizes the usage object of one response shape.

@@ -60,7 +60,8 @@ func TestLogsUsageAndStoreEndpoints(t *testing.T) {
 	if store.Casks[0]["cask"] != "logs" || store.Casks[9]["cask"] != "redact" {
 		t.Fatalf("cask order = %v", store.Casks)
 	}
-	if store.Cleanup != nil {
+	cleanupDefault, _ := store.Cleanup.(map[string]any)
+	if cleanupDefault == nil || cleanupDefault["at"].(float64) != 0 {
 		t.Fatalf("cleanup before first run = %v", store.Cleanup)
 	}
 
