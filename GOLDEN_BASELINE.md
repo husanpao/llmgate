@@ -287,7 +287,7 @@ POST /api/config/import  {"data": <导出文档>, "passphrase": "<P>", "mode": "
 
 导入文档自带 `options.rules`、别名、users、settings。导入后必须修两处，否则环境不可用：
 
-1. 导出的凭证 `base_url` 是内网地址 `http://10.126.126.105:8003/v1`，本环境不可达 →
+1. 导出的凭证 `base_url` 是内网地址 `http://upstream.internal:8003/v1`，本环境不可达 →
    `PUT /api/credentials/{id}` 改为公网测试路由（openai 协议 `/v1`、anthropic 协议根地址）
 2. 导入后 api_keys 被替换为线上 `default`（明文不可得）→ 重新 `POST /api/keys` 生成本地网关 Key
 
@@ -329,3 +329,23 @@ Go 没有像 Erlang 那样补默认值。修法：`/v1/messages` 原生路径在
 建议：这两个场景改用确定性 mock 上游固定输出，否则长期会抖动（记为缺口 G14）。
 
 详见 `reports/go_replay_fca2a31.md`。
+
+## 12. 安全清理与脱敏（2026-12-15）
+
+§11 的导入验证用过一个含线上真实配置的数据目录 `/tmp/lg-golden`，本轮已按要求清除：
+
+| 对象 | 处理 |
+|---|---|
+| `/tmp/lg-golden`（导入的线上凭证、admin 哈希、`default` Key 记录） | 已 `rm -rf` |
+| 线上导出文档 `/tmp/exp.json`、`/tmp/golden_export.txt` | 已删除 |
+| 导入前备份 `/tmp/lg-go-pre-import`、`/tmp/lg-go-backup-m3`、`/tmp/lg-fresh` | 已删除 |
+| `raw/`（含线上 Key 前缀与登录响应） | 已删除，未入库 |
+| 当前实例 | 用原始 `/tmp/lg-go` 重启，`/health` 200，路由/凭证/Key 均为本地自建 |
+
+另外发现并修掉一处**隐性泄露**：`golden/admin/credentials/*` 记录了线上 Erlang 的凭证 `base_url`
+（内网地址 `http://10.126.126.105:8003/v1`），该样例已随分支公开。已把该地址脱敏为
+`http://upstream.internal:8003`，`README` 同处一并替换；`verify.py` 复核 97 目录 0 问题，
+脱敏前后断言逻辑不变（该字段是环境相关字符串，不参与取值断言）。
+
+同时把两类环境噪声写入 `contracts/protocol.json` 的 `known_gaps`（G14）：冷库分页游标、上游工具调用流抖动，
+后续用确定性 mock 上游稳定。

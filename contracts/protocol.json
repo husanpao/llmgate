@@ -276,6 +276,13 @@
       "reason": "需要一条指向不可达上游的临时凭证与路由，并等待冷却窗口；本轮为避免在共享线上环境制造持续故障未执行",
       "impact": "「目标失败 → 回退到下一目标 → 目标进入冷却 → 冷启动恢复」这条链路只有管理面语义覆盖（M2），没有请求级黄金样例",
       "workaround": "沿用 m2_admin_write.py 的临时资源模式：建 golden-tmp-cred 指向 127.0.0.1:9，建 A（坏目标）与 B（好目标）并把 B 设为 A 的 fallback，请求 /v1/chat/completions 断言 502→回退成功，再查 /api/health 的 cooldown 字段"
+    },
+    {
+      "id": "G14",
+      "item": "冷库分页游标与上游工具调用流的不确定性",
+      "reason": "admin/logs|sessions 的 next_cursor 依赖库内行数（冷库为 null、热库为字符串）；v1.responses/stream_tool_call 依赖上游模型是否真的发起工具调用，Qwen 偶发返回文本事件",
+      "impact": "这两类用例在冷库首轮或上游抖动时会 FAIL，属环境噪声而非实现差异，容易被误判为回归",
+      "workaround": "改用确定性 mock 上游：固定返回 function_call 增量帧；分页用例在跑测前先灌入足量日志/会话行，或断言 next_cursor 的类型集合 {str,null} 并在报告中标注数据量"
     }
   ]
 }
