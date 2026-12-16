@@ -37,6 +37,15 @@ export interface ChartPoint {
   cache_read_tokens: number
   concurrency: number
   streams: number
+  /** dashboard-realtime 后续可补：成功 / 4xx / 5xx 与首 token 分位 */
+  ok?: number
+  err4?: number
+  err5?: number
+  tokens_in?: number
+  tokens_out?: number
+  ttft_p95_ms?: number
+  queued?: number
+  max_concurrency?: number
 }
 
 /** charts.totals：5 分钟趋势窗口汇总 */
@@ -58,6 +67,10 @@ export interface ChartTotals {
   cache_hit_rate: number
   inflight: number
   streams: number
+  queued?: number
+  max_concurrency?: number
+  ttft_p50_ms?: number
+  ttft_p95_ms?: number
 }
 
 export interface Charts {
@@ -66,8 +79,16 @@ export interface Charts {
   totals: ChartTotals
 }
 
-export interface TopRoute { route: string; requests: number; errors: number; p95_ms: number }
-export interface TopModel { model: string; requests: number; tokens: number }
+export interface TopRoute { route: string; requests: number; errors: number; p95_ms: number; tokens?: number; cost_usd?: number }
+export interface TopModel {
+  model: string
+  requests: number
+  tokens: number
+  upstream_model?: string
+  errors?: number
+  cost_usd?: number
+  p95_ms?: number
+}
 export interface TopKey { key: string; requests: number; tokens: number; errors: number; cost_usd: number }
 export interface TopStatus { status: number; requests: number; errors: number }
 export interface RecentRequest {
@@ -136,6 +157,13 @@ export interface SessionPayload {
   delta: string
   truncated?: boolean
   cost_usd?: number
+  /** 后端后续可补：上游模型 / 凭证 / 用户 / 错误类型 */
+  upstream_model?: string
+  credential?: string
+  user_id?: string
+  user?: string
+  error_kind?: string
+  error?: string
 }
 
 export interface SessionFrame extends BaseFrame {
@@ -170,17 +198,25 @@ export interface DashboardSample {
 export interface LivePoint {
   ts: number
   requests: number
+  ok: number
+  err4: number
+  err5: number
   tokens: number
+  tokensIn: number | null
+  tokensOut: number | null
+  cacheHits: number
+  cacheRead: number
   errors: number
   errorRate: number
   cost: number
   p50: number
   p95: number
   p99: number | null
-  cacheHits: number
-  cacheRead: number
+  ttftP95: number | null
   concurrency: number
   streams: number
+  queued: number
+  maxConcurrency: number | null
 }
 
 export type StatusClass = '2xx' | '3xx' | '4xx' | '5xx' | 'other'
@@ -190,8 +226,10 @@ export interface StatusSlice { name: StatusClass; count: number }
 export interface SessionRow {
   requestId: string
   model: string
+  upstreamModel: string
   route: string
   key: string
+  user: string
   status: number
   stream: boolean
   ttftMs: number
@@ -206,27 +244,13 @@ export interface SessionRow {
   truncated: boolean
   done: boolean
   hasFirstToken: boolean
+  rate: number
+  rateHistory: number[]
+  deltaCount: number
+  error: string
 }
 
-// ---- 旧版实时会话（/api/live/stream）兼容回退 ----
-
-export interface LiveActiveRequest {
-  request_id: string
-  route?: string
-  model?: string
-  client?: string | null
-  key_id?: string
-  key_name?: string | null
-  user_id?: string
-  started_at: number
-  stream?: boolean
-  state: 'waiting' | 'attempting'
-  credential?: string
-  credential_name?: string
-  upstream_model?: string
-}
-
-export type RealtimeTransport = 'connecting' | 'sse' | 'poll' | 'paused' | 'off'
+// ---- 旧版实时会话（/api/live/stream）已不再由前端订阅 ----
 
 /** 已脱敏、可直接渲染的一条 token / 文本增量 */
 export interface DeltaEntry {

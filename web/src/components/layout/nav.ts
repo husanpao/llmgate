@@ -17,7 +17,6 @@ import {
   Server,
   SlidersHorizontal,
   Users,
-  Waypoints,
 } from 'lucide-react'
 import { tk } from '@/i18n'
 import type { Profile } from '@/lib/profile'
@@ -41,7 +40,7 @@ export const navGroups: NavGroup[] = [
     title: tk('概览'),
     items: [
       { title: tk('仪表盘'), url: '/', icon: LayoutDashboard },
-      { title: tk('路由视图'), url: '/live', icon: Waypoints, admin: true },
+      { title: tk('实时会话'), url: '/live', icon: Activity },
       { title: 'Playground', url: '/playground', icon: MessagesSquare, admin: true },
     ],
   },
