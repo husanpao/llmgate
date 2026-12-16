@@ -1,0 +1,164 @@
+{
+  "commit": "83227ac",
+  "target": "http://127.0.0.1:4117",
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "perf": {
+    "ttft_ms": 1,
+    "end_elapsed_ms": 2,
+    "session_frame_gap_p50_ms": 0,
+    "ws_delivery_latency_p50_ms": 1.1,
+    "rate_limit_frames_per_sec": {
+      "1797418033": 200
+    },
+    "session_dropped_rate_test": 40,
+    "session_dropped_backpressure": 400
+  },
+  "results": [
+    {
+      "name": "ws_admin_connect",
+      "pass": true,
+      "detail": "status=101"
+    },
+    {
+      "name": "charts_snapshot_61_points",
+      "pass": true,
+      "detail": "points=61 totals=True"
+    },
+    {
+      "name": "session_lifecycle_start_first_delta_end",
+      "pass": true,
+      "detail": "request_id=fff99d42018b24c400000002 kinds=['start', 'first_token', 'delta', 'end']"
+    },
+    {
+      "name": "session_delta_text_and_end_status",
+      "pass": true,
+      "detail": "delta='abcdefghijkl' end_status=200 out_tokens=None"
+    },
+    {
+      "name": "charts_delta_6_points",
+      "pass": true,
+      "detail": "delta_frames=5 points=6"
+    },
+    {
+      "name": "ws_user_connect",
+      "pass": true,
+      "detail": "status=101"
+    },
+    {
+      "name": "session_admin_user_isolation",
+      "pass": true,
+      "detail": "user_rids=1 admin_rids=1 keys={'golden-tmp-rt-user'}"
+    },
+    {
+      "name": "sse_same_session_frame",
+      "pass": true,
+      "detail": "rids=1 events=['delta', 'end', 'first_token', 'start']"
+    },
+    {
+      "name": "session_rate_limit_200_per_s",
+      "pass": true,
+      "detail": "max_per_sec=200 dropped=40"
+    },
+    {
+      "name": "backpressure_drop_without_disconnect",
+      "pass": true,
+      "detail": "frames=210 dropped=400 closed=False http200=300/300"
+    }
+  ],
+  "sample_session": [
+    {
+      "event": "start",
+      "request_id": "fff99d42018b24c400000002",
+      "model": "qwen4-35b-a3b",
+      "route": "qwen4-35b-a3b",
+      "key": "golden-tmp-rt-admin",
+      "status": 0,
+      "stream": true,
+      "ttft_ms": 0,
+      "tokens": 0,
+      "elapsed_ms": 0,
+      "delta": ""
+    },
+    {
+      "event": "first_token",
+      "request_id": "fff99d42018b24c400000002",
+      "model": "qwen4-35b-a3b",
+      "route": "qwen4-35b-a3b",
+      "key": "golden-tmp-rt-admin",
+      "status": 200,
+      "stream": true,
+      "ttft_ms": 1,
+      "tokens": 0,
+      "elapsed_ms": 1,
+      "delta": ""
+    },
+    {
+      "event": "delta",
+      "request_id": "fff99d42018b24c400000002",
+      "model": "qwen4-35b-a3b",
+      "route": "qwen4-35b-a3b",
+      "key": "golden-tmp-rt-admin",
+      "status": 200,
+      "stream": true,
+      "ttft_ms": 0,
+      "tokens": 3,
+      "elapsed_ms": 1,
+      "delta": "abcdefghijkl"
+    },
+    {
+      "event": "end",
+      "request_id": "fff99d42018b24c400000002",
+      "model": "qwen4-35b-a3b",
+      "route": "qwen4-35b-a3b",
+      "key": "golden-tmp-rt-admin",
+      "status": 200,
+      "stream": true,
+      "ttft_ms": 1,
+      "tokens": 3,
+      "elapsed_ms": 2,
+      "delta": ""
+    }
+  ],
+  "sample_charts": {
+    "ts": 1797418016000,
+    "requests": 0,
+    "tokens": 0,
+    "errors": 0,
+    "error_rate": 0,
+    "cost_usd": 0,
+    "p50_ms": 0,
+    "p95_ms": 0,
+    "cache_hits": 0,
+    "cache_read_tokens": 0,
+    "concurrency": 0,
+    "streams": 0
+  },
+  "sample_delta": {
+    "event": "delta",
+    "request_id": "fff99d42018b24c400000002",
+    "model": "qwen4-35b-a3b",
+    "route": "qwen4-35b-a3b",
+    "key": "golden-tmp-rt-admin",
+    "status": 200,
+    "stream": true,
+    "ttft_ms": 0,
+    "tokens": 3,
+    "elapsed_ms": 1,
+    "delta": "abcdefghijkl"
+  },
+  "sample_end": {
+    "event": "end",
+    "request_id": "fff99d42018b24c400000002",
+    "model": "qwen4-35b-a3b",
+    "route": "qwen4-35b-a3b",
+    "key": "golden-tmp-rt-admin",
+    "status": 200,
+    "stream": true,
+    "ttft_ms": 1,
+    "tokens": 3,
+    "elapsed_ms": 2,
+    "delta": ""
+  }
+}

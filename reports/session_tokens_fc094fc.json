@@ -1,0 +1,17 @@
+{
+  "request_id": "fff99d420218109400000001",
+  "events": [
+    "start",
+    "first_token",
+    "delta",
+    "end"
+  ],
+  "last_delta_tokens": 3,
+  "delta_text": "abcdefghijkl",
+  "end_tokens": 3,
+  "end_has_output_tokens": false,
+  "end_has_input_tokens": false,
+  "end_status": 200,
+  "upstream_status": 200,
+  "pass": true
+}
