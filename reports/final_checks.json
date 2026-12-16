@@ -1,0 +1,73 @@
+{
+  "target": "http://127.0.0.1:4122",
+  "total": 13,
+  "pass": 13,
+  "fail": 0,
+  "results": [
+    {
+      "name": "set_live_text_false",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "viewer_no_text_false",
+      "pass": true,
+      "detail": "frames=4 delta_texts=0"
+    },
+    {
+      "name": "viewer_no_credential_user",
+      "pass": true,
+      "detail": "keys=['delta', 'elapsed_ms', 'event', 'key', 'model', 'request_id', 'route', 'status', 'stream', 'tokens', 'ttft_ms', 'upstream_model']"
+    },
+    {
+      "name": "admin_has_text_and_tokens_false",
+      "pass": true,
+      "detail": "delta=['stream-ok'] tokens=[3]"
+    },
+    {
+      "name": "viewer_text_default_true",
+      "pass": true,
+      "detail": "delta_texts=1"
+    },
+    {
+      "name": "top_models_upstream_name",
+      "pass": true,
+      "detail": "top_models=['design-upstream-model', 'stream-slow', 'x']"
+    },
+    {
+      "name": "top_routes_route_name",
+      "pass": true,
+      "detail": "top_routes=['design-alt-route', 'qwen4-35b-a3b', 'golden-tmp-bad-final']"
+    },
+    {
+      "name": "top_models_not_duplicate",
+      "pass": true,
+      "detail": "models=['design-upstream-model', 'stream-slow', 'x'] routes=['design-alt-route', 'qwen4-35b-a3b', 'golden-tmp-bad-final']"
+    },
+    {
+      "name": "session_upstream_model",
+      "pass": true,
+      "detail": "start=None first_token+=stream-slow"
+    },
+    {
+      "name": "session_credential_user",
+      "pass": true,
+      "detail": "credential=golden-tmp-final-cred user=user_06H7XA8AMQPMYBZ33CAHBNKZ68 start_fields=['user']"
+    },
+    {
+      "name": "session_error_field",
+      "pass": true,
+      "detail": "error=[{'kind': 'api_error', 'message': 'Upstream connection failed: Post \"http://127.0.0.1:9/v1/chat/completions\": dial tcp 127.0.0.1:9: connect: connection refused'}]"
+    },
+    {
+      "name": "charts_fields",
+      "pass": true,
+      "detail": "missing=[]"
+    },
+    {
+      "name": "reconnect_snapshot_sessions",
+      "pass": true,
+      "detail": "count=1"
+    }
+  ]
+}

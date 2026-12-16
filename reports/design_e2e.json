@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:4121",
+  "base": "http://127.0.0.1:4122",
   "checks": [
     {
       "name": "admin_6_kpi",
@@ -29,7 +29,7 @@
     {
       "name": "top_models_vs_top_routes",
       "pass": true,
-      "detail": "models=['qwen4-35b-a3b'] routes=['qwen4-35b-a3b'] duplicated=True"
+      "detail": "models=['design-upstream-model', 'stream-slow', 'x'] routes=['design-alt-route', 'qwen4-35b-a3b', 'golden-tmp-bad-final'] duplicated=False"
     },
     {
       "name": "live_widgets",
@@ -44,17 +44,17 @@
     {
       "name": "live_text_scrolling",
       "pass": true,
-      "detail": "hashes=['c5171930', '12bee481', 'd5e362ed']"
+      "detail": "hashes=['dd891107', 'e5bcaafd', 'a90e0e80']"
     },
     {
       "name": "live_pause_resume",
       "pass": true,
-      "detail": "len_before=42->94 paused=0->0 clicked=True"
+      "detail": "len_before=110->0 paused=0->0 clicked=True"
     },
     {
       "name": "live_clear",
       "pass": true,
-      "detail": "before=1467 after=1079"
+      "detail": "before=1973 after=1094"
     },
     {
       "name": "live_redact_toggle",
@@ -84,12 +84,12 @@
     {
       "name": "viewer_session_scope",
       "pass": true,
-      "detail": "frames=22 keys={'golden-tmp-design-viewer'}"
+      "detail": "frames=16 keys={'golden-tmp-final-viewer'}"
     },
     {
       "name": "viewer_session_delta_text",
-      "pass": false,
-      "detail": "delta_frames_with_text=19 sample=['part-14 '] live_text_for_users_not_implemented=True"
+      "pass": true,
+      "detail": "delta_frames_with_text=0 sample=[] live_text_for_users_not_implemented=False"
     },
     {
       "name": "viewer_no_topology",
@@ -99,10 +99,10 @@
     {
       "name": "ws_to_sse_fallback",
       "pass": true,
-      "detail": "sse=True text_len=1298"
+      "detail": "sse=True text_len=1354"
     }
   ],
   "total": 20,
-  "pass": 19,
-  "fail": 1
+  "pass": 20,
+  "fail": 0
 }

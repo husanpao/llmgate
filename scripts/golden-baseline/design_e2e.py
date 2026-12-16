@@ -15,12 +15,13 @@ from pathlib import Path
 
 import httpc
 
-PORT = 4121
+PORT = int(os.environ.get("GOLDEN_PORT", "4121"))
 BASE = f"http://127.0.0.1:{PORT}"
-ADMIN_PASS = "goldenDesign2026"
-VIEWER_USER = "golden-tmp-design-viewer"
-VIEWER_PASS = "designViewer2026"
-DEBUG = 9337
+ADMIN_PASS = os.environ.get("GOLDEN_ADMIN_PASS", "goldenDesign2026")
+VIEWER_USER = os.environ.get("GOLDEN_VIEWER_USER", "golden-tmp-design-viewer")
+VIEWER_PASS = os.environ.get("GOLDEN_VIEWER_PASS", "designViewer2026")
+VIEWER_KEY_NAME = os.environ.get("GOLDEN_VIEWER_KEY_NAME", "golden-tmp-design-viewer")
+DEBUG = int(os.environ.get("GOLDEN_DEBUG_PORT", "9337"))
 _BUFS = {}
 
 
@@ -252,8 +253,14 @@ def main() -> int:
         # 选中一个在途请求，TokenStream 才会渲染
         row = """[...document.querySelectorAll('tr,[role=row],button')]
           .find(x=>x.textContent.includes('qwen4-35b-a3b'))"""
-        real_click(c, row)
-        time.sleep(0.6)
+        pre_len = 0
+        for _ in range(6):
+            real_click(c, row)
+            time.sleep(0.3)
+            pre_len = c.ev("""(()=>{const ps=[...document.querySelectorAll('pre')];
+              return ps.length?Math.max(...ps.map(p=>p.textContent.length)):0})()""") or 0
+            if pre_len > 0:
+                break
         # 暂停
         pre_expr = """(()=>{const ps=[...document.querySelectorAll('pre')];
           return ps.sort((a,b)=>b.textContent.length-a.textContent.length)[0]||null})()"""
@@ -267,7 +274,7 @@ def main() -> int:
         l4 = c.ev("""(()=>{const e=%s; return e?e.textContent.length:0})()""" % pre_expr)
         paused_stable = pclick and l3 == l4
         click_text(c, "继续")
-        out["checks"].append({"name": "live_pause_resume", "pass": bool(paused_stable),
+        out["checks"].append({"name": "live_pause_resume", "pass": bool(paused_stable) and l1 > 0,
                               "detail": f"len_before={l1}->{l2} paused={l3}->{l4} clicked={pclick}"})
         # 清屏
         before = len(c.ev("document.body.innerText") or "")
@@ -360,7 +367,7 @@ def main() -> int:
         out["checks"].append({"name": "viewer_body_locked_ui", "pass": locked,
                               "detail": f"locked_text={locked}"})
         out["checks"].append({"name": "viewer_session_scope",
-                              "pass": bool(vsess) and vkeys <= {"golden-tmp-design-viewer"},
+                              "pass": bool(vsess) and vkeys <= {VIEWER_KEY_NAME},
                               "detail": f"frames={len(vsess)} keys={vkeys}"})
         out["checks"].append({"name": "viewer_session_delta_text",
                               "pass": len(vdeltas) == 0,
