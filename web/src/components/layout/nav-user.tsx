@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronsUpDown, KeyRound, LogOut, UserRound } from 'lucide-react'
+import { ChevronsUpDown, KeyRound, LogOut, Settings2, UserRound } from 'lucide-react'
 import { useAuth } from '@/context/auth-context'
 import {
   DropdownMenu,
@@ -11,12 +11,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
 import { PasswordDialog } from '@/components/password-dialog'
+import { useProfile } from '@/lib/profile'
 import { t } from '@/i18n'
 
 /** 侧栏底部：当前用户；开启控制台登录时可修改密码、退出 */
 export function NavUser() {
   const { user, logout } = useAuth()
   const { isMobile } = useSidebar()
+  const [profile, setProfile] = useProfile()
   const [pwOpen, setPwOpen] = useState(false)
   if (!user) return null
   const authEnabled = user.auth_enabled !== false
@@ -44,6 +46,10 @@ export function NavUser() {
               <DropdownMenuLabel className='font-normal text-muted-foreground'>
                 {t('{name}（{role}）', { name, role })}
               </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setProfile(profile === 'lean' ? 'full' : 'lean')}>
+                <Settings2 /> {profile === 'lean' ? t('切换到完整模式') : t('切换到精简模式')}
+              </DropdownMenuItem>
               {authEnabled && (
                 <>
                   <DropdownMenuSeparator />

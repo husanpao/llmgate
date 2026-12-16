@@ -115,9 +115,29 @@ type Service struct {
 	low       map[string]bool
 	catalogAt int64
 
+	// observer feeds the dashboard; it sees every event even without rules.
+	observerMu sync.RWMutex
+	observer   func(event, level, title, text string, data map[string]any)
+
 	ruleMu     sync.RWMutex
 	cachedRule []Rule
 	ruleLoaded bool
+}
+
+// SetObserver registers a dashboard sink for alert events.
+func (s *Service) SetObserver(fn func(event, level, title, text string, data map[string]any)) {
+	s.observerMu.Lock()
+	s.observer = fn
+	s.observerMu.Unlock()
+}
+
+func (s *Service) notifyObserver(event, level, title, text string, data map[string]any) {
+	s.observerMu.RLock()
+	fn := s.observer
+	s.observerMu.RUnlock()
+	if fn != nil {
+		fn(event, level, title, text, data)
+	}
 }
 
 type notification struct {
@@ -626,6 +646,7 @@ func (s *Service) TestChannel(cid string) (bool, string, error) {
 
 // Notify queues one event notification if an enabled rule matches it.
 func (s *Service) Notify(event, level, title, text string, data map[string]any) {
+	s.notifyObserver(event, level, title, text, data)
 	if !s.HasRules(event) {
 		return
 	}

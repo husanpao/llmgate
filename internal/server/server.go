@@ -27,6 +27,7 @@ import (
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/dashboard"
 	"github.com/husanpao/llmgate/internal/flowgateway"
 	"github.com/husanpao/llmgate/internal/gateway"
 	"github.com/husanpao/llmgate/internal/health"
@@ -67,6 +68,9 @@ type Options struct {
 	Version     string
 	Commit      string
 	Logger      *slog.Logger
+	// Dashboard optionally injects the in-memory dashboard hub (tests); when
+	// nil the server builds one from Logs and Health.
+	Dashboard *dashboard.Hub
 }
 
 // Server owns the listeners.
@@ -76,6 +80,7 @@ type Server struct {
 	logs *logs.Writer
 	main *http.Server
 	tls  *http.Server
+	dash *dashboard.Hub
 
 	clearLn net.Listener
 	tlsLn   net.Listener
@@ -87,12 +92,13 @@ func New(opts Options) (*Server, error) {
 	if log == nil {
 		log = slog.Default()
 	}
-	handler := router(opts, log)
+	handler, dash := router(opts, log)
 
 	s := &Server{
 		cfg:  opts.Config,
 		log:  log,
 		logs: opts.Logs,
+		dash: dash,
 	}
 	// idle_timeout must stay above the upstream timeout: a non-streaming
 	// request keeps the connection quiet while waiting for the upstream.
@@ -116,10 +122,11 @@ func Router(opts Options) http.Handler {
 	if log == nil {
 		log = slog.Default()
 	}
-	return router(opts, log)
+	handler, _ := router(opts, log)
+	return handler
 }
 
-func router(opts Options, log *slog.Logger) http.Handler {
+func router(opts Options, log *slog.Logger) (http.Handler, *dashboard.Hub) {
 	// The gateway reads routes and credentials from an in-memory snapshot; the
 	// management API invalidates it after every write.
 	routingTable := routing.NewTable(opts.Store)
@@ -264,6 +271,33 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		},
 	})
 
+	dash := opts.Dashboard
+	if dash == nil {
+		dash = dashboard.New(dashboard.Options{
+			Summary24h: func() (int64, float64) {
+				if opts.Logs == nil {
+					return 0, 0
+				}
+				rows, err := opts.Logs.Usage(logs.UsageQuery{})
+				if err != nil || len(rows) == 0 {
+					return 0, 0
+				}
+				return numInt(rows[0]["requests"]), numFloat(rows[0]["cost"])
+			},
+			Health: healthSvc.Snapshot,
+		})
+	}
+	alertsSvc.SetObserver(func(event, level, title, text string, data map[string]any) {
+		message := title
+		if text != "" {
+			if message != "" {
+				message += ": "
+			}
+			message += text
+		}
+		dash.PublishAlert(level, event, message, data)
+	})
+
 	a := api.New(api.Options{
 		Config:      opts.Config,
 		Store:       opts.Store,
@@ -278,6 +312,7 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		Plans:       opts.Plans,
 		Balance:     opts.Balance,
 		Live:        opts.Live,
+		Dashboard:   dash,
 		Caps:        capsSvc,
 		Health:      healthSvc,
 		Alerts:      alertsSvc,
@@ -307,6 +342,7 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		Live:       opts.Live,
 		Health:     healthSvc,
 		Alerts:     alertsSvc,
+		Dashboard:  dash,
 		Middleware: middlewareSvc,
 		Redact:     redactSvc,
 		Cache:      cache.New(opts.Store.SQLDB()),
@@ -383,6 +419,8 @@ func router(opts Options, log *slog.Logger) http.Handler {
 		r.Post("/api/balances/refresh", a.BalancesRefresh)
 		r.Get("/api/live/state", a.LiveState)
 		r.Get("/api/live/stream", a.LiveStream)
+		r.Get("/api/dashboard/ws", a.DashboardWS)
+		r.Get("/api/dashboard/stream", a.DashboardStream)
 		r.Get("/api/health", a.AdminHealth)
 		r.Post("/api/health/reset", a.HealthReset)
 		r.Post("/api/health/probe", a.HealthProbe)
@@ -455,12 +493,15 @@ func router(opts Options, log *slog.Logger) http.Handler {
 	r.HandleFunc("/v1/models", gw.Models)
 	r.HandleFunc("/v1", gw.Ops)
 	r.HandleFunc("/v1/*", gw.Ops)
-	return r
+	return r, dash
 }
 
 // Run listens and blocks until ctx is cancelled, then drains in-flight
 // requests for at most shutdown_drain_ms.
 func (s *Server) Run(ctx context.Context) error {
+	if s.dash != nil {
+		s.dash.Start(ctx)
+	}
 	bind := s.cfg.Str("http_bind")
 	ip := net.ParseIP(strings.TrimSpace(bind))
 	if ip == nil {

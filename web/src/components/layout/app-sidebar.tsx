@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sidebar'
 import { Logo } from '@/assets/logo'
 import { visibleNav } from './nav'
+import { useProfile } from '@/lib/profile'
 import { useGet } from '@/lib/query'
 import type { VersionInfo } from '@/lib/api'
 import { NavUser } from './nav-user'
@@ -34,9 +35,10 @@ function VersionBadge() {
 
 export function AppSidebar() {
   const { user } = useAuth()
+  const [profile] = useProfile()
   const { setOpenMobile } = useSidebar()
   const pathname = useLocation({ select: (l) => l.pathname })
-  const groups = visibleNav(user?.role === 'admin', user?.auth_enabled !== false)
+  const groups = visibleNav(user?.role === 'admin', user?.auth_enabled !== false, profile)
   const active = (url: string) => (url === '/' ? pathname === '/' : pathname === url || pathname.startsWith(`${url}/`))
 
   return (

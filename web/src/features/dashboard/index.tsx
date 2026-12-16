@@ -1,11 +1,12 @@
 import { useCallback, useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
-import { AlertTriangle, ArrowRight, Check } from 'lucide-react'
+import { Activity, AlertTriangle, ArrowRight, Check } from 'lucide-react'
 import { byLocalDay, type Credential, type Overview, type UsageRow } from '@/lib/api'
 import { fmtCost, fmtInt, fmtMs, fmtTime, fmtTokens, todayStart } from '@/lib/format'
 import { useGet } from '@/lib/query'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/auth-context'
+import { useDashboardStream } from './use-dashboard-stream'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -23,12 +24,14 @@ export function Dashboard() {
   const isAdmin = user?.role === 'admin'
   const overview = useGet<Overview>('/overview', { refetchInterval: 60_000 })
   const creds = useGet<Credential[]>(isAdmin ? '/credentials' : null)
+  const stream = useDashboardStream()
   const data = overview.data
 
   return (
     <>
       <PageHeader title={t('仪表盘')} subtitle={isAdmin ? t('全部流量，最近 24 小时') : t('你的 API Key 的流量，最近 24 小时')} />
       {overview.error && <ErrorAlert message={overview.error.message} />}
+      <LiveSection stream={stream} />
       {data?.counts && <Onboarding counts={data.counts} />}
       {data ? <Summary u={data.usage_24h} /> : <Skeleton className='h-[106px] rounded-xl' />}
       <div className='mt-4 grid gap-4 lg:grid-cols-2'>
@@ -60,6 +63,110 @@ export function Dashboard() {
       )}
     </>
   )
+}
+
+const modeLabel: Record<string, string> = {
+  connecting: t('连接中'),
+  ws: t('WebSocket 实时'),
+  sse: t('SSE 实时'),
+  poll: t('60 秒轮询'),
+  paused: t('已暂停'),
+}
+
+/** 实时卡片：1 秒刷新，断线自动降级 SSE/轮询。 */
+function LiveSection({ stream }: { stream: ReturnType<typeof useDashboardStream> }) {
+  const c = stream.cards
+  return (
+    <section className='mb-4'>
+      <div className='mb-2 flex items-center gap-2 text-xs text-muted-foreground'>
+        <Activity className={cn('size-3.5', stream.mode === 'ws' || stream.mode === 'sse' ? 'text-success' : 'text-muted-foreground')} />
+        <span>{modeLabel[stream.mode] ?? stream.mode}</span>
+        {c && <span>· {t('每秒刷新')}</span>}
+      </div>
+      {stream.alerts[0] && (
+        <Alert className='mb-3 border-warning/40 text-warning'>
+          <AlertTriangle />
+          <AlertDescription className='text-warning'>
+            {stream.alerts[0].message} <span className='text-muted-foreground'>({stream.alerts[0].code})</span>
+          </AlertDescription>
+        </Alert>
+      )}
+      {c ? (
+        <StatRow>
+          <Stat value={c.qps.toFixed(1)} label={t('QPS')} sub={t('最近 1 秒')} />
+          <Stat value={fmtMs(c.p95_ms)} label={t('延迟 P95')} sub={`P50 ${fmtMs(c.p50_ms)} · P99 ${fmtMs(c.p99_ms)}`} />
+          <Stat value={fmtTokens(c.tokens_per_s)} label={t('Token/s')} sub={t('输入 + 输出')} />
+          <Stat value={`${(c.error_rate * 100).toFixed(2)}%`} label={t('错误率')} tone={c.error_rate > 0 ? 'danger' : undefined}
+            sub={t('状态码 ≥ 400')} />
+          <Stat value={fmtInt(c.active_streams)} label={t('活跃流')} sub={t('正在流式输出')} />
+          <Stat value={fmtCost(c.cost_usd_per_min)} label={t('费用/分钟')} sub={t('最近 1 分钟')} />
+        </StatRow>
+      ) : (
+        <Skeleton className='h-[106px] rounded-xl' />
+      )}
+      {c && (
+        <div className='mt-4 grid gap-4 lg:grid-cols-3'>
+          <LiveList title={t('Top 路由')}>
+            {stream.topRoutes.length === 0 && <Empty />}
+            {stream.topRoutes.map((r) => (
+              <div key={r.route} className='flex items-center justify-between gap-3 text-sm'>
+                <span className='truncate font-medium'>{r.route}</span>
+                <span className='shrink-0 text-xs text-muted-foreground'>
+                  {fmtInt(r.requests)} · {fmtMs(r.p95_ms)}
+                  {r.errors > 0 && <span className='text-destructive'> · {fmtInt(r.errors)} {t('失败')}</span>}
+                </span>
+              </div>
+            ))}
+          </LiveList>
+          <LiveList title={t('Top 模型')}>
+            {stream.topModels.length === 0 && <Empty />}
+            {stream.topModels.map((m) => (
+              <div key={m.model} className='flex items-center justify-between gap-3 text-sm'>
+                <span className='truncate font-medium'>{m.model}</span>
+                <span className='shrink-0 text-xs text-muted-foreground'>{fmtInt(m.requests)} · {fmtTokens(m.tokens)}</span>
+              </div>
+            ))}
+          </LiveList>
+          <LiveList title={t('最近请求')}>
+            {stream.recent.length === 0 && <Empty />}
+            {stream.recent.slice(0, 6).map((r) => (
+              <div key={r.id} className='flex items-center justify-between gap-3 text-sm'>
+                <span className='truncate'>{r.route} <span className='text-muted-foreground'>{r.model}</span></span>
+                <span className='shrink-0 text-xs text-muted-foreground'>
+                  <span className={r.status >= 400 ? 'text-destructive' : ''}>{r.status}</span> · {fmtMs(r.duration_ms)}
+                </span>
+              </div>
+            ))}
+          </LiveList>
+        </div>
+      )}
+      {stream.health.length > 0 && (
+        <LiveList title={t('上游健康')} className='mt-4'>
+          {stream.health.slice(0, 6).map((h) => (
+            <div key={`${h.credential}-${h.upstream_model}`} className='flex items-center justify-between gap-3 text-sm'>
+              <span className='truncate'>{h.credential_name || h.credential} <span className='text-muted-foreground'>{h.upstream_model}</span></span>
+              <span className={cn('shrink-0 text-xs', h.cooldown_ms ? 'text-destructive' : 'text-muted-foreground')}>
+                {h.cooldown_ms ? t('冷却 {ms}', { ms: fmtMs(h.cooldown_ms) }) : h.success_rate != null ? `${Math.round(h.success_rate * 100)}%` : '—'}
+              </span>
+            </div>
+          ))}
+        </LiveList>
+      )}
+    </section>
+  )
+}
+
+function LiveList({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+  return (
+    <Card className={cn('min-w-0 gap-2', className)}>
+      <CardHeader><CardTitle className='text-sm'>{title}</CardTitle></CardHeader>
+      <CardContent className='grid gap-2 px-4'>{children}</CardContent>
+    </Card>
+  )
+}
+
+function Empty() {
+  return <span className='text-xs text-muted-foreground'>{t('暂无数据')}</span>
 }
 
 function Summary({ u }: { u: Partial<UsageRow> }) {

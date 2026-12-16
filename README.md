@@ -63,6 +63,8 @@ LITEGATE_ADMIN_PASSWORD='change-me-123' \
 启动后：
 
 - 控制台：<http://127.0.0.1:4000/console/>
+- 仪表盘实时数据：WebSocket `/api/dashboard/ws`，失败时自动降级 SSE `/api/dashboard/stream`，再失败回到 60 秒轮询
+- 控制台“精简模式”：在左下角用户菜单切换，只隐藏导航项，不删除任何端点
 - 健康检查：`GET /health`（正常返回 `{"status":"ok"}`）
 - 指标：`GET /metrics`（Prometheus 文本格式；设置 `metrics_token` 后需 `Authorization: Bearer <token>`）
 - 版本：`GET /api/version`（`{"version":"...","commit":"..."}`）
@@ -180,6 +182,8 @@ export LITEGATE_ENCRYPTION_KEY="$(cat /path/to/secret.key)"  # 可选，替代 d
 | `POST /v1/live` | Realtime 信令（SDP 透传、`session.model` 改写、`Location` 改写） |
 | `GET /v1/live/{callId}` | Realtime sideband WebSocket 反向代理 |
 | `/api/*` | 控制台 API：登录、用户、Key、路由、凭证、设置、日志、用量、目录、套餐、余额、健康、告警、脱敏、中间件、备份、配置导入导出、OTLP 测试等 |
+| `GET /api/dashboard/ws` | 仪表盘实时流（WebSocket，1 秒帧，admin/user 隔离） |
+| `GET /api/dashboard/stream` | 仪表盘实时流（SSE 回退，帧格式与 WS 相同） |
 | `GET /api/openapi.json` | OpenAPI 文档（`?lang=en` 或 `Accept-Language`） |
 | `GET /health` | 进程与存储健康检查 |
 | `GET /metrics` | Prometheus 指标 |

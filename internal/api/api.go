@@ -26,6 +26,7 @@ import (
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/dashboard"
 	"github.com/husanpao/llmgate/internal/health"
 	"github.com/husanpao/llmgate/internal/limits"
 	"github.com/husanpao/llmgate/internal/live"
@@ -55,6 +56,7 @@ type Options struct {
 	Plans       *plans.Service
 	Balance     *balance.Service
 	Live        *live.Hub
+	Dashboard   *dashboard.Hub
 	Caps        *caps.Service
 	Health      *health.Service
 	Alerts      *alerts.Service
@@ -82,6 +84,7 @@ type API struct {
 	plans       *plans.Service
 	balance     *balance.Service
 	live        *live.Hub
+	dashboard   *dashboard.Hub
 	caps        *caps.Service
 	health      *health.Service
 	alerts      *alerts.Service
@@ -133,6 +136,7 @@ func New(opts Options) *API {
 		plans:       opts.Plans,
 		balance:     opts.Balance,
 		live:        opts.Live,
+		dashboard:   opts.Dashboard,
 		caps:        opts.Caps,
 		health:      opts.Health,
 		alerts:      opts.Alerts,
@@ -227,7 +231,7 @@ func authorized(u store.User, path string) bool {
 		first = rest[:i]
 	}
 	switch first {
-	case "auth", "keys", "logs", "sessions", "usage", "overview":
+	case "auth", "keys", "logs", "sessions", "usage", "overview", "dashboard":
 		return true
 	}
 	return false

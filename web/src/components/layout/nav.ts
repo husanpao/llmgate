@@ -20,6 +20,7 @@ import {
   Waypoints,
 } from 'lucide-react'
 import { tk } from '@/i18n'
+import type { Profile } from '@/lib/profile'
 
 export interface NavItem {
   title: string
@@ -76,10 +77,18 @@ export const navGroups: NavGroup[] = [
   },
 ]
 
+/** Entries hidden by the lean profile. Only navigation is affected. */
+const leanHidden = new Set(['/live', '/playground', '/middleware', '/alerts', '/redact', '/users', '/docs'])
+
 /** 当前用户可见的导航 */
-export function visibleNav(isAdmin: boolean, authEnabled: boolean): NavGroup[] {
+export function visibleNav(isAdmin: boolean, authEnabled: boolean, profile: Profile = 'full'): NavGroup[] {
   return navGroups
-    .map((g) => ({ ...g, items: g.items.filter((i) => (!i.admin || isAdmin) && (!i.auth || authEnabled)) }))
+    .map((g) => ({
+      ...g,
+      items: g.items.filter(
+        (i) => (!i.admin || isAdmin) && (!i.auth || authEnabled) && (profile === 'full' || !leanHidden.has(i.url)),
+      ),
+    }))
     .filter((g) => g.items.length > 0)
 }
 

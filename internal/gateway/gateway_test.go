@@ -3,6 +3,7 @@ package gateway
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -11,11 +12,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/husanpao/llmgate/internal/alerts"
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/dashboard"
 	"github.com/husanpao/llmgate/internal/middleware"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
 	"github.com/husanpao/llmgate/internal/platform/secret"
@@ -40,6 +43,7 @@ type testEnv struct {
 	mw         *middleware.Service
 	redactSvc  *redact.Service
 	alertsSvc  *alerts.Service
+	dash       *dashboard.Hub
 	h          *Handler
 }
 
@@ -73,12 +77,14 @@ func newTestEnv(t *testing.T) *testEnv {
 	mw := middleware.New(db, cfg, nil)
 	redactSvc := redact.New(cfg)
 	alertsSvc := alerts.New(db, keyring, nil)
+	dash := dashboard.New(dashboard.Options{})
 	h := New(Deps{
 		Config: cfg, Auth: authSvc, Keyring: keyring, Routes: routeTable,
 		Logs: writer, Metrics: registry,
 		Logger:     slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Middleware: mw, Redact: redactSvc, Alerts: alertsSvc,
-		Cache: cache.New(db.SQLDB()),
+		Dashboard: dash,
+		Cache:     cache.New(db.SQLDB()),
 	})
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/chat/completions", h.ChatCompletions)
@@ -90,7 +96,7 @@ func newTestEnv(t *testing.T) *testEnv {
 	t.Cleanup(srv.Close)
 	return &testEnv{url: srv.URL, key: plain, db: db, auth: authSvc, creds: creds, routes: routes,
 		client: srv.Client(), routeTable: routeTable, logs: writer, mw: mw,
-		redactSvc: redactSvc, alertsSvc: alertsSvc, h: h}
+		redactSvc: redactSvc, alertsSvc: alertsSvc, dash: dash, h: h}
 }
 
 // addRoute creates a credential and a route pointing at the mock upstream.
@@ -664,5 +670,54 @@ func TestStreamingFramesAreFlushed(t *testing.T) {
 	}
 	if !strings.HasPrefix(scanner.Text(), "data: ") {
 		t.Fatalf("unexpected first line %q", scanner.Text())
+	}
+}
+
+func TestDashboardObservesCompletedRequest(t *testing.T) {
+	env := newTestEnv(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	env.dash.Start(ctx)
+
+	sub, err := env.dash.Subscribe("", "admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	<-sub.Frames() // initial snapshot
+
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("content-type", "application/json")
+		_, _ = w.Write([]byte(`{"id":"chatcmpl-1","object":"chat.completion","choices":[{"index":0,"message":{"role":"assistant","content":"hi"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":1,"total_tokens":4}}`))
+	}))
+	defer up.Close()
+	env.addRoute(t, "gpt-test", "openai", up.URL, "up-model", nil)
+
+	resp, body := env.post(t, "/v1/chat/completions", map[string]any{
+		"model": "gpt-test", "messages": []any{map[string]any{"role": "user", "content": "hello"}},
+	}, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status %d: %s", resp.StatusCode, body)
+	}
+
+	deadline := time.After(5 * time.Second)
+	for {
+		select {
+		case <-deadline:
+			t.Fatal("no dashboard delta with traffic")
+		case frame := <-sub.Frames():
+			var f struct {
+				Type  string `json:"type"`
+				Cards struct {
+					QPS float64 `json:"qps"`
+				} `json:"cards"`
+			}
+			if err := json.Unmarshal(frame, &f); err != nil {
+				t.Fatal(err)
+			}
+			if f.Type == "delta" && f.Cards.QPS > 0 {
+				return
+			}
+		}
 	}
 }

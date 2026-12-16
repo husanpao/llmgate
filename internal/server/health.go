@@ -24,6 +24,32 @@ func optionInt(options map[string]any, key string) int64 {
 	return 0
 }
 
+// numInt converts a decoded JSON/SQLite number.
+func numInt(v any) int64 {
+	switch x := v.(type) {
+	case float64:
+		return int64(x)
+	case int64:
+		return x
+	case int:
+		return int64(x)
+	}
+	return 0
+}
+
+// numFloat converts a decoded JSON/SQLite number.
+func numFloat(v any) float64 {
+	switch x := v.(type) {
+	case float64:
+		return x
+	case int64:
+		return float64(x)
+	case int:
+		return float64(x)
+	}
+	return 0
+}
+
 // probeCredential checks one upstream by listing its models (lg_provider:probe).
 func probeCredential(ctx context.Context, opts Options, credID string) (string, string, int64) {
 	fail := func(kind, message string) (string, string, int64) {

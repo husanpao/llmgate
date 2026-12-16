@@ -70,6 +70,7 @@ func (h *Handler) Ops(w http.ResponseWriter, r *http.Request) {
 	state.route = model
 	state.tags = mergeTags(r.Header.Get("x-litegate-tags"), nil, key.Tags)
 	stripTags(body)
+	h.dashStart(state)
 	op := opForPath(path)
 
 	// Middleware on_request applies to every chat kind; count_tokens and

@@ -19,6 +19,7 @@ import (
 	"github.com/husanpao/llmgate/internal/balance"
 	"github.com/husanpao/llmgate/internal/catalog"
 	"github.com/husanpao/llmgate/internal/config"
+	"github.com/husanpao/llmgate/internal/dashboard"
 	"github.com/husanpao/llmgate/internal/health"
 	"github.com/husanpao/llmgate/internal/limits"
 	"github.com/husanpao/llmgate/internal/live"
@@ -100,21 +101,22 @@ func (e *LimitError) Error() string { return e.Message }
 
 // Deps are the gateway dependencies.
 type Deps struct {
-	Config   *config.Resolver
-	Auth     *auth.Service
-	Keyring  *secret.Keyring
-	Routes   *routing.Table
-	Logs     *logs.Writer
-	Metrics  *metrics.Registry
-	Logger   *slog.Logger
-	Admitter Admitter
-	Catalog  *catalog.Service
-	Limits   *limits.Service
-	Plans    *plans.Service
-	Balance  *balance.Service
-	Live     *live.Hub
-	Health   *health.Service
-	Alerts   *alerts.Service
+	Config    *config.Resolver
+	Auth      *auth.Service
+	Keyring   *secret.Keyring
+	Routes    *routing.Table
+	Logs      *logs.Writer
+	Metrics   *metrics.Registry
+	Logger    *slog.Logger
+	Admitter  Admitter
+	Catalog   *catalog.Service
+	Limits    *limits.Service
+	Plans     *plans.Service
+	Balance   *balance.Service
+	Live      *live.Hub
+	Health    *health.Service
+	Alerts    *alerts.Service
+	Dashboard *dashboard.Hub
 	// Middleware and Redact are wired for route-level request rewriting and
 	// redaction; nil disables both.
 	Middleware *middleware.Service
@@ -142,6 +144,7 @@ type Handler struct {
 	live     *live.Hub
 	health   *health.Service
 	alerts   *alerts.Service
+	dash     *dashboard.Hub
 	mw       *middleware.Service
 	redact   *redact.Service
 	cache    *cache.Store
@@ -173,6 +176,7 @@ func New(d Deps) *Handler {
 		live:     d.Live,
 		health:   d.Health,
 		alerts:   d.Alerts,
+		dash:     d.Dashboard,
 		mw:       d.Middleware,
 		redact:   d.Redact,
 		cache:    d.Cache,
@@ -433,6 +437,7 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		Version: r.Header.Get("anthropic-version"),
 		Beta:    r.Header.Get("anthropic-beta"),
 	}
+	h.dashStart(state)
 	if state.stream {
 		h.streamProxy(w, r, state, body, candidates, clientHeaders)
 		return
@@ -753,6 +758,36 @@ func (h *Handler) liveStart(st *requestState) {
 	})
 }
 
+// dashStart registers the in-flight request for the dashboard's active-stream
+// card; the matching Observe happens in record on every exit path.
+func (h *Handler) dashStart(st *requestState) {
+	if h.dash == nil {
+		return
+	}
+	user := ""
+	if st.key.UserID != nil {
+		user = *st.key.UserID
+	}
+	h.dash.Begin(st.id, user, st.stream)
+}
+
+func (h *Handler) dashObserve(st *requestState) {
+	if h.dash == nil {
+		return
+	}
+	user := ""
+	if st.key.UserID != nil {
+		user = *st.key.UserID
+	}
+	h.dash.Observe(dashboard.Request{
+		ID: st.id, UserID: user, Route: st.route, Model: st.model,
+		Status: st.status, Stream: st.stream,
+		DurationMs: time.Now().UnixMilli() - st.startedAt,
+		Input:      st.usage.Input, Output: st.usage.Output,
+		Cost: st.cost, At: time.Now().UnixMilli(),
+	})
+}
+
 func (h *Handler) liveAttemptStart(st *requestState, cand routing.Candidate) {
 	if h.live == nil {
 		return
@@ -965,6 +1000,7 @@ func (h *Handler) record(st *requestState, body map[string]any, text string) {
 		h.logs.Record(&logs.Entry{ID: st.id, Log: doc, Messages: messages})
 	}
 	h.finishLive(st)
+	h.dashObserve(st)
 	h.exportOTLP(st, doc, messages)
 	if h.metrics == nil {
 		return

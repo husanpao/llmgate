@@ -2,8 +2,23 @@
 
 - **基线**：`main` `49bffaf`（迁移嵌入修复后的提交）
 - **依据**：仓库实际代码、[docs/coverage.md](coverage.md)、参考实现 README/配置键与现有控制台代码
-- **约束**：本轮只出文档，不改代码、不删端点。现有 108 个 operation 与既有 SSE 端点全部保留；功能精简只通过配置开关或前端 profile 隐藏实现。
+- **约束**：原始规划阶段只出文档；`dashboard-ws` 分支已按 P0+P1 实施（状态见下），仍保持“不删端点、不改 87 键、精简只做 profile/开关”。
 - **数据说明**：线上对比测试仍在进行，所有“使用率/使用频率”结论均为占位，标注 **待线上数据校准**，不据此做删除决策。
+
+## 实施状态（`dashboard-ws`）
+
+| 项 | 状态 |
+|---|---|
+| P0-1 仪表盘实时通道 | 已实现：`GET /api/dashboard/ws` + `GET /api/dashboard/stream` |
+| P0-2 内存聚合 | 已实现：`internal/dashboard`，1 秒 tick，0 次/帧 SQLite 查询；24h 汇总 30 秒刷新 |
+| P0-3 10 类卡片 | 已实现：QPS、P50/P95/P99、tokens/s、错误率、active streams、cost/min、top routes、top models、recent requests、provider health |
+| P0-4 admin/user 隔离 | 已实现：仪表盘路径对普通用户开放，按 `user_id` 过滤；告警帧仅管理员 |
+| P0-5 背压/连接预算 | 已实现：全局 100、单用户 10、队列 64、丢帧计数、慢客户端断开 |
+| P0-6 精简 profile | 已实现：前端 localStorage profile，仅隐藏导航，不改 87 键、不删端点 |
+| P1-1 ~ P1-5 | 已实现：p99、top models、provider health、alert 帧、WS/SSE 并存 |
+| P1-6 intent rules | Go 后端独立分支 `intent-rules`，不在本分支 |
+
+已测数字：100 连接上限与单用户 10 连接限制；snapshot 2.8 KB（测试数据）；100 连接 tick 平均 **0.57 ms**、**213 KB** 分配（`BenchmarkTick100Connections`，50 次）。10k req/min 压测、真实浏览器 E2E 与跨代理 WebSocket 验证仍待测试任务执行。
 
 ---
 
