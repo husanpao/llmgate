@@ -75,12 +75,22 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-cache")
             self.send_header("Connection", "close")
             self.end_headers()
-            chunk = {"id": "chatcmpl-mockstream0001", "object": "chat.completion.chunk",
-                     "created": 1700000000, "model": model,
-                     "choices": [{"index": 0, "delta": {"role": "assistant",
-                                                        "content": "stream-ok"},
-                                  "finish_reason": None}]}
-            self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
+            texts = ["stream-ok"]
+            if "slow" in model:
+                texts = [f"part-{i} " for i in range(8)]
+            for i, text in enumerate(texts):
+                chunk = {"id": "chatcmpl-mockstream0001",
+                         "object": "chat.completion.chunk",
+                         "created": 1700000000, "model": model,
+                         "choices": [{"index": 0,
+                                      "delta": ({"role": "assistant", "content": text}
+                                                if i == 0 else {"content": text}),
+                                      "finish_reason": None}]}
+                self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
+                self.wfile.flush()
+                if "slow" in model:
+                    import time
+                    time.sleep(0.12)
             done = {"id": "chatcmpl-mockstream0001", "object": "chat.completion.chunk",
                     "created": 1700000000, "model": model,
                     "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}
