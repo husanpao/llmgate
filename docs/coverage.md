@@ -206,10 +206,9 @@ M6 重点行为（Playground / live / OTLP）的验证来源分开标注如下�
 # 全量单测（含本文档对应的 8 组新增集成测试）
 go test ./... -count=1
 
-# golden 97 例（对着本地实例）
-LITEGATE_KEY=... LITEGATE_ADMIN_PASS=... \
-  python3 scripts/golden-baseline/replay.py --base http://127.0.0.1:28080 \
-  --golden golden --out reports
+# golden 回放（完整 97 例基线目录由测试环境提供；仓库内提供录制/回放脚本）
+python3 scripts/shadow_diff.py --base http://127.0.0.1:28080 \
+  --golden <baseline-dir>
 ```
 
 新增集成测试（`internal/server/coverage_test.go`）：
