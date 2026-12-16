@@ -721,3 +721,76 @@ func TestDashboardObservesCompletedRequest(t *testing.T) {
 		}
 	}
 }
+
+func TestDashboardSessionStreamLifecycle(t *testing.T) {
+	env := newTestEnv(t)
+	sub, err := env.dash.Subscribe("root", "admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	<-sub.Frames() // initial snapshot
+
+	upstream := "data: {\"id\":\"1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"finish_reason\":null}]}\n\n" +
+		"data: {\"id\":\"1\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n" +
+		"data: {\"id\":\"1\",\"choices\":[],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":2,\"total_tokens\":3}}\n\n" +
+		"data: [DONE]\n\n"
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("content-type", "text/event-stream")
+		w.WriteHeader(200)
+		_, _ = io.WriteString(w, upstream)
+	}))
+	defer up.Close()
+	env.addRoute(t, "gpt-test", "openai", up.URL, "up-model", nil)
+
+	resp, body := env.post(t, "/v1/chat/completions", map[string]any{
+		"model": "gpt-test", "stream": true,
+		"messages": []any{map[string]any{"role": "user", "content": "hi"}},
+	}, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status %d: %s", resp.StatusCode, body)
+	}
+
+	var events []string
+	var delta strings.Builder
+	deadline := time.After(5 * time.Second)
+	for {
+		select {
+		case <-deadline:
+			t.Fatalf("session events incomplete: %v", events)
+		case frame := <-sub.Frames():
+			var f struct {
+				Type    string                  `json:"type"`
+				Session *dashboard.SessionFrame `json:"session"`
+			}
+			if err := json.Unmarshal(frame, &f); err != nil {
+				t.Fatal(err)
+			}
+			if f.Type != "session" || f.Session == nil {
+				continue
+			}
+			events = append(events, f.Session.Event)
+			switch f.Session.Event {
+			case dashboard.SessionStart:
+				if f.Session.Model != "gpt-test" || f.Session.Route != "gpt-test" ||
+					f.Session.Key != "test" || f.Session.RequestID == "" {
+					t.Fatalf("start event: %+v", f.Session)
+				}
+			case dashboard.SessionFirstToken:
+				if f.Session.TTFTMs <= 0 {
+					t.Fatalf("first token without ttft: %+v", f.Session)
+				}
+			case dashboard.SessionDelta:
+				delta.WriteString(f.Session.Delta)
+			case dashboard.SessionEnd:
+				if f.Session.Status != 200 || f.Session.OutputTokens != 2 || f.Session.ElapsedMs <= 0 {
+					t.Fatalf("end event: %+v", f.Session)
+				}
+				if !strings.Contains(delta.String(), "hi") {
+					t.Fatalf("delta text %q (events %v)", delta.String(), events)
+				}
+				return
+			}
+		}
+	}
+}

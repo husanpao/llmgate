@@ -4,7 +4,7 @@
 
 **统计**：108 op = golden 回放已验证 **49** + Go 测试已验证 **59** + 未验证 **0**；其中 2 项带既定已知差异（BEAM 插件、Realtime 媒体面）。M6 审计发现的响应缓存与 OTLP 采集管线两项缺口已在 M7 补齐，见 §M7 补齐。
 
-> 2026-12-16：控制台新增增量端点 `GET /api/dashboard/ws`（WebSocket）与 `GET /api/dashboard/stream`（SSE 回退），用于仪表盘 1 秒实时数据。它们不属于 1.7.4 的 108 op 兼容面，不改变上表统计。
+> 2026-12-16：控制台新增增量端点 `GET /api/dashboard/ws`（WebSocket）与 `GET /api/dashboard/stream`（SSE 回退），用于仪表盘 1 秒实时数据。`dashboard-realtime` 分支在 `snapshot`/`delta` 增加 `charts`/`top_keys`/`top_statuses`，并新增 `session` 实时会话事件（schema 见 [dashboard-realtime.md](dashboard-realtime.md)）。它们不属于 1.7.4 的 108 op 兼容面，不改变上表统计。
 
 | 状态 | 含义 |
 |---|---|
@@ -207,8 +207,10 @@ M6 审计列的 KNOWN-GAP-3（响应缓存）与 KNOWN-GAP-4（OTLP 采集管线
 
 | 操作 | 实现 | 验证 |
 |---|---|---|
-| `GET /api/dashboard/ws` | `internal/api/dashboard.go` + `internal/dashboard` | `internal/server/dashboard_test.go#TestDashboardWebSocketSnapshot` |
-| `GET /api/dashboard/stream` | 同上（SSE 回退） | `internal/server/dashboard_test.go#TestDashboardSSEScopes` |
+| `GET /api/dashboard/ws` | `internal/api/dashboard.go` + `internal/dashboard`（`charts.go`/`session.go`） | `internal/server/dashboard_test.go#TestDashboardWebSocketSnapshot`、`#TestDashboardWebSocketSessionFrameLatency` |
+| `GET /api/dashboard/stream` | 同上（SSE 回退，含 `session` 事件） | `internal/server/dashboard_test.go#TestDashboardSSEScopes`、`#TestDashboardSessionScopeOverSSE` |
+
+图表聚合与会话事件的单元/集成验证：`internal/dashboard#TestChartsSeriesAndTopDimensions`、`#TestSessionFramesIsolationAndLatency`、`#TestSessionDeltaIsClipped`、`#TestSessionRateLimit`、`#TestSessionBackpressureKeepsSubscriber`；真实请求生命周期 `internal/gateway#TestDashboardSessionStreamLifecycle`。
 
 ## 验证方式与复跑
 

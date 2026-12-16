@@ -18,6 +18,7 @@ import (
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/config/exchange"
 	"github.com/husanpao/llmgate/internal/credential"
+	"github.com/husanpao/llmgate/internal/dashboard"
 	"github.com/husanpao/llmgate/internal/limits"
 	"github.com/husanpao/llmgate/internal/live"
 	"github.com/husanpao/llmgate/internal/obs/metrics"
@@ -35,6 +36,7 @@ type testEnv struct {
 	auth   *auth.Service
 	cfg    *config.Resolver
 	db     *sqlite.DB
+	dash   *dashboard.Hub
 }
 
 func newTestEnv(t *testing.T, consoleAuth bool) *testEnv {
@@ -66,6 +68,7 @@ func newTestEnv(t *testing.T, consoleAuth bool) *testEnv {
 		Hard:     int(cfg.Int("store_queue_hard")),
 	})
 	t.Cleanup(func() { _ = writer.Close() })
+	dash := dashboard.New(dashboard.Options{})
 	handler := Router(Options{
 		Config:      cfg,
 		Store:       db,
@@ -81,6 +84,7 @@ func newTestEnv(t *testing.T, consoleAuth bool) *testEnv {
 		Balance:     balance.New(db, keyring, cfg, nil),
 		Live:        live.New(),
 		Metrics:     registry,
+		Dashboard:   dash,
 		Version:     "1.7.4",
 		Commit:      "dev",
 		Logger:      slog.New(slog.NewTextHandler(io.Discard, nil)),
@@ -97,6 +101,7 @@ func newTestEnv(t *testing.T, consoleAuth bool) *testEnv {
 		auth:   svc,
 		cfg:    cfg,
 		db:     db,
+		dash:   dash,
 	}
 }
 

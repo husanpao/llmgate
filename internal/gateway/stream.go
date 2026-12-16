@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/husanpao/llmgate/internal/dashboard"
 	"github.com/husanpao/llmgate/internal/protocol/sse"
 	pstream "github.com/husanpao/llmgate/internal/protocol/stream"
 	"github.com/husanpao/llmgate/internal/protocol/usage"
@@ -395,6 +396,9 @@ func (h *Handler) relayEvents(events []sse.Event, st *pstream.Stream, rs *respSt
 	}
 	if state != nil {
 		frames = state.restoreFrames(frames)
+		if h.dash != nil && h.dash.WantsSession() {
+			h.dashDelta(state, sessionDeltaText(frames))
+		}
 	}
 	return frames, nil
 }
@@ -449,6 +453,19 @@ func (h *Handler) noteTTFT(st *requestState, started bool) {
 	if started && !st.hasTTFT {
 		st.hasTTFT = true
 		st.ttftMs = time.Now().UnixMilli() - st.startedAt
+		if h.dash != nil && st.dashStarted {
+			user := ""
+			if st.key.UserID != nil {
+				user = *st.key.UserID
+			}
+			now := time.Now().UnixMilli()
+			h.dash.Session(dashboard.SessionEvent{
+				Kind: dashboard.SessionFirstToken, RequestID: st.id, UserID: user,
+				Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: true,
+				Status: st.status, TTFTMs: st.ttftMs, ElapsedMs: now - st.startedAt,
+				At: now,
+			})
+		}
 	}
 }
 

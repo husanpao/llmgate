@@ -1,11 +1,11 @@
 # LiteGate Go 功能规划与仪表盘实时数据方案
 
-- **基线**：`main` `49bffaf`（迁移嵌入修复后的提交）
+- **基线**：`main` `9e802f8`（`dashboard-realtime` 分支基线）
 - **依据**：仓库实际代码、[docs/coverage.md](coverage.md)、参考实现 README/配置键与现有控制台代码
-- **约束**：原始规划阶段只出文档；`dashboard-ws` 分支已按 P0+P1 实施（状态见下），仍保持“不删端点、不改 87 键、精简只做 profile/开关”。
+- **约束**：原始规划阶段只出文档；`dashboard-ws` 分支已按 P0+P1 实施（状态见下），`dashboard-realtime` 分支补齐图表数据与实时会话流，仍保持“不删端点、不改 87 键、精简只做 profile/开关”。
 - **数据说明**：线上对比测试仍在进行，所有“使用率/使用频率”结论均为占位，标注 **待线上数据校准**，不据此做删除决策。
 
-## 实施状态（`dashboard-ws`）
+## 实施状态（`dashboard-ws` / `dashboard-realtime`）
 
 | 项 | 状态 |
 |---|---|
@@ -18,8 +18,10 @@
 | P1-1 ~ P1-5 | 已实现：p99、top models、provider health、alert 帧、WS/SSE 并存 |
 | P1-6 intent rules | 已实现并合并：`origin/intent-rules`（`2fa5c5f`）合入本分支，`internal/classifier` + `internal/gateway/classify.go` 接线，`when.intent` 规则可命中 |
 | 线上字段缺口（4 类） | 已补齐：`/api/logs` 的 `affinity`/`affinity_prev`/`context`/`error.code`/`error.explain`，`/api/live/state` 的 `tier`/`answering`/`concurrency` 对象；`/api/credentials` 的 `options.max_concurrency` 与 `/api/health` 的 `concurrency`/`error_kinds.network` 由测试锁定 |
+| 图表数据（`dashboard-realtime`） | 已实现：`snapshot`/`delta` 新增 `charts`（60 秒逐秒请求/tokens/错误率/成本/p50/p95/缓存命中/并发/流式并发 + 5 分钟 totals）、`top_keys`、`top_statuses`；内存聚合，1 秒 tick 0 次读库 |
+| 实时会话流（`dashboard-realtime`） | 已实现：`session` 帧 `start`/`first_token`/`delta`/`end`，字段 `request_id/model/route/key/status/ttft/tokens/elapsed/delta`；管理员全量、普通用户仅自己；无提示词/凭据；100ms 合并、256 runes/帧、4096 runes/请求上限；200 帧/秒/连接限流；队列满丢帧计入 `session_dropped`；SSE 同步回退（事件名 `session`） |
 
-已测数字：100 连接上限与单用户 10 连接限制；snapshot 2.8 KB（测试数据）；100 连接 tick 平均 **0.57 ms**、**213 KB** 分配（`BenchmarkTick100Connections`，50 次）。10k req/min 压测、真实浏览器 E2E 与跨代理 WebSocket 验证仍待测试任务执行。
+已测数字（`dashboard-realtime`）：`BenchmarkTick100Connections` 约 **1.34 ms/op**（含 61 点图表序列，100 连接）；管理员 snapshot 约 **13.7 KB**（测试数据）；会话发布在 100 连接下非阻塞（`TestSessionFramesIsolationAndLatency` 断言 <50ms）。WS 端到端帧延迟见 `TestDashboardWebSocketSessionFrameLatency`（<250ms 断言）。连接上限仍为全局 100 / 单用户 10 / 队列 64；10k req/min 压测、真实浏览器 E2E 与跨代理 WebSocket 验证仍待测试任务执行。schema 与前端接入说明见 [dashboard-realtime.md](dashboard-realtime.md)。
 
 ---
 

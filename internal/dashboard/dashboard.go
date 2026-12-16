@@ -28,6 +28,12 @@ const (
 	maxPerUser     = 10
 	maxRecent      = 20
 	keepRecent     = 200
+
+	// chartWindowS is the one-second chart window carried by snapshots; delta
+	// frames only carry the current second plus the previous chartDeltaS
+	// seconds (merged by ts).
+	chartWindowS = 60
+	chartDeltaS  = 5
 )
 
 // MaxConnections is the global dashboard connection budget.
@@ -50,11 +56,16 @@ type Request struct {
 	UserID     string
 	Route      string
 	Model      string
+	Key        string
 	Status     int
 	Stream     bool
 	DurationMs int64
 	Input      int
 	Output     int
+	CacheRead  int
+	CacheWrite int
+	CacheHit   bool
+	TTFTMs     int64
 	Cost       float64
 	At         int64 // milliseconds
 }
@@ -84,12 +95,15 @@ type seriesKey struct {
 }
 
 type series struct {
-	Requests int64
-	Errors   int64
-	Input    int64
-	Output   int64
-	Cost     float64
-	Lat      [10]int64
+	Requests   int64
+	Errors     int64
+	Input      int64
+	Output     int64
+	CacheRead  int64
+	CacheWrite int64
+	CacheHits  int64
+	Cost       float64
+	Lat        [10]int64
 }
 
 func (s *series) add(o *series) {
@@ -97,25 +111,78 @@ func (s *series) add(o *series) {
 	s.Errors += o.Errors
 	s.Input += o.Input
 	s.Output += o.Output
+	s.CacheRead += o.CacheRead
+	s.CacheWrite += o.CacheWrite
+	s.CacheHits += o.CacheHits
 	s.Cost += o.Cost
 	for i := range s.Lat {
 		s.Lat[i] += o.Lat[i]
 	}
 }
 
+type keyKey struct {
+	User string
+	Key  string
+}
+
+type statusKey struct {
+	User   string
+	Status int
+}
+
 type bucket struct {
-	series map[seriesKey]*series
+	series   map[seriesKey]*series
+	keys     map[keyKey]*series
+	statuses map[statusKey]*series
+}
+
+func (b *bucket) scopeSeries(k seriesKey) *series {
+	s := b.series[k]
+	if s == nil {
+		s = &series{}
+		b.series[k] = s
+	}
+	return s
+}
+
+func (b *bucket) keySeries(user, name string) *series {
+	if b.keys == nil {
+		b.keys = map[keyKey]*series{}
+	}
+	k := keyKey{User: user, Key: name}
+	s := b.keys[k]
+	if s == nil {
+		s = &series{}
+		b.keys[k] = s
+	}
+	return s
+}
+
+func (b *bucket) statusSeries(user string, code int) *series {
+	if b.statuses == nil {
+		b.statuses = map[statusKey]*series{}
+	}
+	k := statusKey{User: user, Status: code}
+	s := b.statuses[k]
+	if s == nil {
+		s = &series{}
+		b.statuses[k] = s
+	}
+	return s
 }
 
 // ScopeData is one generated view for an admin or a user.
 type ScopeData struct {
-	Cards      map[string]any   `json:"cards"`
-	TopRoutes  []map[string]any `json:"top_routes,omitempty"`
-	TopModels  []map[string]any `json:"top_models,omitempty"`
-	Recent     []map[string]any `json:"recent_requests,omitempty"`
-	Health     []map[string]any `json:"provider_health,omitempty"`
-	Requests24 int64            `json:"-"`
-	Cost24     float64          `json:"-"`
+	Cards       map[string]any   `json:"cards"`
+	TopRoutes   []map[string]any `json:"top_routes,omitempty"`
+	TopModels   []map[string]any `json:"top_models,omitempty"`
+	TopKeys     []map[string]any `json:"top_keys,omitempty"`
+	TopStatuses []map[string]any `json:"top_statuses,omitempty"`
+	Charts      *Charts          `json:"charts,omitempty"`
+	Recent      []map[string]any `json:"recent_requests,omitempty"`
+	Health      []map[string]any `json:"provider_health,omitempty"`
+	Requests24  int64            `json:"-"`
+	Cost24      float64          `json:"-"`
 }
 
 // Frame is one WebSocket/SSE message.
@@ -125,13 +192,18 @@ type Frame struct {
 	Seq            int64            `json:"seq"`
 	Scope          string           `json:"scope,omitempty"`
 	Dropped        int64            `json:"dropped,omitempty"`
+	SessionDropped int64            `json:"session_dropped,omitempty"`
 	Cards          map[string]any   `json:"cards,omitempty"`
 	TopRoutes      []map[string]any `json:"top_routes,omitempty"`
 	TopModels      []map[string]any `json:"top_models,omitempty"`
+	TopKeys        []map[string]any `json:"top_keys,omitempty"`
+	TopStatuses    []map[string]any `json:"top_statuses,omitempty"`
+	Charts         *Charts          `json:"charts,omitempty"`
 	Recent         []map[string]any `json:"recent_requests,omitempty"`
 	ProviderHealth []map[string]any `json:"provider_health,omitempty"`
 	Requests24     int64            `json:"requests_24h,omitempty"`
 	CostUSD24      float64          `json:"cost_usd_24h,omitempty"`
+	Session        *SessionFrame    `json:"session,omitempty"`
 	Level          string           `json:"level,omitempty"`
 	Code           string           `json:"code,omitempty"`
 	Message        string           `json:"message,omitempty"`
@@ -148,8 +220,11 @@ type Subscriber struct {
 	hub    *Hub
 
 	// Guarded by hub.mu.
-	dropped int64
-	stuck   int
+	dropped        int64
+	stuck          int
+	sessionSec     int64
+	sessionCount   int
+	sessionDropped int64
 }
 
 // Frames is the outbound frame channel.
@@ -165,6 +240,7 @@ func (s *Subscriber) Close() {
 		if _, ok := s.hub.subs[s.id]; ok {
 			delete(s.hub.subs, s.id)
 			close(s.ch)
+			s.hub.subsN.Add(-1)
 		}
 		s.hub.mu.Unlock()
 	})
@@ -187,10 +263,12 @@ type Hub struct {
 
 	buckets map[int64]*bucket
 	active  map[string]activeRequest
+	conns   map[int64]map[string]connSample
 	recent  []recentRequest
 	subs    map[string]*Subscriber
 	seq     int64
 
+	subsN      atomic.Int64
 	requests24 atomic.Int64
 	cost24     atomic.Uint64 // math.Float64bits
 	healthSnap atomic.Value  // []map[string]any
@@ -210,6 +288,7 @@ func New(opts Options) *Hub {
 		health:  opts.Health,
 		buckets: map[int64]*bucket{},
 		active:  map[string]activeRequest{},
+		conns:   map[int64]map[string]connSample{},
 		subs:    map[string]*Subscriber{},
 	}
 	h.healthSnap.Store([]map[string]any{})
@@ -286,19 +365,40 @@ func (h *Hub) Observe(req Request) {
 		h.buckets[sec] = b
 	}
 	k := seriesKey{User: req.UserID, Route: req.Route, Model: req.Model}
-	s := b.series[k]
-	if s == nil {
-		s = &series{}
-		b.series[k] = s
-	}
+	s := b.scopeSeries(k)
 	s.Requests++
 	if req.Status >= 400 {
 		s.Errors++
 	}
 	s.Input += int64(req.Input)
 	s.Output += int64(req.Output)
+	s.CacheRead += int64(req.CacheRead)
+	s.CacheWrite += int64(req.CacheWrite)
+	if req.CacheHit {
+		s.CacheHits++
+	}
 	s.Cost += req.Cost
 	s.Lat[latIndex(req.DurationMs)]++
+
+	key := req.Key
+	if key == "" {
+		key = "unknown"
+	}
+	ks := b.keySeries(req.UserID, key)
+	ks.Requests++
+	if req.Status >= 400 {
+		ks.Errors++
+	}
+	ks.Input += int64(req.Input)
+	ks.Output += int64(req.Output)
+	ks.Cost += req.Cost
+
+	ss := b.statusSeries(req.UserID, req.Status)
+	ss.Requests++
+	if req.Status >= 400 {
+		ss.Errors++
+	}
+	ss.Cost += req.Cost
 
 	h.recent = append(h.recent, recentRequest{
 		ID: req.ID, TS: req.At, Route: req.Route, Model: req.Model,
@@ -367,6 +467,7 @@ func (h *Hub) Subscribe(userID, role string) (*Subscriber, error) {
 		hub:    h,
 	}
 	h.subs[s.id] = s
+	h.subsN.Add(1)
 	h.enqueueLocked(s, h.snapshotLocked(s))
 	return s, nil
 }
@@ -390,23 +491,29 @@ func (h *Hub) tick() {
 	now := h.now()
 	nowMS := now.UnixMilli()
 	h.evictLocked(now)
+	h.sampleConcurrencyLocked(now.Unix())
+
+	seq := h.sequenceLocked()
+	needSnapshot := seq%snapshotEvery == 0
+	heartbeat := seq%heartbeatEvery == 0
+	chartFrom := nowMS - chartDeltaS*1000
+	if needSnapshot {
+		chartFrom = nowMS - chartWindowS*1000
+	}
 
 	var all *ScopeData
 	users := map[string]*ScopeData{}
 	for _, s := range h.subs {
 		if all == nil {
-			all = h.scopeLocked("", true, nowMS, nowMS-1000)
+			all = h.scopeLocked("", true, nowMS, nowMS-1000, chartFrom)
 		}
 		if s.role != "admin" {
 			if _, ok := users[s.userID]; !ok {
-				users[s.userID] = h.scopeLocked(s.userID, false, nowMS, nowMS-1000)
+				users[s.userID] = h.scopeLocked(s.userID, false, nowMS, nowMS-1000, chartFrom)
 			}
 		}
 	}
 
-	seq := h.sequenceLocked()
-	needSnapshot := seq%snapshotEvery == 0
-	heartbeat := seq%heartbeatEvery == 0
 	for _, s := range h.subs {
 		data := all
 		if s.role != "admin" {
@@ -414,10 +521,13 @@ func (h *Hub) tick() {
 		}
 		frame := Frame{
 			Type: "delta", TS: nowMS, Seq: seq, Scope: s.role,
-			Cards:     data.Cards,
-			TopRoutes: data.TopRoutes,
-			TopModels: data.TopModels,
-			Recent:    data.Recent,
+			Cards:       data.Cards,
+			TopRoutes:   data.TopRoutes,
+			TopModels:   data.TopModels,
+			TopKeys:     data.TopKeys,
+			TopStatuses: data.TopStatuses,
+			Charts:      data.Charts,
+			Recent:      data.Recent,
 		}
 		if needSnapshot {
 			frame.Type = "snapshot"
@@ -436,21 +546,23 @@ func (h *Hub) tick() {
 
 func (h *Hub) snapshotLocked(s *Subscriber) Frame {
 	now := h.now().UnixMilli()
-	data := h.scopeLocked("", true, now, now-30000)
+	chartFrom := now - chartWindowS*1000
+	data := h.scopeLocked("", true, now, now-30000, chartFrom)
 	if s.role != "admin" {
-		data = h.scopeLocked(s.userID, false, now, now-30000)
+		data = h.scopeLocked(s.userID, false, now, now-30000, chartFrom)
 	}
 	return Frame{
 		Type: "snapshot", TS: now, Seq: h.sequenceLocked(), Scope: s.role,
 		Cards: data.Cards, TopRoutes: data.TopRoutes, TopModels: data.TopModels,
+		TopKeys: data.TopKeys, TopStatuses: data.TopStatuses, Charts: data.Charts,
 		Recent: data.Recent, ProviderHealth: data.Health,
 		Requests24: data.Requests24, CostUSD24: data.Cost24,
 	}
 }
 
 func (h *Hub) enqueueLocked(s *Subscriber, frame Frame) {
-	dropped := s.dropped
-	frame.Dropped = dropped
+	frame.Dropped = s.dropped
+	frame.SessionDropped = s.sessionDropped
 	body, err := json.Marshal(frame)
 	if err != nil {
 		return
@@ -465,6 +577,7 @@ func (h *Hub) enqueueLocked(s *Subscriber, frame Frame) {
 		if s.stuck >= 5 {
 			delete(h.subs, s.id)
 			s.once.Do(func() { close(s.ch) })
+			h.subsN.Add(-1)
 		}
 	}
 }
@@ -476,6 +589,11 @@ func (h *Hub) evictLocked(now time.Time) {
 			delete(h.buckets, sec)
 		}
 	}
+	for sec := range h.conns {
+		if sec < cutoff {
+			delete(h.conns, sec)
+		}
+	}
 	for id, a := range h.active {
 		if now.UnixMilli()-a.Started > 10*60*1000 {
 			delete(h.active, id)
@@ -484,8 +602,9 @@ func (h *Hub) evictLocked(now time.Time) {
 }
 
 // scopeLocked aggregates one view. recentSince filters recent requests in
-// milliseconds. Callers must hold h.mu.
-func (h *Hub) scopeLocked(user string, admin bool, nowMS int64, recentSince int64) *ScopeData {
+// milliseconds, chartFromMS bounds the per-second chart series. Callers must
+// hold h.mu.
+func (h *Hub) scopeLocked(user string, admin bool, nowMS int64, recentSince, chartFromMS int64) *ScopeData {
 	nowSec := nowMS / 1000
 	rateFrom := nowSec - 1
 	trendFrom := nowSec - int64(trendWindow/time.Second)
@@ -494,6 +613,8 @@ func (h *Hub) scopeLocked(user string, admin bool, nowMS int64, recentSince int6
 	var rate, trend, cost series
 	routes := map[string]*series{}
 	models := map[string]*series{}
+	keys := map[string]*series{}
+	statuses := map[int]*series{}
 
 	for sec, b := range h.buckets {
 		if sec < trendFrom {
@@ -523,6 +644,28 @@ func (h *Hub) scopeLocked(user string, admin bool, nowMS int64, recentSince int6
 			}
 			m.add(s)
 		}
+		for k, s := range b.keys {
+			if !admin && k.User != user {
+				continue
+			}
+			agg := keys[k.Key]
+			if agg == nil {
+				agg = &series{}
+				keys[k.Key] = agg
+			}
+			agg.add(s)
+		}
+		for k, s := range b.statuses {
+			if !admin && k.User != user {
+				continue
+			}
+			agg := statuses[k.Status]
+			if agg == nil {
+				agg = &series{}
+				statuses[k.Status] = agg
+			}
+			agg.add(s)
+		}
 	}
 
 	cards := map[string]any{
@@ -541,10 +684,13 @@ func (h *Hub) scopeLocked(user string, admin bool, nowMS int64, recentSince int6
 	}
 
 	out := &ScopeData{
-		Cards:     cards,
-		TopRoutes: topRoutes(routes),
-		TopModels: topModels(models),
-		Recent:    h.recentLockedBy(user, admin, recentSince, maxRecent),
+		Cards:       cards,
+		TopRoutes:   topRoutes(routes),
+		TopModels:   topModels(models),
+		TopKeys:     topKeys(keys),
+		TopStatuses: topStatuses(statuses),
+		Charts:      h.chartsLocked(user, admin, nowMS, chartFromMS, &trend),
+		Recent:      h.recentLockedBy(user, admin, recentSince, maxRecent),
 	}
 	if admin {
 		if hs, ok := h.healthSnap.Load().([]map[string]any); ok {

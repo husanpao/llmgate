@@ -5,6 +5,7 @@
 package gateway
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -14,6 +15,7 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/husanpao/llmgate/internal/alerts"
 	"github.com/husanpao/llmgate/internal/auth"
@@ -287,6 +289,15 @@ type requestState struct {
 	mwRun         *middleware.Run
 	redactReverse map[string]string
 	redaction     map[string]any
+
+	// Dashboard session stream: dashStarted gates start/delta/end events,
+	// sessionPending coalesces token deltas (one frame per 100ms) and
+	// sessionNoText stops echoing text once the per-request cap is reached.
+	dashStarted    bool
+	sessionLastMS  int64
+	sessionChars   int
+	sessionNoText  bool
+	sessionPending strings.Builder
 }
 
 func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
@@ -821,7 +832,8 @@ func (h *Handler) liveStart(st *requestState) {
 }
 
 // dashStart registers the in-flight request for the dashboard's active-stream
-// card; the matching Observe happens in record on every exit path.
+// card and opens its real-time session stream; the matching Observe and end
+// event happen in record on every exit path.
 func (h *Handler) dashStart(st *requestState) {
 	if h.dash == nil {
 		return
@@ -830,7 +842,13 @@ func (h *Handler) dashStart(st *requestState) {
 	if st.key.UserID != nil {
 		user = *st.key.UserID
 	}
+	st.dashStarted = true
 	h.dash.Begin(st.id, user, st.stream)
+	h.dash.Session(dashboard.SessionEvent{
+		Kind: dashboard.SessionStart, RequestID: st.id, UserID: user,
+		Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: st.stream,
+		At: st.startedAt,
+	})
 }
 
 func (h *Handler) dashObserve(st *requestState) {
@@ -841,13 +859,161 @@ func (h *Handler) dashObserve(st *requestState) {
 	if st.key.UserID != nil {
 		user = *st.key.UserID
 	}
+	now := time.Now().UnixMilli()
+	if st.dashStarted {
+		h.flushSessionDelta(st, now)
+		h.dash.Session(dashboard.SessionEvent{
+			Kind: dashboard.SessionEnd, RequestID: st.id, UserID: user,
+			Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: st.stream,
+			Status: st.status, TTFTMs: st.ttftMs, Tokens: int64(st.usage.Output),
+			InputTokens: int64(st.usage.Input), OutputTokens: int64(st.usage.Output),
+			ElapsedMs: now - st.startedAt, CostUSD: st.cost, At: now,
+		})
+	}
 	h.dash.Observe(dashboard.Request{
-		ID: st.id, UserID: user, Route: st.route, Model: st.model,
+		ID: st.id, UserID: user, Route: st.route, Model: st.model, Key: st.keyLabel(),
 		Status: st.status, Stream: st.stream,
-		DurationMs: time.Now().UnixMilli() - st.startedAt,
+		DurationMs: now - st.startedAt,
 		Input:      st.usage.Input, Output: st.usage.Output,
-		Cost: st.cost, At: time.Now().UnixMilli(),
+		CacheRead: st.usage.CacheRead, CacheWrite: st.usage.CacheWrite,
+		CacheHit: st.cacheHit, TTFTMs: st.ttftMs,
+		Cost: st.cost, At: now,
 	})
+}
+
+// keyLabel names the API key in dashboard frames without exposing its secret.
+func (st *requestState) keyLabel() string {
+	if st.key.Name != "" {
+		return st.key.Name
+	}
+	return st.key.ID
+}
+
+// Session delta coalescing: at most one frame per 100ms per request and at
+// most dashboardTextLimit runes of generated text over the request lifetime.
+const (
+	dashboardDeltaIntervalMS = 100
+	dashboardTextLimit       = 4096
+)
+
+// dashDelta queues generated text for the session stream. Called from the
+// relay loop only when the hub has subscribers.
+func (h *Handler) dashDelta(st *requestState, text string) {
+	if h.dash == nil || !st.dashStarted || text == "" || st.sessionNoText {
+		return
+	}
+	text = clipRunes(text, dashboardTextLimit-st.sessionChars)
+	if text == "" {
+		st.sessionNoText = true
+		return
+	}
+	st.sessionPending.WriteString(text)
+	st.sessionChars += utf8.RuneCountInString(text)
+	if st.sessionChars >= dashboardTextLimit {
+		st.sessionNoText = true
+	}
+	now := time.Now().UnixMilli()
+	if now-st.sessionLastMS < dashboardDeltaIntervalMS {
+		return
+	}
+	h.flushSessionDelta(st, now)
+}
+
+// flushSessionDelta publishes the buffered text as one delta event.
+func (h *Handler) flushSessionDelta(st *requestState, now int64) {
+	if h.dash == nil || !st.dashStarted || st.sessionPending.Len() == 0 {
+		return
+	}
+	text := st.sessionPending.String()
+	st.sessionPending.Reset()
+	st.sessionLastMS = now
+	user := ""
+	if st.key.UserID != nil {
+		user = *st.key.UserID
+	}
+	h.dash.Session(dashboard.SessionEvent{
+		Kind: dashboard.SessionDelta, RequestID: st.id, UserID: user,
+		Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: true,
+		Status: st.status, ElapsedMs: now - st.startedAt,
+		Tokens: int64(st.sessionChars / 4), Delta: text, At: now,
+	})
+}
+
+// sessionDeltaText extracts generated text from the client frames produced for
+// one upstream event. It understands OpenAI chat deltas, Anthropic
+// content_block_delta frames and Responses API "delta" strings, including raw
+// SSE frames. Denied/thinking content is ignored.
+func sessionDeltaText(frames [][]byte) string {
+	var b strings.Builder
+	for _, frame := range frames {
+		for _, payload := range ssePayloads(frame) {
+			var doc struct {
+				Choices []struct {
+					Delta struct {
+						Content string `json:"content"`
+					} `json:"delta"`
+				} `json:"choices"`
+				Delta json.RawMessage `json:"delta"`
+			}
+			if json.Unmarshal(payload, &doc) != nil {
+				continue
+			}
+			for _, c := range doc.Choices {
+				b.WriteString(c.Delta.Content)
+			}
+			if len(doc.Delta) == 0 {
+				continue
+			}
+			switch doc.Delta[0] {
+			case '"':
+				var s string
+				if json.Unmarshal(doc.Delta, &s) == nil {
+					b.WriteString(s)
+				}
+			case '{':
+				var d struct {
+					Text string `json:"text"`
+				}
+				if json.Unmarshal(doc.Delta, &d) == nil {
+					b.WriteString(d.Text)
+				}
+			}
+		}
+	}
+	return b.String()
+}
+
+// ssePayloads returns the data payloads of an SSE frame, or the frame itself
+// when it is a bare JSON body.
+func ssePayloads(frame []byte) [][]byte {
+	if !bytes.Contains(frame, []byte("data:")) {
+		return [][]byte{frame}
+	}
+	out := make([][]byte, 0, 1)
+	for _, line := range strings.Split(string(frame), "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "data:") {
+			continue
+		}
+		data := strings.TrimSpace(strings.TrimPrefix(line, "data:"))
+		if data == "" || data == "[DONE]" {
+			continue
+		}
+		out = append(out, []byte(data))
+	}
+	return out
+}
+
+// clipRunes truncates s to limit runes.
+func clipRunes(s string, limit int) string {
+	if limit <= 0 {
+		return ""
+	}
+	r := []rune(s)
+	if len(r) <= limit {
+		return s
+	}
+	return string(r[:limit])
 }
 
 func (h *Handler) liveAttemptStart(st *requestState, cand routing.Candidate) {
