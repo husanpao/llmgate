@@ -42,3 +42,37 @@ func TestStateTargetsKeepConcurrencyObject(t *testing.T) {
 		t.Fatalf("target row = %+v", targets[0])
 	}
 }
+
+// TestPublishedEventsDoNotShareActiveState pins the request_start fix: the
+// event map must not alias the active-request entry that Decision and
+// AttemptStart mutate in place (concurrent map iteration and map write).
+func TestPublishedEventsDoNotShareActiveState(t *testing.T) {
+	hub := New()
+	events, _, cancel := hub.Subscribe()
+	defer cancel()
+
+	info := map[string]any{"route": "r1", "model": "m1", "client": "other"}
+	hub.RequestStart("req-1", info)
+	ev := <-events
+	if ev.Type != "request_start" || ev.Data["route"] != "r1" {
+		t.Fatalf("start event: %+v", ev)
+	}
+	info["route"] = "mutated"
+	if ev.Data["route"] != "r1" {
+		t.Fatalf("event aliases caller info: %+v", ev.Data)
+	}
+
+	hub.Decision("req-1", map[string]any{"route": "r2"})
+	<-events // decision event
+	hub.AttemptStart("req-1", map[string]any{
+		"credential": "cred", "upstream_model": "model",
+	})
+	<-events // attempt_start event
+
+	if ev.Data["route"] != "r1" {
+		t.Fatalf("request_start shares active state: %+v", ev.Data)
+	}
+	if ev.Data["state"] != "waiting" {
+		t.Fatalf("request_start state mutated: %+v", ev.Data)
+	}
+}

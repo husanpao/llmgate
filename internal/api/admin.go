@@ -424,7 +424,12 @@ func (a *API) LiveStream(w http.ResponseWriter, r *http.Request) {
 			if !ok {
 				return
 			}
-			payload := ev.Data
+			// Every subscriber renders its own payload: writing dropped/ts into
+			// the shared event map races with the other connections.
+			payload := make(map[string]any, len(ev.Data)+2)
+			for k, v := range ev.Data {
+				payload[k] = v
+			}
 			if n := dropped(); n > 0 {
 				payload["dropped"] = n
 			}

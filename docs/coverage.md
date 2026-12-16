@@ -221,7 +221,7 @@ M6 重点行为（Playground / live / OTLP）的验证来源分开标注如下�
 | Playground 6 条（chat/messages/responses/images/speech/systemone） | `internal/server/coverage_test.go#TestPlaygroundEndpoints`、`#TestPlaygroundRequiresAdmin` | —（golden 未覆盖） | 复用网关 handler，`x-litegate-playground` 上下文与管理员鉴权在 Go 侧断言 |
 | `/v1/live` 信令（POST） | `coverage_test.go#TestLiveRealtime` | —（golden 未覆盖；Erlang `lg_web_llm_tests.erl#live_events` 为源码测试） | SDP 透传、`session.model` 改写、`Location` 改写、鉴权/400/404 |
 | `/v1/live/{callId}` sideband WS | `coverage_test.go#TestLiveRealtime` | 同左 | 双向帧转发与关闭；媒体面见 KNOWN-GAP-2 |
-| `/v1/live` SSE 事件流 | `coverage_test.go#TestLiveStreamSSE` | —（golden 未覆盖） | 实时视图事件推送 |
+| `/v1/live` SSE 事件流 | `coverage_test.go#TestLiveStreamSSE`、`live_stream_test.go#TestLiveStreamConcurrentSubscribers`、`internal/live#TestPublishedEventsDoNotShareActiveState` | —（golden 未覆盖） | 实时视图事件推送；多订阅者 + 真实流量下每个订阅者独立渲染 payload，`request_start` 事件不再与 active 注册表共享 map |
 | OTLP 测试端点 | `coverage_test.go#TestRemainingAdminEndpoints` | —（golden 未覆盖） | 未配置 endpoint 返回 400；配置后用 mock 收集器验证 200 |
 | OTLP 按请求 trace/metrics | `internal/obs/otlp/otlp_test.go`、`gateway/otlp_test.go` | —（golden 未覆盖；Erlang `lg_otlp_tests.erl`、`lg_otlp_metrics_tests.erl` 为源码测试） | 见 §M7 补齐 |
 | 响应缓存 | `gateway/cache_test.go` | —（golden 未覆盖；Erlang `lg_web_llm_tests.erl#response_cache` 为源码测试） | 见 §M7 补齐 |

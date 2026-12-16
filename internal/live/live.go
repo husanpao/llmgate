@@ -79,7 +79,9 @@ func (h *Hub) RequestStart(id string, info map[string]any) {
 	entry["state"] = "waiting"
 	h.active[id] = entry
 	h.mu.Unlock()
-	h.publish("request_start", entry)
+	// Publish a copy: the registered entry is mutated in place by Decision and
+	// AttemptStart while subscribers marshal the event.
+	h.publish("request_start", clone(entry))
 }
 
 // Decision records the resolved route and plan trace.
