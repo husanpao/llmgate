@@ -1,0 +1,164 @@
+{
+  "commit": "83227ac",
+  "target": "http://127.0.0.1:4117",
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "perf": {
+    "ttft_ms": 5,
+    "end_elapsed_ms": 970,
+    "session_frame_gap_p50_ms": 120,
+    "ws_delivery_latency_p50_ms": 0.8,
+    "rate_limit_frames_per_sec": {
+      "1797417886": 200
+    },
+    "session_dropped_rate_test": 40,
+    "session_dropped_backpressure": 400
+  },
+  "results": [
+    {
+      "name": "ws_admin_connect",
+      "pass": true,
+      "detail": "status=101"
+    },
+    {
+      "name": "charts_snapshot_61_points",
+      "pass": true,
+      "detail": "points=61 totals=True"
+    },
+    {
+      "name": "session_lifecycle_start_first_delta_end",
+      "pass": true,
+      "detail": "request_id=fff99d420a58059900000001 kinds=['start', 'first_token', 'delta', 'delta', 'delta', 'delta', 'delta', 'delta', 'delta', 'delta', 'end']"
+    },
+    {
+      "name": "session_delta_text_and_end_status",
+      "pass": true,
+      "detail": "delta='part-0 ' end_status=200 out_tokens=None"
+    },
+    {
+      "name": "charts_delta_6_points",
+      "pass": true,
+      "detail": "delta_frames=4 points=6"
+    },
+    {
+      "name": "ws_user_connect",
+      "pass": true,
+      "detail": "status=101"
+    },
+    {
+      "name": "session_admin_user_isolation",
+      "pass": true,
+      "detail": "user_rids=1 admin_rids=1 keys={'golden-tmp-rt-user'}"
+    },
+    {
+      "name": "sse_same_session_frame",
+      "pass": true,
+      "detail": "rids=1 events=['delta', 'end', 'first_token', 'start']"
+    },
+    {
+      "name": "session_rate_limit_200_per_s",
+      "pass": true,
+      "detail": "max_per_sec=200 dropped=40"
+    },
+    {
+      "name": "backpressure_drop_without_disconnect",
+      "pass": true,
+      "detail": "frames=210 dropped=400 closed=False http200=300/300"
+    }
+  ],
+  "sample_session": [
+    {
+      "event": "delta",
+      "request_id": "fff99d420a58059900000001",
+      "model": "qwen4-35b-a3b",
+      "route": "qwen4-35b-a3b",
+      "key": "golden-tmp-rt-admin",
+      "status": 200,
+      "stream": true,
+      "ttft_ms": 0,
+      "tokens": 10,
+      "elapsed_ms": 608,
+      "delta": "part-5 "
+    },
+    {
+      "event": "delta",
+      "request_id": "fff99d420a58059900000001",
+      "model": "qwen4-35b-a3b",
+      "route": "qwen4-35b-a3b",
+      "key": "golden-tmp-rt-admin",
+      "status": 200,
+      "stream": true,
+      "ttft_ms": 0,
+      "tokens": 12,
+      "elapsed_ms": 728,
+      "delta": "part-6 "
+    },
+    {
+      "event": "delta",
+      "request_id": "fff99d420a58059900000001",
+      "model": "qwen4-35b-a3b",
+      "route": "qwen4-35b-a3b",
+      "key": "golden-tmp-rt-admin",
+      "status": 200,
+      "stream": true,
+      "ttft_ms": 0,
+      "tokens": 14,
+      "elapsed_ms": 849,
+      "delta": "part-7 "
+    },
+    {
+      "event": "end",
+      "request_id": "fff99d420a58059900000001",
+      "model": "qwen4-35b-a3b",
+      "route": "qwen4-35b-a3b",
+      "key": "golden-tmp-rt-admin",
+      "status": 200,
+      "stream": true,
+      "ttft_ms": 5,
+      "tokens": 0,
+      "elapsed_ms": 970,
+      "delta": ""
+    }
+  ],
+  "sample_charts": {
+    "ts": 1797417868000,
+    "requests": 0,
+    "tokens": 0,
+    "errors": 0,
+    "error_rate": 0,
+    "cost_usd": 0,
+    "p50_ms": 0,
+    "p95_ms": 0,
+    "cache_hits": 0,
+    "cache_read_tokens": 0,
+    "concurrency": 0,
+    "streams": 0
+  },
+  "sample_delta": {
+    "event": "delta",
+    "request_id": "fff99d420a58059900000001",
+    "model": "qwen4-35b-a3b",
+    "route": "qwen4-35b-a3b",
+    "key": "golden-tmp-rt-admin",
+    "status": 200,
+    "stream": true,
+    "ttft_ms": 0,
+    "tokens": 1,
+    "elapsed_ms": 5,
+    "delta": "part-0 "
+  },
+  "sample_end": {
+    "event": "end",
+    "request_id": "fff99d420a58059900000001",
+    "model": "qwen4-35b-a3b",
+    "route": "qwen4-35b-a3b",
+    "key": "golden-tmp-rt-admin",
+    "status": 200,
+    "stream": true,
+    "ttft_ms": 5,
+    "tokens": 0,
+    "elapsed_ms": 970,
+    "delta": ""
+  }
+}
