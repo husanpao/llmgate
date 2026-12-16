@@ -74,6 +74,7 @@ export function useDashboardStream() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const transport = useRef<'ws' | 'sse'>('ws')
   const resyncRef = useRef<() => void>(() => {})
+  const suppressClose = useRef(false)
 
   useEffect(() => {
     let mounted = true
@@ -90,6 +91,7 @@ export function useDashboardStream() {
     }
 
     const apply = (frame: Frame) => {
+      retry.current = 0
       if (frame.type === 'snapshot') {
         const f = frame as DataFrame
         seq.current = f.seq
@@ -140,7 +142,6 @@ export function useDashboardStream() {
       const socket = new WebSocket(`${proto}://${location.host}/api/dashboard/ws`)
       ws.current = socket
       socket.onopen = () => {
-        retry.current = 0
         setMode('ws')
       }
       socket.onmessage = (event) => {
@@ -153,6 +154,10 @@ export function useDashboardStream() {
       socket.onerror = () => socket.close()
       socket.onclose = () => {
         ws.current = null
+        if (suppressClose.current) {
+          suppressClose.current = false
+          return
+        }
         if (!mounted || document.hidden) return
         retry.current += 1
         if (retry.current >= 3) {
@@ -170,7 +175,6 @@ export function useDashboardStream() {
       const source = new EventSource('/api/dashboard/stream')
       es.current = source
       source.onopen = () => {
-        retry.current = 0
         setMode('sse')
       }
       const onFrame = (event: MessageEvent<string>) => {
@@ -202,6 +206,7 @@ export function useDashboardStream() {
     }
 
     resyncRef.current = () => {
+      suppressClose.current = true
       closeAll()
       retry.current = 0
       transport.current = 'ws'
