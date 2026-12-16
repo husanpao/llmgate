@@ -162,6 +162,23 @@ func (h *Hub) RequestEnd(id string, info map[string]any) {
 	}, id))
 }
 
+// Answering counts the in-flight requests currently answering on one upstream
+// target (lg_live:targets/2).
+func (h *Hub) Answering(credential, model string) int {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	n := 0
+	for _, a := range h.active {
+		if str(a, "state") != "attempting" {
+			continue
+		}
+		if str(a, "credential") == credential && str(a, "upstream_model") == model {
+			n++
+		}
+	}
+	return n
+}
+
 // Subscribe registers an SSE subscriber. cancel must be called on disconnect.
 func (h *Hub) Subscribe() (<-chan Event, func() int, func()) {
 	ch := make(chan Event, maxBacklog)

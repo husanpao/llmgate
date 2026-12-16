@@ -190,6 +190,26 @@ M6 审计列的 KNOWN-GAP-3（响应缓存）与 KNOWN-GAP-4（OTLP 采集管线
 
 > 失败隔离：OTLP 构建/导出失败只记日志与 `litegate_otlp_dropped_total`，不改客户端响应、不阻塞请求；`gateway/otlp_test.go#TestOTLPFailureDoesNotAffectRequest` 用 500 收集器验证。
 
+## M8 线上字段缺口补齐（4 类）
+
+线上 Go `49bffaf` 对比发现的字段缺口已在 `dashboard-ws` 分支补齐；`origin/intent-rules`（`2fa5c5f`）已合入，`when.intent` 规则由 `internal/classifier` 接线后生效。
+
+| 端点 | 字段 | 实现 | 验证 |
+|---|---|---|---|
+| `GET /api/credentials` | `options.max_concurrency` | `credential.Service.ToMap` 原样输出；`route.CredentialSpec` 的 `NonNegInt` 校验 | `internal/server/compat_fields_test.go#TestCredentialHealthAndLiveCompatibilityFields` |
+| `GET /api/health` | `targets[].concurrency.inflight/max/queued`、`error_kinds.network` | `health.Service.Snapshot`（`max_concurrency>0` 时输出对象；`error_kinds` 只含计数 >0 的 kind） | `internal/health/health_test.go#TestSnapshotCountsAndCooldown`、`#TestSnapshotErrorKindsAndNullConcurrency`；`compat_fields_test.go` |
+| `GET /api/live/state` | `targets[].tier`、`answering`、`concurrency`（对象而非标量） | `routing.Table.Candidates`（tier/answering/concurrency）+ `live.Hub.Answering` + `server` 注入 limiter 计数 | `internal/routing/affinity_test.go#TestCandidatesCarryTierAnsweringAndConcurrency`、`internal/live/live_test.go#TestStateTargetsKeepConcurrencyObject`、`compat_fields_test.go` |
+| `GET /api/logs` | `affinity`、`affinity_prev.credential/upstream_model/cache_read` | `internal/routing/affinity.go`（`lg_affinity:choose/5`）+ `gateway.proxy`/`rememberAffinity` | `routing/affinity_test.go`、`gateway/compat_logs_test.go#TestLogAffinityAndContext` |
+| `GET /api/logs` | `context.system/tools/history/input/images/total/messages`、`context.tool_list[].name/tokens` | `internal/gateway/context.go`（`lg_context:breakdown/2`） | `gateway/compat_logs_test.go#TestLogAffinityAndContext` |
+| `GET /api/logs` | `error.code`、`error.upstream_status`、`error.request_id`、`error.explain[].key/args.host` | `gateway/errors.go`（`toAPIError` 保留上游字段）、`gateway/http.go`（`networkCause`）、`gateway.logDoc` | `gateway/compat_logs_test.go#TestLogErrorCodeAndExplainHost` |
+
+仪表盘实时增量端点（不属于 108 op）：
+
+| 操作 | 实现 | 验证 |
+|---|---|---|
+| `GET /api/dashboard/ws` | `internal/api/dashboard.go` + `internal/dashboard` | `internal/server/dashboard_test.go#TestDashboardWebSocketSnapshot` |
+| `GET /api/dashboard/stream` | 同上（SSE 回退） | `internal/server/dashboard_test.go#TestDashboardSSEScopes` |
+
 ## 验证方式与复跑
 
 M6 重点行为（Playground / live / OTLP）的验证来源分开标注如下，便于区分「Go 自测」和「Erlang golden」。

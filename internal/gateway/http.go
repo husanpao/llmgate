@@ -3,10 +3,13 @@ package gateway
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"io"
 	"net"
 	"net/http"
+	"syscall"
 	"time"
 )
 
@@ -118,5 +121,47 @@ func transportError(ctx context.Context, err error, timeoutMsg, netMsg string) *
 	if errors.As(err, &netErr) && netErr.Timeout() {
 		return timeoutError(timeoutMsg)
 	}
-	return &upstreamError{Kind: "network", Status: http.StatusBadGateway, Message: netMsg, Retryable: true}
+	return &upstreamError{
+		Kind: "network", Status: http.StatusBadGateway, Message: netMsg, Retryable: true,
+		ExplainKey: networkCause(err),
+	}
+}
+
+// networkCause maps a transport failure to the explain note key of
+// lg_llm_explain:net_cause/2; "" means no note.
+func networkCause(err error) string {
+	var dnsErr *net.DNSError
+	if errors.As(err, &dnsErr) {
+		switch {
+		case dnsErr.IsNotFound:
+			return "nxdomain"
+		case dnsErr.IsTimeout:
+			return "connect_timeout"
+		}
+	}
+	var certErr x509.UnknownAuthorityError
+	if errors.As(err, &certErr) {
+		return "bad_cert"
+	}
+	var hostErr x509.HostnameError
+	if errors.As(err, &hostErr) {
+		return "bad_cert"
+	}
+	var invalidErr x509.CertificateInvalidError
+	if errors.As(err, &invalidErr) {
+		return "bad_cert"
+	}
+	var tlsErr tls.RecordHeaderError
+	if errors.As(err, &tlsErr) {
+		return "not_tls"
+	}
+	switch {
+	case errors.Is(err, syscall.ECONNREFUSED):
+		return "econnrefused"
+	case errors.Is(err, syscall.EHOSTUNREACH), errors.Is(err, syscall.ENETUNREACH):
+		return "unreachable"
+	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF), errors.Is(err, net.ErrClosed):
+		return "closed"
+	}
+	return ""
 }

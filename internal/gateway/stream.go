@@ -172,6 +172,8 @@ func (h *Handler) streamProxy(w http.ResponseWriter, r *http.Request, st *reques
 			}
 			break
 		}
+		st.credential = cand.Credential.ID
+		st.upstreamModel = cand.UpstreamModel
 		req, apiErr := h.prepare(st.format, body, cand, true, clientHeaders)
 		if apiErr != nil {
 			release(st.usage)
@@ -223,6 +225,10 @@ func (h *Handler) streamProxy(w http.ResponseWriter, r *http.Request, st *reques
 		st.status = apiErr.Status
 		st.errKind = apiErr.Type
 		st.errMessage = apiErr.Message
+		st.errCode = apiErr.VendorCode
+		st.errUpstreamStatus = apiErr.UpstreamStatus
+		st.errRequestID = apiErr.RequestID
+		st.errExplain = h.explainNotes(st, apiErr.ExplainKey)
 		_ = sw.write([][]byte{errorFrame(st.format, apiErr.Type, apiErr.Message)})
 		h.record(st, body, "")
 		return
@@ -430,6 +436,10 @@ func (h *Handler) streamFailed(st *requestState, body map[string]any, sw *stream
 	st.status = apiErr.Status
 	st.errKind = upErr.Kind
 	st.errMessage = upErr.Message
+	st.errCode = apiErr.VendorCode
+	st.errUpstreamStatus = apiErr.UpstreamStatus
+	st.errRequestID = apiErr.RequestID
+	st.errExplain = h.explainNotes(st, apiErr.ExplainKey)
 	frame := errorFrame(st.format, apiErr.Type, apiErr.Message)
 	_ = sw.write([][]byte{frame})
 	h.record(st, body, "")

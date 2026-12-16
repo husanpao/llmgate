@@ -11,6 +11,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -238,6 +239,21 @@ type requestState struct {
 	status        int
 	errKind       string
 	errMessage    string
+	// Upstream failure details kept for the request log (error.code /
+	// upstream_status / request_id / explain), like lg_llm_explain:log_info/2.
+	errCode           any
+	errUpstreamStatus int
+	errRequestID      string
+	errExplain        []map[string]any
+
+	// kind is the request kind ("chat" for the model endpoints, the operation
+	// name for /v1 ops); affinity is the session-stickiness outcome and
+	// affinityPrev the previous target logged for the next request.
+	kind         string
+	affinity     string
+	affinityPrev map[string]any
+	// context is the prompt composition breakdown (chat only).
+	context map[string]any
 
 	// session is the conversation identity derived from the request
 	// (lg_session); newTurn marks the first request of a user turn.
@@ -281,6 +297,7 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		client:    "other",
 		source:    "gateway",
 		status:    200,
+		kind:      "chat",
 	}
 	if p, ok := principalOf(r); ok {
 		state.source = p.Source
@@ -434,6 +451,19 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		h.fail(w, state, body, &APIError{Status: http.StatusInternalServerError,
 			Type: "api_error", Message: "Internal server error"}, state.stream)
 		return
+	}
+	// Session stickiness runs after rule routing: a new-turn rule with "use"
+	// wins over the previous target (lg_router:sticky/4).
+	if !(decision.Use != "" && state.newTurn) {
+		mode, _ := res.Route.Options["affinity"].(string)
+		var prev *routing.AffinityEntry
+		candidates, state.affinity, prev = h.routes.Sticky(
+			res.Route.Name, state.session, mode, state.newTurn, candidates)
+		if prev != nil {
+			state.affinityPrev = map[string]any{
+				"credential": prev.Credential, "upstream_model": prev.Model, "cache_read": prev.CacheRead,
+			}
+		}
 	}
 	if h.live != nil {
 		info := map[string]any{"route": state.route, "model": model}
@@ -630,6 +660,10 @@ func (h *Handler) syncProxy(w http.ResponseWriter, r *http.Request, st *requestS
 				}
 				break
 			}
+			// Keep the attempted target on the state: the log's credential /
+			// upstream_model and the failure explain host use it (lg_router_attempt).
+			st.credential = cand.Credential.ID
+			st.upstreamModel = cand.UpstreamModel
 			status, out, shape, upErr, apiErr := h.attemptSync(r.Context(), st.format, body, cand, clientHeaders, st)
 			release(st.usage)
 			if apiErr != nil {
@@ -1003,6 +1037,10 @@ func (h *Handler) fail(w http.ResponseWriter, st *requestState, body map[string]
 	st.status = e.Status
 	st.errKind = e.Type
 	st.errMessage = e.Message
+	st.errCode = e.VendorCode
+	st.errUpstreamStatus = e.UpstreamStatus
+	st.errRequestID = e.RequestID
+	st.errExplain = h.explainNotes(st, e.ExplainKey)
 	h.record(st, body, "")
 	if e.RetryAfter > 0 {
 		w.Header().Set("Retry-After", itoa(e.RetryAfter))
@@ -1011,6 +1049,31 @@ func (h *Handler) fail(w http.ResponseWriter, st *requestState, body map[string]
 	w.Header().Set("content-type", "application/json")
 	w.WriteHeader(e.Status)
 	_, _ = w.Write(renderError(st.format, e))
+}
+
+// explainNotes renders the log explain note of one failure (lg_llm_explain:notes/2
+// stored as {key, args}); network notes carry the credential's upstream host.
+func (h *Handler) explainNotes(st *requestState, key string) []map[string]any {
+	if key == "" {
+		return nil
+	}
+	args := map[string]any{}
+	if st.credential != "" && h.routes != nil {
+		if cred, ok := h.routes.Credential(st.credential); ok {
+			if host := urlHost(cred.BaseURL); host != "" {
+				args["host"] = host
+			}
+		}
+	}
+	return []map[string]any{{"key": key, "args": args}}
+}
+
+func urlHost(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return u.Host
 }
 
 func (h *Handler) writeBody(w http.ResponseWriter, body []byte, status int) {
@@ -1022,6 +1085,10 @@ func (h *Handler) writeBody(w http.ResponseWriter, body []byte, status int) {
 // record stores the request log and increments the Prometheus series.
 func (h *Handler) record(st *requestState, body map[string]any, text string) {
 	st.cost = h.costOf(st)
+	if st.kind == "chat" && body != nil {
+		st.context = contextBreakdown(st.format, body)
+	}
+	h.rememberAffinity(st)
 	doc := h.logDoc(st)
 	messages := h.messages(st, body, text)
 	if h.logs != nil {
@@ -1049,6 +1116,16 @@ func (h *Handler) record(st *requestState, body map[string]any, text string) {
 		h.metrics.Counter("litegate_tokens_total",
 			append(append([]metrics.Label{}, labels...), metrics.Label{Key: "type", Value: "output"})...).Add(int64(st.usage.Output))
 	}
+}
+
+// rememberAffinity records the target that answered a chat request successfully
+// (lg_router_attempt:remember/2).
+func (h *Handler) rememberAffinity(st *requestState) {
+	if h.routes == nil || st.session == "" || st.credential == "" || st.cacheHit ||
+		st.status >= 400 || st.errMessage != "" {
+		return
+	}
+	h.routes.AffinityPut(st.route, st.session, st.credential, st.upstreamModel, int64(st.usage.CacheRead))
 }
 
 // exportOTLP submits the finished request to the trace exporter
@@ -1126,6 +1203,15 @@ func (h *Handler) logDoc(st *requestState) map[string]any {
 	if st.intent != nil {
 		doc["intent"] = st.intent
 	}
+	if st.affinity != "" {
+		doc["affinity"] = st.affinity
+	}
+	if st.affinityPrev != nil {
+		doc["affinity_prev"] = st.affinityPrev
+	}
+	if st.context != nil {
+		doc["context"] = st.context
+	}
 	if st.newTurn {
 		doc["new_turn"] = true
 	}
@@ -1153,7 +1239,20 @@ func (h *Handler) logDoc(st *requestState) map[string]any {
 		doc["saved_usd"] = st.savedUSD
 	}
 	if st.errMessage != "" {
-		doc["error"] = map[string]any{"kind": st.errKind, "message": st.errMessage}
+		errObj := map[string]any{"kind": st.errKind, "message": st.errMessage}
+		if st.errCode != nil {
+			errObj["code"] = st.errCode
+		}
+		if st.errUpstreamStatus != 0 {
+			errObj["upstream_status"] = st.errUpstreamStatus
+		}
+		if st.errRequestID != "" {
+			errObj["request_id"] = st.errRequestID
+		}
+		if len(st.errExplain) > 0 {
+			errObj["explain"] = st.errExplain
+		}
+		doc["error"] = errObj
 	}
 	return doc
 }

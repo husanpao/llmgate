@@ -61,17 +61,32 @@ type snapshot struct {
 // Table is the in-memory view of the route and credential tables. The console
 // API invalidates it after a write, so new routes are visible immediately.
 type Table struct {
-	db *sqlite.DB
-	cd *Cooldown
+	db  *sqlite.DB
+	cd  *Cooldown
+	aff *affinityTable
 
 	mu        sync.Mutex
 	snap      *snapshot
 	planState func(credID string) (kind string, resetAt *int64)
+	affUsable func(Candidate) string
+	liveStats func(credID, model string) (inflight, queued, answering int)
 }
 
 // NewTable builds an empty table; the first lookup loads it.
 func NewTable(db *sqlite.DB) *Table {
-	return &Table{db: db, cd: NewCooldown(func() int64 { return time.Now().UnixMilli() })}
+	return &Table{
+		db:  db,
+		cd:  NewCooldown(func() int64 { return time.Now().UnixMilli() }),
+		aff: newAffinityTable(),
+	}
+}
+
+// SetLiveStats installs the callback the console's live target rows use for the
+// per-target concurrency counters and the number of in-flight answers.
+func (t *Table) SetLiveStats(fn func(credID, model string) (inflight, queued, answering int)) {
+	t.mu.Lock()
+	t.liveStats = fn
+	t.mu.Unlock()
 }
 
 // Cooldown exposes the target cooldown table (README: lg_cooldown).
@@ -518,22 +533,76 @@ func (t *Table) Candidates(name string) []map[string]any {
 		return nil
 	}
 	out := []map[string]any{}
+	t.mu.Lock()
+	statsFn := t.liveStats
+	t.mu.Unlock()
 	for _, cand := range dedupe(t.tiered(s, r, "", 0, map[string]bool{name: true})) {
+		tier := t.tier(cand)
+		inflight, queued, answering := 0, 0, 0
+		if statsFn != nil {
+			inflight, queued, answering = statsFn(cand.Credential.ID, cand.UpstreamModel)
+		}
 		state := "idle"
-		if t.cd.Cooling(cand.Credential.ID, cand.UpstreamModel) {
+		switch {
+		case answering > 0:
+			state = "answering"
+		case tier == tierExhausted:
+			state = "exhausted"
+		case t.cd.Cooling(cand.Credential.ID, cand.UpstreamModel):
 			state = "cooling"
 		}
-		if t.tier(cand) == tierExhausted {
-			state = "exhausted"
+		var concurrency any
+		if max := optionInt(cand.Credential.Options, "max_concurrency"); max > 0 {
+			concurrency = map[string]any{
+				"inflight": inflight, "queued": queued, "max": max,
+			}
 		}
 		out = append(out, map[string]any{
 			"route": name, "credential": cand.Credential.ID, "credential_name": cand.Credential.Name,
-			"upstream_model": cand.UpstreamModel, "state": state,
+			"upstream_model": cand.UpstreamModel, "tier": tierName(tier), "state": state,
+			"answering":   answering,
 			"cooldown":    t.cd.Info(cand.Credential.ID, cand.UpstreamModel),
-			"concurrency": nil, "note": nil,
+			"concurrency": concurrency, "note": nil,
 		})
 	}
 	return out
+}
+
+// tierName renders the routing tier of one candidate (lg_router_plan:tier/2).
+func tierName(tier int) string {
+	switch tier {
+	case tierReserve:
+		return "reserve"
+	case tierCold:
+		return "cold"
+	case tierColdReserve:
+		return "cold_reserve"
+	case tierExhausted:
+		return "exhausted"
+	default:
+		return "hot"
+	}
+}
+
+func optionInt(options map[string]any, key string) int {
+	v, ok := options[key]
+	if !ok {
+		return 0
+	}
+	switch n := v.(type) {
+	case int:
+		return n
+	case int64:
+		return int(n)
+	case float64:
+		return int(n)
+	case json.Number:
+		i, err := n.Int64()
+		if err == nil {
+			return int(i)
+		}
+	}
+	return 0
 }
 
 // tiered expands one route: enabled targets by priority group, strategy order,

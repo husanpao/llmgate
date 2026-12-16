@@ -227,6 +227,24 @@ func (s *Service) State(credID string) State {
 	return State{Kind: kindNormal}
 }
 
+// WindowFull reports whether any quota window of the credential is at least 98%
+// used and has not reset yet (lg_affinity:window_full/1).
+func (s *Service) WindowFull(credID string) bool {
+	now := time.Now().UnixMilli()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e := s.statuses[credID]
+	if e == nil {
+		return false
+	}
+	for _, w := range e.windows {
+		if w.UsedPct >= 98 && (w.ResetsAt == nil || *w.ResetsAt > now) {
+			return true
+		}
+	}
+	return false
+}
+
 // Refresh queries the given credentials (nil means all) and blocks until done.
 // If the deadline passes it returns with the affected entries still marked
 // refreshing; their results are written when the queries finish.

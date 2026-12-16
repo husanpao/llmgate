@@ -187,6 +187,27 @@ func router(opts Options, log *slog.Logger) (http.Handler, *dashboard.Hub) {
 		Metrics: opts.Metrics,
 		Logger:  log,
 	})
+	limiter := admitter.Limiter()
+
+	// Session affinity usability (lg_affinity:usable/2): a sticky target is
+	// skipped while its plan window is full or its concurrency queue is backed up.
+	routingTable.SetAffinityUsable(func(c routing.Candidate) string {
+		if opts.Plans != nil && opts.Plans.WindowFull(c.Credential.ID) {
+			return "plan_window_full"
+		}
+		max := int(optionInt(c.Credential.Options, "max_concurrency"))
+		if max > 0 && limiter.Inflight(c.Credential.ID) >= max && limiter.Queued(c.Credential.ID) > 0 {
+			return "concurrency_full"
+		}
+		return ""
+	})
+	// The live target rows show per-target concurrency and how many requests are
+	// answering there (lg_live:targets/2).
+	if opts.Live != nil {
+		routingTable.SetLiveStats(func(credID, model string) (int, int, int) {
+			return limiter.Inflight(credID), limiter.Queued(credID), opts.Live.Answering(credID, model)
+		})
+	}
 
 	alertsSvc := alerts.New(opts.Store, opts.Keyring, log)
 	if opts.Plans != nil {

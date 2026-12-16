@@ -42,6 +42,13 @@ type APIError struct {
 	Param      any
 	RetryAfter int
 	Raw        []byte
+	// VendorCode, UpstreamStatus, RequestID and ExplainKey feed the request log
+	// (error.code / upstream_status / request_id / explain); they are not part
+	// of the rendered envelope except where Code already is.
+	VendorCode     any
+	UpstreamStatus int
+	RequestID      string
+	ExplainKey     string
 }
 
 func (e *APIError) Error() string { return e.Message }
@@ -140,6 +147,9 @@ type upstreamError struct {
 	VendorCode any
 	Param      any
 	RequestID  string
+	// ExplainKey is the log explain note this failure maps to, if any
+	// (lg_llm_explain:notes/2).
+	ExplainKey string
 	// SameProtocol marks a failure of a credential speaking the client protocol:
 	// 4xx bodies are then forwarded verbatim.
 	SameProtocol bool
@@ -386,7 +396,9 @@ func toAPIError(f Format, sameProtocol bool, e *upstreamError) *APIError {
 	if sameProtocol && e.UpstreamStatus >= 400 && e.UpstreamStatus < 500 &&
 		len(e.Body) > 0 && keepsBody(e.Kind) {
 		if raw, ok := keepBody(e.Body, msg); ok {
-			return &APIError{Status: e.Status, Type: clientType(f, e), Message: msg, Raw: raw}
+			return &APIError{Status: e.Status, Type: clientType(f, e), Message: msg, Raw: raw,
+				VendorCode: e.VendorCode, UpstreamStatus: e.UpstreamStatus,
+				RequestID: e.RequestID, ExplainKey: e.ExplainKey}
 		}
 	}
 	api := &APIError{
@@ -398,6 +410,10 @@ func toAPIError(f Format, sameProtocol bool, e *upstreamError) *APIError {
 		api.Code = e.VendorCode
 		api.Param = e.Param
 	}
+	api.VendorCode = e.VendorCode
+	api.UpstreamStatus = e.UpstreamStatus
+	api.RequestID = e.RequestID
+	api.ExplainKey = e.ExplainKey
 	if e.RetryAfterMs > 0 {
 		api.RetryAfter = int((e.RetryAfterMs + 999) / 1000)
 	}

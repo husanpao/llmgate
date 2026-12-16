@@ -51,6 +51,25 @@ func TestSnapshotCountsAndCooldown(t *testing.T) {
 	}
 }
 
+func TestSnapshotErrorKindsAndNullConcurrency(t *testing.T) {
+	svc := New(Options{
+		Now:     func() int64 { return 1_700_000_000_000 },
+		Targets: func() []Target { return []Target{{Credential: "c1", Model: "m"}} },
+		Credentials: func() []CredentialInfo {
+			return []CredentialInfo{{ID: "c1", Name: "main", Protocol: "openai"}}
+		},
+	})
+	svc.Record(Target{Credential: "c1", Model: "m"}, "network", 0, "dial tcp: connection refused")
+	row := svc.Snapshot()[0]
+	kinds, ok := row["error_kinds"].(map[string]int64)
+	if !ok || kinds["network"] != 1 {
+		t.Fatalf("error_kinds = %v", row["error_kinds"])
+	}
+	if row["concurrency"] != nil {
+		t.Fatalf("concurrency without max_concurrency = %v", row["concurrency"])
+	}
+}
+
 func TestProbeResults(t *testing.T) {
 	svc := New(Options{
 		Now:         func() int64 { return time.Now().UnixMilli() },

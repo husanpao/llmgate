@@ -16,7 +16,8 @@
 | P0-5 背压/连接预算 | 已实现：全局 100、单用户 10、队列 64、丢帧计数、慢客户端断开 |
 | P0-6 精简 profile | 已实现：前端 localStorage profile，仅隐藏导航，不改 87 键、不删端点 |
 | P1-1 ~ P1-5 | 已实现：p99、top models、provider health、alert 帧、WS/SSE 并存 |
-| P1-6 intent rules | Go 后端独立分支 `intent-rules`，不在本分支 |
+| P1-6 intent rules | 已实现并合并：`origin/intent-rules`（`2fa5c5f`）合入本分支，`internal/classifier` + `internal/gateway/classify.go` 接线，`when.intent` 规则可命中 |
+| 线上字段缺口（4 类） | 已补齐：`/api/logs` 的 `affinity`/`affinity_prev`/`context`/`error.code`/`error.explain`，`/api/live/state` 的 `tier`/`answering`/`concurrency` 对象；`/api/credentials` 的 `options.max_concurrency` 与 `/api/health` 的 `concurrency`/`error_kinds.network` 由测试锁定 |
 
 已测数字：100 连接上限与单用户 10 连接限制；snapshot 2.8 KB（测试数据）；100 连接 tick 平均 **0.57 ms**、**213 KB** 分配（`BenchmarkTick100Connections`，50 次）。10k req/min 压测、真实浏览器 E2E 与跨代理 WebSocket 验证仍待测试任务执行。
 
@@ -60,7 +61,7 @@
 |---|---|---|
 | OpenAI / Anthropic / Responses 兼容 | `internal/gateway` + `internal/protocol` | 已实现，golden 覆盖 |
 | 多凭证、优先级、回退、冷却 | `internal/routing`、`routeadmin`、`health` | 已实现 |
-| 规则路由、意图分类 | `internal/routing`、`internal/route` | 规则路由已实现；带 `intent` 条件的规则当前被显式跳过（`internal/routing/rules.go` 注释“classifier route, which is not wired yet”），需补齐或列为差异 |
+| 规则路由、意图分类 | `internal/routing`、`internal/route`、`internal/classifier` | 规则路由与 `when.intent` 已实现（合并 `2fa5c5f`）；分类器按路由选项 `classifier`/`intent_engine` 调用 |
 | 会话粘性与会话摘要 | `internal/session`、`store/logs` | 已实现 |
 | 速率、并发、预算、套餐、余额 | `internal/limits`、`admit`、`flowgateway`、`plans`、`balance` | 已实现 |
 | 出站自适应限流 | `internal/admit`、`flowgateway` | 已实现（`out_rate_enabled`） |
@@ -114,7 +115,7 @@
 
 | 功能 | 现有开关/建议 | 对单管理员场景的建议 | 兼容边界 | 使用率 |
 |---|---|---|---|---|
-| 意图/外部分类器 | `laya_enabled`、`laya_*`、`decision_*`、`intent_engine` | 默认保留规则路由；不需要时关闭外部分类 | **当前 `intent` 条件规则不会命中**（分类器未接线）；补齐前不要依赖该条件，API 不变 | 待线上数据校准 |
+| 意图/外部分类器 | `laya_enabled`、`laya_*`、`decision_*`、`intent_engine` | 默认保留规则路由；不需要时关闭外部分类 | `when.intent` 已接线（`internal/classifier`），API 不变 | 待线上数据校准 |
 | 目录自动同步 | `catalog_sync_interval_ms`（默认 0 关闭） | 保持默认关闭或按需手动同步 | 手动同步端点保留 | 待线上数据校准 |
 | 套餐/余额轮询 | `plan_poll_interval_ms`、`balance_poll_interval_ms` | 无套餐/余额账户时把间隔调大或仅保留手动刷新 | 端点保留，不删 | 待线上数据校准 |
 | 备份 | `backup_enabled`（默认 false）、`backup_interval_h` | 单机可先关闭，保留手动备份端点 | 端点保留 | 待线上数据校准 |
@@ -178,7 +179,7 @@
 | P1-3 | provider health 未进入仪表盘 | `/api/health` 10 秒轮询，数据已在 `health.Service` 内存快照 | 需要单独页面才能看到上游异常 |
 | P1-4 | 告警不能实时推到看板 | 告警有渠道/规则/历史，但仪表盘无实时告警帧 | 异常发现依赖页面轮询或外部渠道 |
 | P1-5 | 实时路由页与仪表盘两套实时机制 | `/api/live/stream` 是 SSE + 事件；新看板若再建一套，维护成本高 | 需要约定复用/并存边界 |
-| P1-6 | 带 `intent` 条件的规则不生效 | `internal/routing/rules.go` 明确跳过 `when.intent`，等待分类器接线 | 使用意图路由的配置会静默不命中；需要补齐分类器或在文档/控制台明确提示 |
+| P1-6 | 带 `intent` 条件的规则不生效 | 已闭环：合并 `origin/intent-rules`（`2fa5c5f`），`internal/classifier` 接线 | 已解决；见“实施状态” |
 
 ---
 
