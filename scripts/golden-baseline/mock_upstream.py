@@ -76,8 +76,10 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Connection", "close")
             self.end_headers()
             texts = ["stream-ok"]
-            if "slow" in model:
-                texts = [f"part-{i} " for i in range(8)]
+            if "tokens3" in model:
+                texts = ["abcdefghijkl"]
+            elif "slow" in model:
+                texts = [f"part-{i} " for i in range(20)]
             for i, text in enumerate(texts):
                 chunk = {"id": "chatcmpl-mockstream0001",
                          "object": "chat.completion.chunk",

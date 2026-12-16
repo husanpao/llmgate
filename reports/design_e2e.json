@@ -1,0 +1,108 @@
+{
+  "base": "http://127.0.0.1:4121",
+  "checks": [
+    {
+      "name": "admin_6_kpi",
+      "pass": true,
+      "detail": "found=['请求速率', '延迟 P95', 'Token 吞吐', '错误率', '在途 / 并发', '成本 / 分钟']"
+    },
+    {
+      "name": "admin_4_ranges",
+      "pass": true,
+      "detail": "ranges=['实时 5 分钟', '1 小时', '24 小时', '7 天']"
+    },
+    {
+      "name": "admin_range_switch",
+      "pass": true,
+      "detail": "clicked=[True, True, True]"
+    },
+    {
+      "name": "admin_charts_update",
+      "pass": true,
+      "detail": "dashboard_canvas=12 changed=9"
+    },
+    {
+      "name": "admin_dark_mode",
+      "pass": true,
+      "detail": "menu=True dark=True"
+    },
+    {
+      "name": "top_models_vs_top_routes",
+      "pass": true,
+      "detail": "models=['qwen4-35b-a3b'] routes=['qwen4-35b-a3b'] duplicated=True"
+    },
+    {
+      "name": "live_widgets",
+      "pass": true,
+      "detail": "canvas=3 found=['在途请求', '最近完成', '事件与背压', '脱敏', '50ms']"
+    },
+    {
+      "name": "live_3_mini_charts",
+      "pass": true,
+      "detail": "canvas=3"
+    },
+    {
+      "name": "live_text_scrolling",
+      "pass": true,
+      "detail": "hashes=['c5171930', '12bee481', 'd5e362ed']"
+    },
+    {
+      "name": "live_pause_resume",
+      "pass": true,
+      "detail": "len_before=42->94 paused=0->0 clicked=True"
+    },
+    {
+      "name": "live_clear",
+      "pass": true,
+      "detail": "before=1467 after=1079"
+    },
+    {
+      "name": "live_redact_toggle",
+      "pass": true,
+      "detail": "before=脱敏：开 after=脱敏：关"
+    },
+    {
+      "name": "old_live_no_panic",
+      "pass": true,
+      "detail": "health=200 panic=False errs=[]"
+    },
+    {
+      "name": "no_horizontal_overflow",
+      "pass": true,
+      "detail": "overflow=True"
+    },
+    {
+      "name": "viewer_only_own_no_topology",
+      "pass": true,
+      "detail": "scope=user topology=False admin_hits=[]"
+    },
+    {
+      "name": "viewer_body_locked_ui",
+      "pass": true,
+      "detail": "locked_text=True"
+    },
+    {
+      "name": "viewer_session_scope",
+      "pass": true,
+      "detail": "frames=22 keys={'golden-tmp-design-viewer'}"
+    },
+    {
+      "name": "viewer_session_delta_text",
+      "pass": false,
+      "detail": "delta_frames_with_text=19 sample=['part-14 '] live_text_for_users_not_implemented=True"
+    },
+    {
+      "name": "viewer_no_topology",
+      "pass": true,
+      "detail": "topology=False"
+    },
+    {
+      "name": "ws_to_sse_fallback",
+      "pass": true,
+      "detail": "sse=True text_len=1298"
+    }
+  ],
+  "total": 20,
+  "pass": 19,
+  "fail": 1
+}
