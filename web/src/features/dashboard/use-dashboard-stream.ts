@@ -1,28 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { appendSample, mergeRecent, sampleFromCards } from './derive'
-import type {
-  AlertFrame, DashboardAlert, DashboardCards, DashboardFrame, DashboardMode, DashboardSample,
-  DataFrame, ProviderHealth, RecentRequest, TopModel, TopRoute,
-} from './types'
+import { applyDashboardFrame, createDashboardData } from './dashboard-state'
+import type { DashboardFrame, DashboardMode } from './types'
 
 export type {
-  DashboardCards, DashboardMode, DashboardSample, DashboardAlert, ProviderHealth, RecentRequest, TopModel, TopRoute,
-}
+  DashboardCards, DashboardMode, DashboardSample, DashboardAlert,
+  ChartPoint, ChartTotals, TopKey, TopStatus, SessionRow, DeltaEntry,
+} from './types'
 
-/** 实时仪表盘：WebSocket → SSE → 60 秒 overview 轮询；客户端把每秒帧折成图表样本。 */
+/**
+ * 实时仪表盘：WebSocket → SSE → 60 秒 overview 轮询。
+ * 数据帧（含 charts.series / type=session）由纯 reducer 合并，便于 mock WS 测试。
+ */
 export function useDashboardStream() {
   const [mode, setMode] = useState<DashboardMode>('connecting')
-  const [cards, setCards] = useState<DashboardCards | null>(null)
-  const [samples, setSamples] = useState<DashboardSample[]>([])
-  const [topRoutes, setTopRoutes] = useState<TopRoute[]>([])
-  const [topModels, setTopModels] = useState<TopModel[]>([])
-  const [recent, setRecent] = useState<RecentRequest[]>([])
-  const [health, setHealth] = useState<ProviderHealth[]>([])
-  const [alerts, setAlerts] = useState<DashboardAlert[]>([])
-  const [lastAt, setLastAt] = useState(0)
+  const [data, setData] = useState(createDashboardData)
   const [paused, setPaused] = useState(false)
+  const [sessionsPaused, setSessionsPaused] = useState(false)
 
-  const seq = useRef(0)
+  const dataRef = useRef(data)
   const retry = useRef(0)
   const ws = useRef<WebSocket | null>(null)
   const es = useRef<EventSource | null>(null)
@@ -30,6 +25,7 @@ export function useDashboardStream() {
   const transport = useRef<'ws' | 'sse'>('ws')
   const suppressClose = useRef(false)
   const pausedRef = useRef(false)
+  const sessionsPausedRef = useRef(false)
   const actions = useRef<{ connect: () => void; close: () => void }>({ connect: () => {}, close: () => {} })
   const resyncRef = useRef<() => void>(() => {})
 
@@ -47,51 +43,15 @@ export function useDashboardStream() {
       es.current = null
     }
 
-    const pushSample = (ts: number, data: DashboardCards) => {
-      setSamples((prev) => appendSample(prev, sampleFromCards(data, ts || Date.now())))
-    }
-
     const apply = (frame: DashboardFrame) => {
       retry.current = 0
-      setLastAt(frame.ts || Date.now())
-      if (frame.type === 'snapshot') {
-        const f = frame as DataFrame
-        seq.current = f.seq
-        if (f.cards) {
-          setCards(f.cards)
-          pushSample(f.ts, f.cards)
-        }
-        setTopRoutes(f.top_routes ?? [])
-        setTopModels(f.top_models ?? [])
-        setRecent((prev) => mergeRecent(prev, f.recent_requests ?? []))
-        setHealth(f.provider_health ?? [])
-        return
+      if (frame.type === 'session' && sessionsPausedRef.current) return
+      const result = applyDashboardFrame(dataRef.current, frame)
+      if (result.state !== dataRef.current) {
+        dataRef.current = result.state
+        setData(result.state)
       }
-      if (frame.type === 'delta') {
-        const f = frame as DataFrame
-        if (seq.current !== 0 && f.seq > seq.current + 1) {
-          // 序号跳变说明队列丢过帧：先按现有画面继续，再要一份快照对账。
-          seq.current = f.seq
-          resyncRef.current()
-        } else {
-          seq.current = f.seq
-        }
-        if (f.cards) {
-          setCards(f.cards)
-          pushSample(f.ts, f.cards)
-        }
-        if (f.top_routes) setTopRoutes(f.top_routes)
-        if (f.top_models) setTopModels(f.top_models)
-        if (f.recent_requests?.length) {
-          setRecent((prev) => mergeRecent(prev, f.recent_requests!))
-        }
-        if ((f.dropped ?? 0) > 0) resyncRef.current()
-        return
-      }
-      if (frame.type === 'alert') {
-        const a = frame as AlertFrame
-        setAlerts((prev) => [{ level: a.level, code: a.code, message: a.message, ts: a.ts }, ...prev].slice(0, 5))
-      }
+      if (result.resync) resyncRef.current()
     }
 
     const schedule = (fn: () => void) => {
@@ -149,7 +109,7 @@ export function useDashboardStream() {
           // 忽略坏帧
         }
       }
-      for (const name of ['snapshot', 'delta', 'alert', 'heartbeat']) {
+      for (const name of ['snapshot', 'delta', 'alert', 'heartbeat', 'session']) {
         source.addEventListener(name, onFrame as EventListener)
       }
       source.onerror = () => {
@@ -236,8 +196,25 @@ export function useDashboardStream() {
     resyncRef.current()
   }, [])
 
+  const pauseSessions = useCallback(() => {
+    sessionsPausedRef.current = true
+    setSessionsPaused(true)
+  }, [])
+
+  const resumeSessions = useCallback(() => {
+    sessionsPausedRef.current = false
+    setSessionsPaused(false)
+  }, [])
+
+  const clearDeltas = useCallback(() => {
+    const next = { ...dataRef.current, deltas: [] }
+    dataRef.current = next
+    setData(next)
+  }, [])
+
   return {
-    mode, cards, samples, topRoutes, topModels, recent, health, alerts, lastAt, paused,
-    pause, resume, reconnect, resync,
+    mode, paused, sessionsPaused,
+    ...data,
+    pause, resume, reconnect, resync, pauseSessions, resumeSessions, clearDeltas,
   }
 }

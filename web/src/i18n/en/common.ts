@@ -316,4 +316,23 @@ export default {
     'Waiting for your session deltas. The current fields only contain request-level summaries; user-level token/text deltas are not available yet.',
   '增量文本在前端再次脱敏，单条最多显示 280 字。':
     'Delta text is redacted again in the browser; each entry shows at most 280 characters.',
+  // dashboard-realtime schema
+  '最近 60 秒': 'Last 60 seconds',
+  '5 分钟 {n} 次请求': '{n} requests in 5 minutes',
+  '5 分钟窗口': '5-minute window',
+  '当前在途 · 5 分钟窗口': 'In flight now · 5-minute window',
+  '5 分钟 · 响应缓存': '5 minutes · response cache',
+  '全部 in-flight · 活跃流': 'All in-flight · active streams',
+  '响应缓存 · 缓存读 Token': 'Response cache · cache-read tokens',
+  '5 分钟聚合': '5-minute aggregate',
+  '实时会话明细': 'Live session detail',
+  '我的实时会话': 'My live sessions',
+  '会话建立后会在这里滚动显示可见文本增量。':
+    'Visible text deltas will scroll here once sessions start.',
+  '你的会话建立后会在这里滚动显示可见文本增量。':
+    'Your visible text deltas will scroll here once your sessions start.',
+  '已完成': 'Completed',
+  '已截断': 'Truncated',
+  '等待首 token': 'Waiting for first token',
+  '生成中': 'Generating',
 } satisfies Dict

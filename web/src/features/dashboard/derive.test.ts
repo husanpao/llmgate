@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { DashboardCards, RecentRequest } from './types'
+import type { ChartTotals, DashboardCards, RecentRequest } from './types'
 import {
-  appendSample, cacheHitRate, cacheHourly, mergeRecent, redactSnippet, sampleFromCards, shortId, statusSlices,
+  appendSample, cacheHitRate, cacheHourly, livePoints, mergeRecent, redactSnippet, sampleFromCards, shortId,
+  statusSlices, statusSlicesFromTop, totalsCacheRate,
 } from './derive'
 
 const cards: DashboardCards = {
@@ -57,6 +58,36 @@ describe('status slices', () => {
 
   it('ignores invalid aggregate entries', () => {
     expect(statusSlices([], { bad: 2 }).slices).toEqual([])
+  })
+
+  it('uses top_statuses as an exact 5-minute aggregate', () => {
+    const result = statusSlicesFromTop([{ status: 200, requests: 40, errors: 0 }, { status: 502, requests: 2, errors: 2 }])
+    expect(result.exact).toBe(true)
+    expect(result.total).toBe(42)
+    expect(result.slices).toEqual([{ name: '2xx', count: 40 }, { name: '5xx', count: 2 }])
+  })
+})
+
+describe('chart series', () => {
+  it('prefers charts.series over client samples', () => {
+    const series = [{
+      ts: 1000, requests: 3, tokens: 300, errors: 1, error_rate: 0.33, cost_usd: 0.01,
+      p50_ms: 100, p95_ms: 500, cache_hits: 1, cache_read_tokens: 50, concurrency: 4, streams: 2,
+    }]
+    const points = livePoints(series, [sampleFromCards(cards, 2000)])
+    expect(points).toHaveLength(1)
+    expect(points[0]).toMatchObject({ ts: 1000, requests: 3, p99: null, concurrency: 4, streams: 2 })
+  })
+
+  it('falls back to samples when charts are absent', () => {
+    const points = livePoints([], [sampleFromCards(cards, 2000)])
+    expect(points[0]).toMatchObject({ requests: 12, tokens: 4200, p99: 2400, concurrency: 3 })
+  })
+
+  it('prefers totals cache hit rate over cards', () => {
+    expect(totalsCacheRate(null, { ...cards, cache_hit_rate: 0.2 })).toBe(0.2)
+    expect(totalsCacheRate({ cache_hit_rate: 0.4 } as ChartTotals, { ...cards, cache_hit_rate: 0.2 })).toBe(0.4)
+    expect(totalsCacheRate(null, cards)).toBeNull()
   })
 })
 

@@ -3,11 +3,72 @@
 
 import type { UsageRow } from '@/lib/api'
 import type {
-  DashboardCards, DashboardSample, RecentRequest, StatusClass, StatusSlice,
+  ChartPoint, ChartTotals, DashboardCards, DashboardSample, LivePoint, RecentRequest, StatusClass, StatusSlice, TopStatus,
 } from './types'
 
 export const MAX_SAMPLES = 180
 export const MAX_RECENT = 200
+export const MAX_CHART_POINTS = 61
+
+/** charts.series[] → 图表统一坐标点 */
+export function pointFromChart(p: ChartPoint): LivePoint {
+  return {
+    ts: p.ts,
+    requests: p.requests,
+    tokens: p.tokens,
+    errors: p.errors,
+    errorRate: p.error_rate,
+    cost: p.cost_usd,
+    p50: p.p50_ms,
+    p95: p.p95_ms,
+    p99: null,
+    cacheHits: p.cache_hits,
+    cacheRead: p.cache_read_tokens,
+    concurrency: p.concurrency,
+    streams: p.streams,
+  }
+}
+
+/** 旧后端按秒累积的样本 → 图表统一坐标点 */
+export function pointFromSample(s: DashboardSample): LivePoint {
+  return {
+    ts: s.ts,
+    requests: s.qps,
+    tokens: s.tokens,
+    errors: Math.round(s.errorRate * s.qps),
+    errorRate: s.errorRate,
+    cost: s.cost,
+    p50: s.p50,
+    p95: s.p95,
+    p99: s.p99,
+    cacheHits: 0,
+    cacheRead: 0,
+    concurrency: s.inflight ?? s.streams,
+    streams: s.streams,
+  }
+}
+
+/** 图表点优先用 charts.series，缺失时回退旧样本。 */
+export function livePoints(series: ChartPoint[], samples: DashboardSample[]): LivePoint[] {
+  return series.length > 0 ? series.map(pointFromChart) : samples.map(pointFromSample)
+}
+
+/** 按 ts 合并 charts.series；snapshot 直接替换，delta 覆盖同秒并保留最近 61 点。 */
+export function mergeChartSeries(prev: ChartPoint[], incoming: ChartPoint[], replace: boolean): ChartPoint[] {
+  if (incoming.length === 0) return prev
+  const map = new Map<number, ChartPoint>()
+  if (!replace) for (const p of prev) map.set(p.ts, p)
+  for (const p of incoming) map.set(p.ts, p)
+  const out = [...map.values()].sort((a, b) => a.ts - b.ts)
+  return out.length > MAX_CHART_POINTS ? out.slice(out.length - MAX_CHART_POINTS) : out
+}
+
+/** charts.totals 的响应缓存命中率；缺失时回退旧 cards 字段。 */
+export function totalsCacheRate(totals: ChartTotals | null, cards: DashboardCards | null): number | null {
+  if (totals) return totals.cache_hit_rate
+  if (cards?.cache_hit_rate != null) return cards.cache_hit_rate
+  return null
+}
 
 export function sampleFromCards(cards: DashboardCards, ts: number): DashboardSample {
   return {
@@ -42,6 +103,16 @@ export function mergeRecent(prev: RecentRequest[], incoming: RecentRequest[], ma
   const fresh = incoming.filter((r) => !seen.has(r.id))
   if (fresh.length === 0) return prev
   return [...fresh, ...prev].slice(0, max)
+}
+
+/** top_statuses[]（5 分钟聚合）→ 状态码分布。 */
+export function statusSlicesFromTop(rows: TopStatus[]): { slices: StatusSlice[]; exact: boolean; total: number } {
+  const aggregate: Record<string, number> = {}
+  for (const row of rows) {
+    if (!Number.isFinite(row.status) || !Number.isFinite(row.requests) || row.requests <= 0) continue
+    aggregate[String(row.status)] = row.requests
+  }
+  return statusSlices([], aggregate)
 }
 
 export function statusClass(code: number): StatusClass {

@@ -16,12 +16,12 @@ import { ErrorAlert } from '@/components/query-state'
 import { useDashboardStream, type DashboardMode } from './use-dashboard-stream'
 import { KpiCard } from './kpi'
 import {
-  ChartPlaceholder, CostChart, ErrorRateChart, LatencyChart, StatusChart, StreamsChart,
-  ThroughputChart, TopModelsChart, TopRoutesChart,
+  CacheLiveChart, ChartPlaceholder, CostChart, ErrorRateChart, LatencyChart, StatusChart, StreamsChart,
+  ThroughputChart, TopKeysChart, TopModelsChart, TopRoutesChart,
 } from './live-charts'
 import { RealtimePanel } from './realtime-panel'
 import { CacheChart, ConfigStats, DailyChart, HistorySummary, HourlyChart, Onboarding, Quotas } from './overview'
-import { cacheHitRate, statusSlices } from './derive'
+import { cacheHitRate, livePoints, statusSlices, statusSlicesFromTop, totalsCacheRate } from './derive'
 
 const MODE_LABEL: Record<DashboardMode, string> = {
   connecting: tk('连接中'),
@@ -39,16 +39,20 @@ export function Dashboard() {
   const stream = useDashboardStream()
   const data = overview.data
   const cards = stream.cards
+  const totals = stream.chartTotals
   const usage = data?.usage_24h
 
   const status = useMemo(
-    () => statusSlices(stream.recent, cards?.status_codes),
-    [stream.recent, cards?.status_codes],
+    () => stream.topStatuses.length > 0
+      ? statusSlicesFromTop(stream.topStatuses)
+      : statusSlices(stream.recent, cards?.status_codes),
+    [stream.topStatuses, stream.recent, cards?.status_codes],
   )
+  const points = useMemo(() => livePoints(stream.chartSeries, stream.samples), [stream.chartSeries, stream.samples])
   const hit24 = cacheHitRate(usage)
-  const hitNow = cards?.cache_hit_rate ?? null
-  const tokensSplit = cards?.tokens_in_per_s != null && cards?.tokens_out_per_s != null
-  const hasRealtime = stream.samples.length >= 2
+  const hitNow = totalsCacheRate(totals, cards)
+  const tokensSplit = totals != null || (cards?.tokens_in_per_s != null && cards?.tokens_out_per_s != null)
+  const hasRealtime = points.length >= 2
 
   return (
     <>
@@ -70,50 +74,61 @@ export function Dashboard() {
 
       {/* 实时 KPI：与下方图表共用每秒样本 */}
       <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-7'>
-        <KpiCard label={t('请求量')} value={cards ? cards.qps.toFixed(1) : '—'} sub={t('最近 1 秒')}
-          series={stream.samples.map((s) => s.qps)} color='var(--chart-1)' loading={!cards} />
+        <KpiCard label={t('请求量')} value={cards ? cards.qps.toFixed(1) : '—'}
+          sub={totals ? t('5 分钟 {n} 次请求', { n: fmtInt(totals.requests) }) : t('最近 1 秒')}
+          series={points.map((p) => p.requests)} color='var(--chart-1)' loading={!cards} />
         <KpiCard label='Token/s' value={fmtTokens(cards?.tokens_per_s)} loading={!cards}
-          sub={tokensSplit
-            ? t('输入 {input} · 输出 {output}', { input: fmtTokens(cards?.tokens_in_per_s), output: fmtTokens(cards?.tokens_out_per_s) })
-            : t('输入 + 输出')}
-          series={stream.samples.map((s) => s.tokens)} color='var(--chart-2)' />
-        <KpiCard label={t('延迟 P95')} value={fmtMs(cards?.p95_ms)} loading={!cards}
-          sub={cards ? `P50 ${fmtMs(cards.p50_ms)} · P99 ${fmtMs(cards.p99_ms)}` : undefined}
-          series={stream.samples.map((s) => s.p95)} color='var(--chart-4)' />
-        <KpiCard label={t('错误率')} value={cards ? `${(cards.error_rate * 100).toFixed(2)}%` : '—'} loading={!cards}
-          sub={t('状态码 ≥ 400')} series={stream.samples.map((s) => s.errorRate * 100)} color='var(--destructive)' />
+          sub={totals
+            ? t('输入 {input} · 输出 {output}', { input: fmtTokens(totals.input_tokens), output: fmtTokens(totals.output_tokens) })
+            : tokensSplit
+              ? t('输入 {input} · 输出 {output}', { input: fmtTokens(cards?.tokens_in_per_s), output: fmtTokens(cards?.tokens_out_per_s) })
+              : t('输入 + 输出')}
+          series={points.map((p) => p.tokens)} color='var(--chart-2)' />
+        <KpiCard label={t('延迟 P95')} value={fmtMs(totals?.p95_ms ?? cards?.p95_ms)} loading={!cards && !totals}
+          sub={totals
+            ? `P50 ${fmtMs(totals.p50_ms)} · P99 ${fmtMs(totals.p99_ms)}`
+            : cards ? `P50 ${fmtMs(cards.p50_ms)} · P99 ${fmtMs(cards.p99_ms)}` : undefined}
+          series={points.map((p) => p.p95)} color='var(--chart-4)' />
+        <KpiCard label={t('错误率')} value={totals ? `${(totals.error_rate * 100).toFixed(2)}%` : cards ? `${(cards.error_rate * 100).toFixed(2)}%` : '—'}
+          loading={!cards && !totals}
+          sub={totals ? t('5 分钟窗口') : t('状态码 ≥ 400')}
+          series={points.map((p) => p.errorRate * 100)} color='var(--destructive)' />
         <KpiCard label={t('费用/分钟')} value={fmtCost(cards?.cost_usd_per_min)} loading={!cards}
-          sub={t('最近 1 分钟')} series={stream.samples.map((s) => s.cost)} color='var(--chart-5)' />
-        <KpiCard label={t('并发')} value={fmtInt(cards?.inflight ?? cards?.active_streams)} loading={!cards}
-          sub={cards?.inflight != null ? t('全部 in-flight') : t('活跃流 · 正在流式输出')}
-          series={stream.samples.map((s) => s.streams)} color='var(--chart-3)' />
+          sub={t('最近 1 分钟')} series={points.map((p) => p.cost)} color='var(--chart-5)' />
+        <KpiCard label={t('并发')} value={fmtInt(totals?.inflight ?? cards?.inflight ?? cards?.active_streams)} loading={!cards && !totals}
+          sub={totals ? t('当前在途 · 5 分钟窗口') : cards?.inflight != null ? t('全部 in-flight') : t('活跃流 · 正在流式输出')}
+          series={points.map((p) => p.concurrency)} color='var(--chart-3)' />
         <KpiCard label={t('缓存命中')} value={hitNow !== null ? `${Math.round(hitNow * 100)}%` : hit24 !== null ? `${Math.round(hit24 * 100)}%` : '—'}
-          sub={hitNow !== null ? t('最近 1 秒') : t('最近 24 小时')}
-          series={stream.samples.map((s) => (s.cacheHit ?? 0) * 100)} color='var(--success)' loading={!cards && !usage} />
+          sub={hitNow !== null ? (totals ? t('5 分钟 · 响应缓存') : t('最近 1 秒')) : t('最近 24 小时')}
+          series={points.map((p) => (p.requests > 0 ? (p.cacheHits / p.requests) * 100 : 0))}
+          color='var(--success)' loading={!cards && !usage} />
       </div>
 
       <div className='mt-4 grid min-w-0 gap-4 xl:grid-cols-2'>
-        <ChartCard title={t('流量')} note={t('最近 3 分钟')} className='xl:col-span-2'>
-          {hasRealtime ? <ThroughputChart samples={stream.samples} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+        <ChartCard title={t('流量')} note={t('最近 60 秒')} className='xl:col-span-2'>
+          {hasRealtime ? <ThroughputChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
         </ChartCard>
         <ChartCard title={t('延迟分位')} note={t('5 分钟窗口分位')}>
-          {hasRealtime ? <LatencyChart samples={stream.samples} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+          {hasRealtime ? <LatencyChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
         </ChartCard>
         <ChartCard title={t('错误率趋势')} note={t('状态码 ≥ 400')}>
-          {hasRealtime ? <ErrorRateChart samples={stream.samples} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+          {hasRealtime ? <ErrorRateChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
         </ChartCard>
         <ChartCard title={t('成本趋势')} note={t('最近 1 分钟')}>
-          {hasRealtime ? <CostChart samples={stream.samples} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+          {hasRealtime ? <CostChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
         </ChartCard>
-        <ChartCard title={t('并发')} note={cards?.inflight != null ? t('全部 in-flight') : t('活跃流 · 仅流式')}>
-          {hasRealtime ? <StreamsChart samples={stream.samples} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+        <ChartCard title={t('并发')} note={t('全部 in-flight · 活跃流')}>
+          {hasRealtime ? <StreamsChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+        </ChartCard>
+        <ChartCard title={t('缓存命中率')} note={t('响应缓存 · 缓存读 Token')}>
+          {hasRealtime ? <CacheLiveChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
         </ChartCard>
       </div>
 
-      <RealtimePanel isAdmin={isAdmin} recent={stream.recent} />
+      <RealtimePanel isAdmin={isAdmin} stream={stream} />
 
-      <div className='mt-4 grid min-w-0 gap-4 lg:grid-cols-2 xl:grid-cols-3'>
-        <ChartCard title={t('状态码分布')} note={status.exact ? t('窗口聚合') : t('最近 {n} 条请求近似', { n: status.total })}>
+      <div className='mt-4 grid min-w-0 gap-4 lg:grid-cols-2 2xl:grid-cols-4'>
+        <ChartCard title={t('状态码分布')} note={status.exact ? t('5 分钟聚合') : t('最近 {n} 条请求近似', { n: status.total })}>
           {status.slices.length === 0 ? <ChartPlaceholder message={t('窗口内没有请求')} /> : <StatusChart slices={status.slices} total={status.total} />}
         </ChartCard>
         <ChartCard title={t('Top 路由')} note={t('最近 5 分钟')}>
@@ -121,6 +136,9 @@ export function Dashboard() {
         </ChartCard>
         <ChartCard title={t('Top 模型')} note={t('最近 5 分钟')}>
           {stream.topModels.length === 0 ? <ChartPlaceholder message={t('窗口内没有请求')} /> : <TopModelsChart rows={stream.topModels} />}
+        </ChartCard>
+        <ChartCard title='Top Key' note={t('最近 5 分钟')}>
+          {stream.topKeys.length === 0 ? <ChartPlaceholder message={t('窗口内没有请求')} /> : <TopKeysChart rows={stream.topKeys} />}
         </ChartCard>
       </div>
 

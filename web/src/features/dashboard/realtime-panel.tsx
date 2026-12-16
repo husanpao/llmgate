@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eraser, Pause, Play, Radio, RefreshCw } from 'lucide-react'
-import { fmtCost, fmtInt, fmtMs } from '@/lib/format'
+import { fmtInt, fmtMs } from '@/lib/format'
 import { locale, t, tk } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -10,7 +10,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Empty } from '@/components/query-state'
 import { shortId } from './derive'
 import { useLiveSessions } from './use-live-sessions'
-import type { RecentRequest, RealtimeTransport } from './types'
+import type { useDashboardStream } from './use-dashboard-stream'
+import type { DashboardMode, LiveActiveRequest, RealtimeTransport, SessionRow } from './types'
+
+const DASH_MODE_LABEL: Record<DashboardMode, string> = {
+  connecting: tk('连接中'),
+  ws: tk('WebSocket 实时'),
+  sse: tk('SSE 实时'),
+  poll: tk('60 秒轮询'),
+  paused: tk('已暂停'),
+}
 
 const TRANSPORT_LABEL: Record<RealtimeTransport, string> = {
   connecting: tk('连接中'),
@@ -22,152 +31,166 @@ const TRANSPORT_LABEL: Record<RealtimeTransport, string> = {
 
 const clock = (ts: number) => new Date(ts).toLocaleTimeString(locale(), { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
-/** 实时会话面板：in-flight 列表 + token/文本增量滚动。管理员看全量，普通用户只看自己的请求。 */
-export function RealtimePanel({ isAdmin, recent }: { isAdmin: boolean; recent: RecentRequest[] }) {
-  const live = useLiveSessions(isAdmin)
+/** 实时会话面板：优先消费 dashboard 的 type=session；旧后端回退 /api/live/stream。 */
+export function RealtimePanel({ isAdmin, stream }: {
+  isAdmin: boolean
+  stream: ReturnType<typeof useDashboardStream>
+}) {
+  // 新 schema 自带 charts 字段；旧后端没有 charts，管理员才需要旧版 live SSE 回退。
+  const fallbackEnabled = isAdmin && !stream.hasChartSchema
+  const fallback = useLiveSessions(fallbackEnabled)
   const [now, setNow] = useState(() => Date.now())
   const logRef = useRef<HTMLDivElement>(null)
-  const paused = isAdmin && live.paused
+  const paused = stream.sessionsPaused
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
 
-  useEffect(() => {
-    if (paused || live.deltas.length === 0) return
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight })
-  }, [live.deltas.length, paused])
+  const rows = useMemo(() => {
+    const primary = Object.values(stream.sessions)
+    const source = primary.length > 0 || stream.hasChartSchema
+      ? primary
+      : fallback.active.map(toSessionRow)
+    return source.sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1
+      return b.startedAt - a.startedAt
+    })
+  }, [stream.sessions, stream.hasChartSchema, fallback.active])
 
-  const streams = live.active.filter((a) => a.stream).length
-  const deltaCount = live.deltas.length
+  const deltas = stream.deltas.length > 0 ? stream.deltas : fallback.deltas
+  const dropped = Math.max(stream.sessionDropped, fallback.dropped)
+  const activeCount = rows.filter((r) => !r.done).length
+  const streamingCount = rows.filter((r) => !r.done && r.stream).length
+
+  useEffect(() => {
+    if (paused || deltas.length === 0) return
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight })
+  }, [deltas.length, paused])
+
+  const togglePause = () => {
+    if (paused) {
+      stream.resumeSessions()
+      if (fallbackEnabled) fallback.resume()
+    } else {
+      stream.pauseSessions()
+      if (fallbackEnabled) fallback.pause()
+    }
+  }
+
+  const clear = () => {
+    stream.clearDeltas()
+    fallback.clear()
+  }
+
+  const reconnect = () => {
+    stream.reconnect()
+    if (fallbackEnabled) fallback.reconnect()
+  }
+
+  const transportLabel = paused
+    ? t('已暂停')
+    : fallbackEnabled
+      ? t(TRANSPORT_LABEL[fallback.transport])
+      : t(DASH_MODE_LABEL[stream.mode])
 
   return (
     <Card className='mt-4 min-w-0 gap-0 overflow-hidden py-0'>
       <div className='flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-5 py-3'>
         <div className='flex items-center gap-2'>
-          <Radio className={cn('size-4', isAdmin && live.transport === 'sse' ? 'text-success' : 'text-muted-foreground')} />
+          <Radio className={cn('size-4', !paused && activeCount > 0 ? 'text-success' : 'text-muted-foreground')} />
           <span className='font-semibold'>{t('实时会话')}</span>
-          <Badge variant={isAdmin && live.transport === 'sse' ? 'success' : 'muted'}>
-            {isAdmin ? t(TRANSPORT_LABEL[live.transport]) : t('仅显示你的请求')}
-          </Badge>
+          <Badge variant={paused ? 'warning' : activeCount > 0 ? 'success' : 'muted'}>{transportLabel}</Badge>
+          {!isAdmin && <Badge variant='muted'>{t('仅显示你的请求')}</Badge>}
         </div>
-        {isAdmin && (
-          <span className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground'>
-            <span>{t('{n} 个进行中', { n: live.active.length })}</span>
-            <span>{t('{n} 个流式', { n: streams })}</span>
-            <span>{t('{n} 条增量', { n: deltaCount })}</span>
-            {live.dropped > 0 && <span className='text-warning'>{t('丢弃 {n}', { n: live.dropped })}</span>}
-          </span>
-        )}
+        <span className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground'>
+          <span>{t('{n} 个进行中', { n: activeCount })}</span>
+          <span>{t('{n} 个流式', { n: streamingCount })}</span>
+          <span>{t('{n} 条增量', { n: deltas.length })}</span>
+          {dropped > 0 && <span className='text-warning'>{t('丢弃 {n}', { n: dropped })}</span>}
+        </span>
         <div className='ms-auto flex items-center gap-1'>
-          {isAdmin && (
-            <>
-              <Button variant='ghost' size='sm' onClick={live.paused ? live.resume : live.pause}>
-                {live.paused ? <Play /> : <Pause />} {live.paused ? t('继续') : t('暂停')}
-              </Button>
-              <Button variant='ghost' size='sm' onClick={live.clear}><Eraser /> {t('清屏')}</Button>
-              <Button variant='ghost' size='sm' onClick={live.reconnect}><RefreshCw /> {t('重连')}</Button>
-            </>
-          )}
+          <Button variant='ghost' size='sm' onClick={togglePause}>
+            {paused ? <Play /> : <Pause />} {paused ? t('继续') : t('暂停')}
+          </Button>
+          <Button variant='ghost' size='sm' onClick={clear}><Eraser /> {t('清屏')}</Button>
+          <Button variant='ghost' size='sm' onClick={reconnect}><RefreshCw /> {t('重连')}</Button>
         </div>
       </div>
 
       <div className='grid min-w-0 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:divide-x'>
         <div className='min-w-0 p-4'>
           <div className='mb-2 flex items-center justify-between gap-2'>
-            <h3 className='text-sm font-semibold'>{isAdmin ? t('进行中的请求') : t('我的最近请求')}</h3>
-            <span className='text-xs text-muted-foreground'>
-              {isAdmin ? t('按开始时间') : t('来自实时仪表盘，仅你的请求')}
-            </span>
+            <h3 className='text-sm font-semibold'>{isAdmin ? t('实时会话明细') : t('我的实时会话')}</h3>
+            <span className='text-xs text-muted-foreground'>{t('按开始时间')}</span>
           </div>
-          {isAdmin ? (
-            live.active.length === 0 ? <Empty>{t('暂无进行中的请求')}</Empty> : (
-              <Table>
-                <TableHeader>
-                  <TableRow className='[&>th]:h-9 [&>th]:text-xs [&>th]:whitespace-nowrap [&>th]:text-muted-foreground'>
-                    <TableHead className='ps-2'>{t('开始')}</TableHead>
-                    <TableHead>{t('请求')}</TableHead>
-                    <TableHead>{t('路由 / 模型')}</TableHead>
-                    <TableHead>{t('上游')}</TableHead>
-                    <TableHead className='pe-2 text-end'>{t('状态')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {live.active.map((a) => (
-                    <TableRow key={a.request_id}>
-                      <TableCell className='ps-2 whitespace-nowrap text-xs text-muted-foreground'>{fmtMs(Math.max(0, now - a.started_at))}</TableCell>
-                      <TableCell className='font-mono text-xs' title={a.request_id}>{shortId(a.request_id)}</TableCell>
-                      <TableCell className='max-w-52'>
-                        <div className='truncate font-mono text-[13px]'>{a.route || '—'}</div>
-                        <div className='truncate text-xs text-muted-foreground'>{a.model ?? ''}</div>
-                      </TableCell>
-                      <TableCell className='max-w-48'>
-                        <div className='truncate text-xs'>{a.credential_name ?? a.credential ?? '—'}</div>
-                        <div className='truncate font-mono text-xs text-muted-foreground'>{a.upstream_model ?? ''}</div>
-                      </TableCell>
-                      <TableCell className='pe-2 text-end whitespace-nowrap'>
-                        <Badge variant={a.state === 'attempting' ? 'info' : 'warning'}>
-                          {a.state === 'attempting' ? t('请求中') : t('等待')}
-                        </Badge>
-                        {a.stream && <Badge variant='muted' className='ms-1'>{t('流')}</Badge>}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )
+          {rows.length === 0 ? (
+            <Empty>{isAdmin ? t('暂无进行中的请求') : t('还没有你的请求')}</Empty>
           ) : (
-            recent.length === 0 ? <Empty>{t('还没有你的请求')}</Empty> : (
-              <Table>
-                <TableHeader>
-                  <TableRow className='[&>th]:h-9 [&>th]:text-xs [&>th]:whitespace-nowrap [&>th]:text-muted-foreground'>
-                    <TableHead className='ps-2'>{t('时间')}</TableHead>
-                    <TableHead>{t('路由 / 模型')}</TableHead>
-                    <TableHead className='text-end'>{t('状态')}</TableHead>
-                    <TableHead className='text-end'>{t('耗时')}</TableHead>
-                    <TableHead className='pe-2 text-end'>{t('费用')}</TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow className='[&>th]:h-9 [&>th]:text-xs [&>th]:whitespace-nowrap [&>th]:text-muted-foreground'>
+                  <TableHead className='ps-2'>{t('请求')}</TableHead>
+                  <TableHead>{t('路由 / 模型')}</TableHead>
+                  <TableHead>Key</TableHead>
+                  <TableHead>{t('状态')}</TableHead>
+                  <TableHead className='text-end'>TTFT</TableHead>
+                  <TableHead className='pe-2 text-end'>Token</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((row) => (
+                  <TableRow key={row.requestId}>
+                    <TableCell className='ps-2 whitespace-nowrap'>
+                      <div className='font-mono text-xs' title={row.requestId}>{shortId(row.requestId)}</div>
+                      <div className='text-[11px] text-muted-foreground'>{clock(row.startedAt)}</div>
+                    </TableCell>
+                    <TableCell className='max-w-52'>
+                      <div className='truncate font-mono text-[13px]'>{row.route || '—'}</div>
+                      <div className='truncate text-xs text-muted-foreground'>{row.model}</div>
+                    </TableCell>
+                    <TableCell className='max-w-36 truncate text-xs' title={row.key}>{row.key || '—'}</TableCell>
+                    <TableCell className='whitespace-nowrap'>
+                      <SessionState row={row} now={now} />
+                      {row.truncated && <Badge variant='muted' className='ms-1'>{t('已截断')}</Badge>}
+                    </TableCell>
+                    <TableCell className='text-end whitespace-nowrap text-xs text-muted-foreground'>
+                      {row.ttftMs > 0 ? fmtMs(row.ttftMs) : '—'}
+                    </TableCell>
+                    <TableCell className='pe-2 text-end whitespace-nowrap text-xs'>
+                      <div>{fmtInt(row.tokens)}</div>
+                      {row.done && (row.inputTokens > 0 || row.outputTokens > 0) && (
+                        <div className='text-[11px] text-muted-foreground'>
+                          {fmtInt(row.inputTokens)} / {fmtInt(row.outputTokens)}
+                        </div>
+                      )}
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recent.slice(0, 20).map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell className='ps-2 whitespace-nowrap text-xs text-muted-foreground'>{clock(r.ts)}</TableCell>
-                      <TableCell className='max-w-56'>
-                        <div className='truncate font-mono text-[13px]'>{r.route}</div>
-                        <div className='truncate text-xs text-muted-foreground'>{r.model}</div>
-                      </TableCell>
-                      <TableCell className='text-end'>
-                        <Badge variant={r.status >= 500 ? 'danger' : r.status >= 400 ? 'warning' : 'success'}>{r.status}</Badge>
-                      </TableCell>
-                      <TableCell className='text-end whitespace-nowrap text-xs text-muted-foreground'>{fmtMs(r.duration_ms)}</TableCell>
-                      <TableCell className='pe-2 text-end whitespace-nowrap text-xs text-muted-foreground'>{fmtCost(r.cost_usd)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )
+                ))}
+              </TableBody>
+            </Table>
           )}
         </div>
 
         <div className='min-w-0 border-t p-4 xl:border-t-0'>
           <div className='mb-2 flex items-center justify-between gap-2'>
             <h3 className='text-sm font-semibold'>{t('Token / 文本增量')}</h3>
-            {live.deltas.some((d) => d.redacted) && <Badge variant='muted'>{t('已脱敏')}</Badge>}
+            {deltas.some((d) => d.redacted) && <Badge variant='muted'>{t('已脱敏')}</Badge>}
           </div>
-          <div ref={logRef} className='h-56 overflow-y-auto rounded-lg border bg-secondary/25 p-3'>
-            {live.deltas.length === 0 ? (
+          <div ref={logRef} className='h-60 overflow-y-auto rounded-lg border bg-secondary/25 p-3'>
+            {deltas.length === 0 ? (
               <div className='flex h-full flex-col items-center justify-center text-center'>
                 <div className='text-sm font-medium'>{t('等待增量事件')}</div>
                 <p className='mt-1 max-w-72 text-xs text-muted-foreground'>
                   {isAdmin
-                    ? t('当前实时通道只推送请求状态；per-session token/文本增量字段就绪后会自动出现在这里。')
-                    : t('等待你的会话增量事件。当前字段只包含请求级汇总，尚无用户级 token/文本增量。')}
+                    ? t('会话建立后会在这里滚动显示可见文本增量。')
+                    : t('你的会话建立后会在这里滚动显示可见文本增量。')}
                 </p>
               </div>
             ) : (
               <div className='grid gap-1.5 font-mono text-[11px] leading-relaxed'>
-                {live.deltas.map((d) => (
+                {deltas.map((d) => (
                   <div key={d.key} className='flex gap-2'>
                     <span className='shrink-0 text-muted-foreground'>{clock(d.ts)}</span>
                     <span className='shrink-0 text-muted-foreground'>{d.requestId ? shortId(d.requestId) : '—'}</span>
@@ -188,4 +211,49 @@ export function RealtimePanel({ isAdmin, recent }: { isAdmin: boolean; recent: R
       </div>
     </Card>
   )
+}
+
+function SessionState({ row, now }: { row: SessionRow; now: number }) {
+  if (row.done) {
+    return (
+      <>
+        <Badge variant={row.status >= 500 ? 'danger' : row.status >= 400 ? 'warning' : 'success'}>
+          {row.status > 0 ? row.status : t('已完成')}
+        </Badge>
+        <span className='ms-1.5 text-[11px] text-muted-foreground'>{fmtMs(row.elapsedMs)}</span>
+      </>
+    )
+  }
+  if (!row.hasFirstToken) {
+    return <Badge variant='warning'>{t('等待首 token')}</Badge>
+  }
+  return (
+    <>
+      <Badge variant='info'>{row.stream ? t('生成中') : t('请求中')}</Badge>
+      <span className='ms-1.5 text-[11px] text-muted-foreground'>{fmtMs(Math.max(row.elapsedMs, now - row.startedAt))}</span>
+    </>
+  )
+}
+
+function toSessionRow(a: LiveActiveRequest): SessionRow {
+  return {
+    requestId: a.request_id,
+    model: a.model ?? '',
+    route: a.route ?? '',
+    key: a.key_name ?? a.key_id ?? '',
+    status: 0,
+    stream: a.stream === true,
+    ttftMs: 0,
+    tokens: 0,
+    inputTokens: 0,
+    outputTokens: 0,
+    elapsedMs: Math.max(0, Date.now() - a.started_at),
+    costUsd: 0,
+    startedAt: a.started_at,
+    updatedAt: Date.now(),
+    text: '',
+    truncated: false,
+    done: false,
+    hasFirstToken: false,
+  }
 }
