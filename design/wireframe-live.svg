@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <style>
+    .bg { fill: #f6f6f8; }
+    .card { fill: #fff; stroke: #c9c9d2; stroke-width: 1.2; }
+    .t { fill: #1c1c21; font-size: 13px; }
+    .s { fill: #6b6b75; font-size: 11px; }
+    .num { fill: #4f46e5; font-size: 11px; font-weight: 700; }
+    .line { stroke: #d6d6de; stroke-width: 1; }
+    .rowline { stroke: #ececf1; stroke-width: 1; }
+    .bar { fill: #dfe1ff; }
+    .chart { fill: none; stroke: #4f46e5; stroke-width: 1.6; }
+  </style>
+  <rect class="bg" width="1600" height="1080"/>
+  <rect x="0" y="0" width="200" height="1080" fill="#f0f0f4"/>
+  <line x1="200" y1="0" x2="200" y2="1080" class="line"/>
+  <circle cx="30" cy="30" r="10" fill="#4f46e5"/><text x="48" y="34" class="t" font-weight="700">LiteGate</text>
+  <text x="20" y="74" class="s">概览</text>
+  <text x="26" y="104" class="t">仪表盘</text>
+  <rect x="12" y="116" width="176" height="28" rx="6" fill="#e6e6ff"/><text x="26" y="134" class="t" fill="#4f46e5">实时会话</text>
+  <text x="26" y="164" class="t">路由视图</text>
+  <text x="20" y="200" class="s">网关配置 / 数据 / 系统</text>
+  <rect x="0" y="0" width="1600" height="52" fill="#fbfbfd"/><line x1="200" y1="52" x2="1600" y2="52" class="line"/>
+  <rect x="220" y="12" width="250" height="28" rx="6" fill="#fff" stroke="#d6d6de"/><text x="234" y="30" class="s">搜索页面…</text>
+
+  <text x="224" y="92" font-size="20" font-weight="700" fill="#1c1c21">实时会话</text>
+  <text x="224" y="114" class="s">● WebSocket 已连接 · 事件流  ·  最后事件 0.2s 前  ·  管理员 · 全部用户  ·  心跳 15s</text>
+  <rect x="1010" y="78" width="120" height="30" rx="7" fill="#fff" stroke="#d6d6de"/><text x="1024" y="97" class="s">全部路由 ▾</text>
+  <rect x="1140" y="78" width="110" height="30" rx="7" fill="#fff" stroke="#d6d6de"/><text x="1154" y="97" class="s">全部 Key ▾</text>
+  <rect x="1260" y="78" width="80" height="30" rx="7" fill="#fff" stroke="#d6d6de"/><text x="1274" y="97" class="s">Ⅱ 暂停</text>
+  <rect x="1350" y="78" width="66" height="30" rx="7" fill="#fff" stroke="#d6d6de"/><text x="1364" y="97" class="s">清屏</text>
+
+  <!-- KPI -->
+  <rect x="224" y="132" width="1352" height="84" rx="12" class="card"/>
+  <line x1="449" y1="132" x2="449" y2="216" class="line"/><line x1="674" y1="132" x2="674" y2="216" class="line"/><line x1="899" y1="132" x2="899" y2="216" class="line"/><line x1="1124" y1="132" x2="1124" y2="216" class="line"/><line x1="1349" y1="132" x2="1349" y2="216" class="line"/>
+  <text x="238" y="152" class="s">在途请求</text><text x="238" y="182" class="t" font-size="23" font-weight="700">9</text>
+  <text x="463" y="152" class="s">流式输出中</text><text x="463" y="182" class="t" font-size="23" font-weight="700">9</text>
+  <text x="688" y="152" class="s">首 token P95</text><text x="688" y="182" class="t" font-size="23" font-weight="700">1.36s</text>
+  <text x="913" y="152" class="s">输出速率</text><text x="913" y="182" class="t" font-size="23" font-weight="700">244 tok/s</text>
+  <text x="1138" y="152" class="s">事件速率</text><text x="1138" y="182" class="t" font-size="23" font-weight="700">65/s</text>
+  <text x="1363" y="152" class="s">丢弃 / 积压</text><text x="1363" y="182" class="t" font-size="23" font-weight="700">0 / 0</text>
+  <text x="238" y="203" class="s">0 等待 · 0 连接中</text><text x="463" y="203" class="s">已收到首个 token</text><text x="688" y="203" class="s">P50 647ms</text>
+  <text x="913" y="203" class="s">全部在途合计</text><text x="1138" y="203" class="s">start / delta / end / heartbeat</text><text x="1363" y="203" class="s">无背压</text>
+  <text x="410" y="198" class="num">①</text>
+
+  <!-- in-flight table -->
+  <rect x="224" y="234" width="886" height="470" rx="12" class="card"/>
+  <text x="240" y="256" class="t" font-weight="700">进行中的请求  9</text>
+  <text x="240" y="274" class="s">等待 → 连接上游 → 流式输出；TTFT 从请求开始计，token 为增量估算</text>
+  <text x="960" y="274" class="s">☐ 仅流式   ☑ 跟随最新</text>
+  <text x="1040" y="256" class="num">②</text>
+  <line x1="224" y1="288" x2="1110" y2="288" class="line"/>
+  <text x="240" y="306" class="s">状态</text><text x="330" y="306" class="s">模型 / 上游</text><text x="520" y="306" class="s">路由</text><text x="630" y="306" class="s">API Key</text>
+  <text x="790" y="306" class="s">TTFT</text><text x="870" y="306" class="s">输出</text><text x="940" y="306" class="s">速率</text><text x="1020" y="306" class="s">已用时</text>
+  <g>
+    <line x1="224" y1="316" x2="1110" y2="316" class="rowline"/><line x1="224" y1="354" x2="1110" y2="354" class="rowline"/><line x1="224" y1="392" x2="1110" y2="392" class="rowline"/><line x1="224" y1="430" x2="1110" y2="430" class="rowline"/><line x1="224" y1="468" x2="1110" y2="468" class="rowline"/><line x1="224" y1="506" x2="1110" y2="506" class="rowline"/><line x1="224" y1="544" x2="1110" y2="544" class="rowline"/><line x1="224" y1="582" x2="1110" y2="582" class="rowline"/>
+    <text x="240" y="340" class="s">● 流式输出</text><text x="330" y="336" class="t">gpt-4o</text><text x="330" y="350" class="s">gpt-4o-mini-2024-07-18</text>
+    <text x="520" y="340" class="s">chat-fast</text><text x="630" y="340" class="s">cli-main</text><text x="790" y="340" class="s">486ms</text><text x="870" y="340" class="s">16</text><text x="940" y="340" class="s">45/s</text><text x="1020" y="340" class="s">0.7s</text>
+    <text x="240" y="378" class="s">● 流式输出</text><text x="330" y="374" class="t">qwen-max</text><text x="330" y="388" class="s">qwen-max-2025-01-25</text>
+    <text x="520" y="378" class="s">qwen-max</text><text x="630" y="378" class="s">batch-job</text><text x="790" y="378" class="s">629ms</text><text x="870" y="378" class="s">71</text><text x="940" y="378" class="s">72/s</text><text x="1020" y="378" class="s">1.0s</text>
+    <text x="240" y="416" class="s">● 流式输出</text><text x="330" y="412" class="t">claude-3-7-sonnet</text><text x="330" y="426" class="s">claude-3-7-sonnet-20250219</text>
+    <text x="520" y="416" class="s">claude-code</text><text x="630" y="416" class="s">batch-job</text><text x="790" y="416" class="s">397ms</text><text x="870" y="416" class="s">382</text><text x="940" y="416" class="s">151/s</text><text x="1020" y="416" class="s">8.4s</text>
+    <text x="240" y="454" class="s">● 流式输出</text><text x="330" y="450" class="t">llama-3.3-70b</text><text x="330" y="464" class="s">llama-3.3-70b-instruct</text>
+    <text x="520" y="454" class="s">chat-fast</text><text x="630" y="454" class="s">cli-main</text><text x="790" y="454" class="s">689ms</text><text x="870" y="454" class="s">95</text><text x="940" y="454" class="s">35/s</text><text x="1020" y="454" class="s">2.2s</text>
+    <text x="240" y="492" class="s">● 流式输出</text><text x="330" y="488" class="t">gpt-4.1</text><text x="330" y="502" class="s">gpt-4.1-2025-04-14</text>
+    <text x="520" y="492" class="s">chat-smart</text><text x="630" y="492" class="s">web-app</text><text x="790" y="492" class="s">779ms</text><text x="870" y="492" class="s">145</text><text x="940" y="492" class="s">44/s</text><text x="1020" y="492" class="s">3.7s</text>
+    <text x="240" y="530" class="s">● 等待上游</text><text x="330" y="526" class="t">deepseek-chat</text><text x="330" y="540" class="s">deepseek-v3</text>
+    <text x="520" y="530" class="s">chat-fast</text><text x="630" y="530" class="s">mobile-app</text><text x="790" y="530" class="s">—</text><text x="870" y="530" class="s">—</text><text x="940" y="530" class="s">—</text><text x="1020" y="530" class="s">0.1s</text>
+  </g>
+  <text x="240" y="612" class="s">点击行 → 右侧正文；结束的请求保留 5 秒后进入“最近完成”。</text>
+  <text x="240" y="640" class="s">空状态：表格位置显示“当前没有在途请求”，不隐藏 KPI 与吞吐图。</text>
+  <text x="240" y="668" class="s">普通用户：只返回自己的请求；Key 列隐藏 user，正文默认锁住。</text>
+
+  <!-- stream panel -->
+  <rect x="1126" y="234" width="450" height="470" rx="12" class="card"/>
+  <text x="1142" y="256" class="t" font-weight="700">req_3fc4c6</text><text x="1500" y="256" class="s">流式输出</text>
+  <text x="1142" y="276" class="s">claude-3-7-sonnet · claude-code · batch-job</text>
+  <text x="1142" y="294" class="s">TTFT 397ms · token 382 · 已用 8.4s · 151/s</text>
+  <line x1="1126" y1="306" x2="1576" y2="306" class="line"/>
+  <text x="1142" y="330" class="s">下面是一个逐步生成的回答，用于验证控制台在流式场景下的渲染与计费。</text>
+  <text x="1142" y="350" class="s">网关在收到上游第一个 token 时才发送 200，因此 TTFT 包含排队时间。</text>
+  <text x="1142" y="370" class="s">增量事件只携带文本片段与序号，不重复上下文，避免带宽放大。</text>
+  <text x="1142" y="390" class="s">```js</text>
+  <text x="1142" y="410" class="s">const frame = { type: "delta", seq };</text>
+  <text x="1142" y="430" class="s">```</text>
+  <text x="1142" y="450" class="s">联系邮箱 [邮箱]，手机号 [手机]，测试密钥 [密钥]。</text>
+  <text x="1142" y="470" class="s">客户端每 50ms 合并一次 delta 再写入 DOM。</text>
+  <text x="1142" y="500" class="s">▌</text>
+  <text x="1142" y="640" class="s">跟随滚动 · 脱敏：开 · 复制</text>
+  <text x="1142" y="662" class="s">64 delta · 0 缓冲</text>
+  <text x="1300" y="250" class="num">③</text>
+  <text x="1142" y="692" class="s">正文只走内存、不落库；每请求 ≤64KB；普通用户默认不下发。</text>
+
+  <!-- mini charts -->
+  <rect x="224" y="720" width="886" height="212" rx="12" class="card"/>
+  <text x="240" y="742" class="t" font-weight="700">实时吞吐</text><text x="240" y="760" class="s">1s 滚动窗口 · 只从增量事件派生，不查数据库</text>
+  <text x="1035" y="742" class="num">④</text>
+  <line x1="520" y1="770" x2="520" y2="912" class="line"/><line x1="816" y1="770" x2="816" y2="912" class="line"/>
+  <text x="240" y="788" class="s">并发 / 排队</text><text x="536" y="788" class="s">首 token 分位</text><text x="832" y="788" class="s">输出 token/s</text>
+  <g transform="translate(248,800)">
+    <line x1="0" y1="100" x2="250" y2="100" class="rowline"/><line x1="0" y1="60" x2="250" y2="60" class="rowline" stroke-dasharray="3 3"/>
+    <path class="chart" d="M2 40 C 30 38, 40 52, 70 44 S 120 36, 150 50 S 210 42, 248 46"/>
+  </g>
+  <g transform="translate(536,800)">
+    <line x1="0" y1="100" x2="250" y2="100" class="rowline"/><line x1="0" y1="60" x2="250" y2="60" class="rowline" stroke-dasharray="3 3"/>
+    <path class="chart" d="M2 60 C 30 54, 40 70, 70 62 S 120 52, 150 66 S 210 58, 248 62"/>
+  </g>
+  <g transform="translate(832,800)">
+    <line x1="0" y1="100" x2="250" y2="100" class="rowline"/><line x1="0" y1="60" x2="250" y2="60" class="rowline" stroke-dasharray="3 3"/>
+    <path class="chart" d="M2 70 C 30 64, 40 80, 70 72 S 120 60, 150 76 S 210 66, 248 70"/>
+  </g>
+
+  <!-- event panel -->
+  <rect x="1126" y="720" width="450" height="212" rx="12" class="card"/>
+  <text x="1142" y="742" class="t" font-weight="700">事件与背压</text><text x="1460" y="742" class="s">强制重同步</text>
+  <text x="1300" y="742" class="num">⑤</text>
+  <rect x="1142" y="758" width="200" height="52" rx="8" fill="#fafafc" stroke="#e3e3e8"/><text x="1152" y="776" class="s">服务端积压</text><text x="1152" y="798" class="t" font-size="18" font-weight="700">37</text>
+  <rect x="1356" y="758" width="200" height="52" rx="8" fill="#fafafc" stroke="#e3e3e8"/><text x="1366" y="776" class="s">丢弃事件</text><text x="1366" y="798" class="t" font-size="18" font-weight="700">131</text>
+  <text x="1142" y="840" class="s">start   ███ 4/s</text>
+  <text x="1142" y="866" class="s">delta   █████████████████████████ 56/s</text>
+  <text x="1142" y="892" class="s">end     ███ 4/s</text>
+  <text x="1142" y="918" class="s">heartbeat ▏1/s</text>
+
+  <rect x="224" y="948" width="1352" height="106" rx="12" class="card"/>
+  <text x="240" y="970" class="t" font-weight="700">最近完成</text><text x="240" y="988" class="s">end 聚合：状态 · TTFT · token · 总耗时 · 费用；失败保留错误类型</text>
+  <text x="1040" y="970" class="num">⑥</text>
+  <line x1="224" y1="1000" x2="1576" y2="1000" class="rowline"/>
+  <text x="240" y="1022" class="s">200  req_3f1c4d  qwen-max   chat-fast   web-app   783ms   342   9.27s   $0.001</text>
+  <text x="240" y="1044" class="s">503  req_40f2a4  gpt-4o     chat-fast   cli-main   1.16s   274   6.89s   $0.001   错误：overloaded</text>
+
+  <text x="224" y="1074" class="s">注：① KPI 1s 更新；② 表格 250ms 重绘、文本 50ms 合并；③ 正文面板；④ 三张 mini 图；⑤ 背压/事件面板；⑥ 完成列表。</text>
+</svg>

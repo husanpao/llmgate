@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <style>
+    .bg { fill: #f6f6f8; }
+    .card { fill: #fff; stroke: #c9c9d2; stroke-width: 1.2; }
+    .dash { fill: none; stroke: #b9b9c5; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .t { fill: #1c1c21; font-size: 13px; }
+    .s { fill: #6b6b75; font-size: 11px; }
+    .n { fill: #fff; font-size: 11px; font-weight: 700; }
+    .num { fill: #4f46e5; font-size: 11px; font-weight: 700; }
+    .line { stroke: #d6d6de; stroke-width: 1; }
+    .pill { fill: #eef0ff; stroke: #c7cbff; }
+    .chartline { fill: none; stroke: #4f46e5; stroke-width: 1.6; }
+    .chartline2 { fill: none; stroke: #0ea5e9; stroke-width: 1.3; }
+    .bar { fill: #dfe1ff; }
+  </style>
+  <rect class="bg" width="1600" height="1100"/>
+  <!-- shell -->
+  <rect x="0" y="0" width="200" height="1100" fill="#f0f0f4"/>
+  <line x1="200" y1="0" x2="200" y2="1100" class="line"/>
+  <circle cx="30" cy="30" r="10" fill="#4f46e5"/><text x="48" y="34" class="t" font-weight="700">LiteGate</text>
+  <text x="20" y="74" class="s">概览</text>
+  <rect x="12" y="86" width="176" height="28" rx="6" fill="#e6e6ff"/><text x="26" y="104" class="t" fill="#4f46e5">仪表盘</text>
+  <text x="26" y="134" class="t">实时会话</text>
+  <text x="26" y="160" class="t">路由视图</text>
+  <text x="20" y="196" class="s">网关配置 / 数据 / 系统</text>
+  <rect x="0" y="0" width="1600" height="52" fill="#fbfbfd"/>
+  <line x1="200" y1="52" x2="1600" y2="52" class="line"/>
+  <rect x="220" y="12" width="250" height="28" rx="6" fill="#fff" stroke="#d6d6de"/><text x="234" y="30" class="s">搜索页面…</text>
+
+  <!-- header -->
+  <text x="224" y="92" font-size="20" font-weight="700" fill="#1c1c21">仪表盘</text>
+  <text x="224" y="114" class="s">● WebSocket 实时 · 1 秒聚合帧  ·  全部流量  ·  管理员视图</text>
+  <rect x="1240" y="78" width="300" height="30" rx="7" fill="#efeff3"/>
+  <rect x="1243" y="81" width="76" height="24" rx="5" fill="#fff"/><text x="1256" y="97" class="s">实时 5 分钟</text>
+  <text x="1330" y="97" class="s">1 小时</text><text x="1385" y="97" class="s">24 小时</text><text x="1445" y="97" class="s">7 天</text>
+  <rect x="1490" y="78" width="64" height="30" rx="7" fill="#fff" stroke="#d6d6de"/><text x="1502" y="97" class="s">刷新</text>
+
+  <!-- KPI -->
+  <rect x="224" y="132" width="1352" height="88" rx="12" class="card"/>
+  <line x1="449" y1="132" x2="449" y2="220" class="line"/><line x1="674" y1="132" x2="674" y2="220" class="line"/>
+  <line x1="899" y1="132" x2="899" y2="220" class="line"/><line x1="1124" y1="132" x2="1124" y2="220" class="line"/><line x1="1349" y1="132" x2="1349" y2="220" class="line"/>
+  <text x="238" y="154" class="s">请求速率</text><text x="238" y="184" class="t" font-size="24" font-weight="700">7.9</text>
+  <text x="463" y="154" class="s">延迟 P95</text><text x="463" y="184" class="t" font-size="24" font-weight="700">2.12s</text>
+  <text x="688" y="154" class="s">Token 吞吐</text><text x="688" y="184" class="t" font-size="24" font-weight="700">17.8K/s</text>
+  <text x="913" y="154" class="s">错误率</text><text x="913" y="184" class="t" font-size="24" font-weight="700">2.72%</text>
+  <text x="1138" y="154" class="s">在途 / 并发</text><text x="1138" y="184" class="t" font-size="24" font-weight="700">19 / 40</text>
+  <text x="1363" y="154" class="s">成本 / 分钟</text><text x="1363" y="184" class="t" font-size="24" font-weight="700">$1.21</text>
+  <text x="238" y="207" class="s">QPS · 峰值 9.1</text><text x="463" y="207" class="s">P50 614ms · P99 4.0s</text><text x="688" y="207" class="s">输入 + 输出</text>
+  <text x="913" y="207" class="s">4xx / 5xx 占比</text><text x="1138" y="207" class="s">上限 40 · 排队 0</text><text x="1363" y="207" class="s">今日累计 $464</text>
+  <text x="410" y="198" class="num">①</text>
+
+  <!-- row 1 -->
+  <rect x="224" y="238" width="888" height="300" rx="12" class="card"/>
+  <text x="240" y="260" class="t" font-weight="700">请求量与错误率</text><text x="240" y="278" class="s">成功 / 4xx / 5xx 堆叠柱 · 错误率折线（右轴） · 粒度 5s</text>
+  <text x="1090" y="260" class="num">②</text>
+  <!-- bars -->
+  <g transform="translate(248,296)">
+    <line x1="0" y1="200" x2="830" y2="200" class="line"/>
+    <line x1="0" y1="150" x2="830" y2="150" class="line" stroke-dasharray="3 3"/>
+    <line x1="0" y1="100" x2="830" y2="100" class="line" stroke-dasharray="3 3"/>
+    <line x1="0" y1="50" x2="830" y2="50" class="line" stroke-dasharray="3 3"/>
+    <g class="bar">
+      <rect x="8" y="150" width="6" height="50"/><rect x="24" y="132" width="6" height="68"/><rect x="40" y="140" width="6" height="60"/>
+      <rect x="56" y="118" width="6" height="82"/><rect x="72" y="126" width="6" height="74"/><rect x="88" y="104" width="6" height="96"/>
+      <rect x="104" y="120" width="6" height="80"/><rect x="120" y="96" width="6" height="104"/><rect x="136" y="110" width="6" height="90"/>
+      <rect x="152" y="90" width="6" height="110"/><rect x="168" y="108" width="6" height="92"/><rect x="184" y="84" width="6" height="116"/>
+      <rect x="200" y="100" width="6" height="100"/><rect x="216" y="78" width="6" height="122"/><rect x="232" y="96" width="6" height="104"/>
+      <rect x="248" y="74" width="6" height="126"/><rect x="264" y="92" width="6" height="108"/><rect x="280" y="70" width="6" height="130"/>
+      <rect x="296" y="94" width="6" height="106"/><rect x="312" y="76" width="6" height="124"/><rect x="328" y="98" width="6" height="102"/>
+      <rect x="344" y="80" width="6" height="120"/><rect x="360" y="102" width="6" height="98"/><rect x="376" y="84" width="6" height="116"/>
+      <rect x="392" y="106" width="6" height="94"/><rect x="408" y="88" width="6" height="112"/><rect x="424" y="110" width="6" height="90"/>
+      <rect x="440" y="92" width="6" height="108"/><rect x="456" y="114" width="6" height="86"/><rect x="472" y="96" width="6" height="104"/>
+      <rect x="488" y="118" width="6" height="82"/><rect x="504" y="100" width="6" height="100"/><rect x="520" y="122" width="6" height="78"/>
+      <rect x="536" y="104" width="6" height="96"/><rect x="552" y="126" width="6" height="74"/><rect x="568" y="108" width="6" height="92"/>
+      <rect x="584" y="130" width="6" height="70"/><rect x="600" y="112" width="6" height="88"/><rect x="616" y="134" width="6" height="66"/>
+      <rect x="632" y="116" width="6" height="84"/><rect x="648" y="138" width="6" height="62"/><rect x="664" y="120" width="6" height="80"/>
+      <rect x="680" y="142" width="6" height="58"/><rect x="696" y="124" width="6" height="76"/><rect x="712" y="146" width="6" height="54"/>
+      <rect x="728" y="128" width="6" height="72"/><rect x="744" y="150" width="6" height="50"/><rect x="760" y="132" width="6" height="68"/>
+      <rect x="776" y="154" width="6" height="46"/><rect x="792" y="136" width="6" height="64"/><rect x="808" y="158" width="6" height="42"/>
+    </g>
+    <path class="chartline2" d="M11 130 C 60 118, 90 150, 140 126 S 240 108, 300 132 S 400 150, 470 128 S 570 118, 640 140 S 740 132, 815 146"/>
+  </g>
+  <text x="240" y="516" class="s">空状态：保留卡片骨架 + “这个窗口没有流量” + 接入指南入口；加载：骨架 1 次，不闪图。</text>
+
+  <rect x="1128" y="238" width="448" height="300" rx="12" class="card"/>
+  <text x="1144" y="260" class="t" font-weight="700">状态码分布</text><text x="1144" y="278" class="s">当前窗口 · 点击扇区 → 请求日志（带时间范围）</text>
+  <text x="1530" y="260" class="num">③</text>
+  <circle cx="1352" cy="380" r="66" fill="none" stroke="#e5e7f5" stroke-width="26"/>
+  <circle cx="1352" cy="380" r="66" fill="none" stroke="#10b981" stroke-width="26" stroke-dasharray="388 415" transform="rotate(-90 1352 380)"/>
+  <text x="1320" y="378" class="t" font-size="18" font-weight="700">2,359</text><text x="1329" y="396" class="s">请求</text>
+  <text x="1144" y="500" class="s">2xx · 429 · 499 · 500 · 503（图例）</text>
+
+  <!-- row 2 -->
+  <rect x="224" y="556" width="664" height="272" rx="12" class="card"/>
+  <text x="240" y="578" class="t" font-weight="700">延迟分位</text><text x="240" y="596" class="s">P50 / P95 / P99 · 首 token P95（虚线） · 服务端直方图</text>
+  <text x="840" y="578" class="num">④</text>
+  <g transform="translate(248,620)">
+    <line x1="0" y1="150" x2="610" y2="150" class="line"/><line x1="0" y1="100" x2="610" y2="100" class="line" stroke-dasharray="3 3"/><line x1="0" y1="50" x2="610" y2="50" class="line" stroke-dasharray="3 3"/>
+    <path class="chartline" d="M4 96 C 60 92, 80 106, 130 98 S 220 88, 280 100 S 380 108, 450 94 S 540 100, 606 96"/>
+    <path class="chartline2" d="M4 74 C 60 70, 90 82, 140 76 S 230 66, 290 78 S 390 84, 460 72 S 550 78, 606 74"/>
+    <path d="M4 120 C 60 116, 80 130, 130 122 S 220 112, 280 124 S 380 132, 450 118 S 540 124, 606 120" fill="none" stroke="#8b5cf6" stroke-width="1.2"/>
+  </g>
+  <text x="240" y="808" class="s">悬停十字线；点击分位点跳到对应时间范围的慢请求列表。</text>
+
+  <rect x="904" y="556" width="672" height="272" rx="12" class="card"/>
+  <text x="920" y="578" class="t" font-weight="700">Token 吞吐构成</text><text x="920" y="596" class="s">未命中输入 / 缓存读取 / 输出 · 堆叠面积</text>
+  <text x="1544" y="578" class="num">⑤</text>
+  <g transform="translate(928,620)">
+    <path d="M0 150 L0 96 C 60 92, 120 102, 180 96 S 300 88, 360 98 S 480 94, 540 100 L 540 150 Z" fill="#dfe1ff"/>
+    <path d="M0 150 L0 84 C 60 80, 120 92, 180 86 S 300 78, 360 88 S 480 84, 540 90 L 540 150 Z" fill="#d8f3ff" opacity=".85"/>
+    <path d="M0 150 L0 116 C 60 112, 120 122, 180 116 S 300 108, 360 118 S 480 114, 540 120 L 540 150 Z" fill="#d9fbe9" opacity=".9"/>
+  </g>
+  <text x="920" y="808" class="s">输出 token 与输入分开；缓存读取用同色低透明度，避免三色噪声。</text>
+
+  <!-- row 3 -->
+  <rect x="224" y="846" width="440" height="96" rx="12" class="card"/>
+  <text x="240" y="868" class="t" font-weight="700">成本</text><text x="240" y="886" class="s">每 5s 费用 · 7 点移动平均 · 24h 累计</text><text x="620" y="868" class="num">⑥</text>
+  <rect x="680" y="846" width="440" height="96" rx="12" class="card"/>
+  <text x="696" y="868" class="t" font-weight="700">缓存命中率</text><text x="696" y="886" class="s">缓存读取 / 全部输入 · 目标 40% 虚线</text><text x="1076" y="868" class="num">⑦</text>
+  <rect x="1136" y="846" width="440" height="96" rx="12" class="card"/>
+  <text x="1152" y="868" class="t" font-weight="700">并发与背压</text><text x="1152" y="886" class="s">在途 · 并发上限 · 排队</text><text x="1532" y="868" class="num">⑧</text>
+
+  <!-- row 4 -->
+  <rect x="224" y="958" width="440" height="66" rx="12" class="card"/>
+  <text x="240" y="982" class="t" font-weight="700">Top 模型（上游模型，不是路由名）</text><text x="620" y="982" class="num">⑨</text>
+  <rect x="680" y="958" width="440" height="66" rx="12" class="card"/>
+  <text x="696" y="982" class="t" font-weight="700">Top 路由（请求 + 失败堆叠，悬停 P95）</text><text x="1076" y="982" class="num">⑩</text>
+  <rect x="1136" y="958" width="440" height="66" rx="12" class="card"/>
+  <text x="1152" y="982" class="t" font-weight="700">Top API Key（请求 / Token / 费用 / 失败率）</text><text x="1532" y="982" class="num">⑪</text>
+
+  <text x="224" y="1056" class="s">注：①②③④⑤⑥⑦⑧⑨⑩⑪ 分别对应设计文档“图表规格”表；KPI 为 1s 脉搏，图表为 5s 聚合，趋势走 /api/usage?group_by=hour。</text>
+  <text x="224" y="1076" class="s">线框为信息层级，不代表最终间距；配色/字体与现有控制台 token 一致。</text>
+</svg>

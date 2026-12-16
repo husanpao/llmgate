@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>仪表盘 · 图表优先重设计</title>
+<link rel="stylesheet" href="shell.css" />
+<script src="echarts.min.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">L</div>
+      <div class="brand-text">
+        <div class="brand-name">LiteGate</div>
+        <div class="brand-sub">LLM 网关</div>
+      </div>
+    </div>
+    <nav class="nav-group">
+      <div class="nav-title">概览</div>
+      <a class="nav-item on" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>仪表盘</a>
+      <a class="nav-item" href="live.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V6m5 12V9m5 9V4m5 14v-7"/></svg>实时会话</a>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/></svg>路由视图</a>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-title">网关配置</div>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>上游凭证</a>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M5 12h14M5 17h9"/><circle cx="8" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/></svg>路由表</a>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-4.3 7-10V6l-7-3-7 3v5c0 5.7 7 10 7 10Z"/></svg>API Key</a>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-title">数据</div>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>请求日志</a>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m6 14V9m6 10V6m4 13V8"/></svg>用量</a>
+    </nav>
+    <div class="sidebar-foot">本机管理员<br />未开启控制台登录 · v1.7.4</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        搜索页面…
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="themeBtn" title="切换明暗">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>仪表盘</h1>
+          <div class="page-sub">
+            <span class="live-dot" id="connDot"></span>
+            <span id="connText">WebSocket 实时 · 1 秒聚合帧</span>
+            <span class="muted">·</span>
+            <span class="muted">全部流量</span>
+            <span class="chip info" id="scopeChip">管理员视图</span>
+            <span class="muted hide-sm">最后更新 <span class="num" id="lastUpdate">--:--:--</span></span>
+          </div>
+        </div>
+        <div class="head-actions">
+          <div class="seg" id="rangeSeg">
+            <button data-range="5m" class="on">实时 5 分钟</button>
+            <button data-range="1h">1 小时</button>
+            <button data-range="24h">24 小时</button>
+            <button data-range="7d">7 天</button>
+          </div>
+          <button class="btn" id="refreshBtn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+            刷新
+          </button>
+        </div>
+      </div>
+
+      <div id="banner" class="banner hidden"></div>
+
+      <section class="kpis" id="kpis">
+        <div class="kpi"><div class="kpi-label">请求速率</div><div class="kpi-value num" data-kpi="qps">—</div><div class="kpi-foot"><span class="kpi-sub">QPS · 峰值 <span data-kpi="qpsMax">—</span></span><span class="spark" data-spark="qps"></span></div></div>
+        <div class="kpi"><div class="kpi-label">延迟 P95</div><div class="kpi-value num" data-kpi="p95">—</div><div class="kpi-foot"><span class="kpi-sub">P50 <span data-kpi="p50">—</span> · P99 <span data-kpi="p99">—</span></span><span class="spark" data-spark="p95"></span></div></div>
+        <div class="kpi"><div class="kpi-label">Token 吞吐</div><div class="kpi-value num" data-kpi="tokens">—</div><div class="kpi-foot"><span class="kpi-sub">输入 + 输出 / 秒</span><span class="spark" data-spark="tokens"></span></div></div>
+        <div class="kpi"><div class="kpi-label">错误率</div><div class="kpi-value num" data-kpi="err">—</div><div class="kpi-foot"><span class="kpi-sub" data-kpi="errSub">4xx / 5xx 占比</span><span class="spark" data-spark="err"></span></div></div>
+        <div class="kpi"><div class="kpi-label">在途 / 并发</div><div class="kpi-value num" data-kpi="inflight">—</div><div class="kpi-foot"><span class="kpi-sub">上限 <span data-kpi="maxConc">—</span> · 排队 <span data-kpi="queue">—</span></span><span class="spark" data-spark="inflight"></span></div></div>
+        <div class="kpi"><div class="kpi-label">成本 / 分钟</div><div class="kpi-value num" data-kpi="cost">—</div><div class="kpi-foot"><span class="kpi-sub">今日累计 <span data-kpi="cost24">—</span></span><span class="spark" data-spark="cost"></span></div></div>
+      </section>
+
+      <section class="grid" id="grid">
+        <div class="card span-8" data-state-card>
+          <div class="card-head">
+            <div>
+              <div class="card-title">请求量与错误率</div>
+              <div class="card-sub">成功 / 4xx / 5xx 堆叠柱 · 错误率折线（右轴） · 粒度 <span data-granularity>1s</span></div>
+            </div>
+            <div class="card-tools"><span class="chip" data-sla>错误预算 0.2%</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartReq" style="height:248px"></div></div>
+        </div>
+
+        <div class="card span-4" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">状态码分布</div><div class="card-sub">当前窗口 · 点击扇区查看请求日志</div></div>
+            <div class="card-tools"><span class="chip bad" data-statuserr>—</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartStatus" style="height:248px"></div></div>
+        </div>
+
+        <div class="card span-6" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">延迟分位</div><div class="card-sub">P50 / P95 / P99 · 首 token P95（虚线） · 服务端直方图</div></div>
+            <div class="card-tools"><span class="chip warn" data-latband>P95 桶 2–5s</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartLat" style="height:236px"></div></div>
+        </div>
+
+        <div class="card span-6" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">Token 吞吐构成</div><div class="card-sub">未命中输入 / 缓存读取 / 输出 · 堆叠面积</div></div>
+            <div class="card-tools"><span class="chip ok" data-cachechip>—</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartTok" style="height:236px"></div></div>
+        </div>
+
+        <div class="card span-4" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">成本</div><div class="card-sub">每 <span data-costbucket>10s</span> 费用 · 7 点移动平均</div></div>
+            <div class="card-tools"><span class="chip" data-cost24>—</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartCost" style="height:212px"></div></div>
+        </div>
+
+        <div class="card span-4" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">缓存命中率</div><div class="card-sub">缓存读取 / 全部输入 token</div></div>
+            <div class="card-tools"><span class="chip warn">目标 ≥ 40%</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartHit" style="height:212px"></div></div>
+        </div>
+
+        <div class="card span-4" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">并发与背压</div><div class="card-sub">在途请求 · 并发上限 · 排队</div></div>
+            <div class="card-tools"><span class="chip" data-concchip>—</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartConc" style="height:212px"></div></div>
+        </div>
+
+        <div class="card span-4" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">Top 模型</div><div class="card-sub">按请求数 · 上游模型（非路由名）</div></div>
+            <div class="card-tools"><span class="link">用量明细</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartModels" style="height:232px"></div></div>
+        </div>
+
+        <div class="card span-4" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">Top 路由</div><div class="card-sub">请求数堆叠失败数 · 悬停看 P95</div></div>
+            <div class="card-tools"><span class="link">路由表</span></div>
+          </div>
+          <div class="card-body"><div class="chart" id="chartRoutes" style="height:232px"></div></div>
+        </div>
+
+        <div class="card span-4" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">Top API Key</div><div class="card-sub">请求 / Token / 费用 / 失败率</div></div>
+            <div class="card-tools"><span class="link">全部 Key</span></div>
+          </div>
+          <div class="card-body" style="padding-top:2px">
+            <table>
+              <thead><tr><th>Key</th><th class="right">请求</th><th class="right">Token</th><th class="right">费用</th><th class="right">失败</th></tr></thead>
+              <tbody id="keyRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card span-12" data-state-card>
+          <div class="card-head">
+            <div><div class="card-title">上游健康</div><div class="card-sub">成功率 · P95 · 冷却状态（仅管理员；普通用户只看自己的路由目标）</div></div>
+            <div class="card-tools"><span class="chip ok">6 / 7 可用</span><span class="link">上游健康</span></div>
+          </div>
+          <div class="card-body"><div class="health-grid" id="healthGrid"></div></div>
+        </div>
+      </section>
+
+      <div class="card-note" style="margin-top:12px">
+        口径：实时帧来自 <span class="mono">/api/dashboard/ws</span>（1s）；1h / 24h / 7d 由 <span class="mono">/api/usage?group_by=hour</span> 拉取并缓存 60s；延迟分位为服务端直方图（250ms 桶，上限为桶边界）。
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="demo-panel">
+  <span>演示</span>
+  <div class="seg" id="demoSeg">
+    <button data-state="normal" class="on">正常</button>
+    <button data-state="loading">加载</button>
+    <button data-state="empty">空</button>
+    <button data-state="error">错误</button>
+    <button data-state="degraded">降级</button>
+  </div>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmtInt = (v) => Math.round(v).toLocaleString('zh-CN');
+const fmtK = (v) => v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : String(Math.round(v));
+const fmtMs = (v) => v >= 1000 ? (v / 1000).toFixed(2) + 's' : Math.round(v) + 'ms';
+const fmtCost = (v) => '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
+
+let seed = 20261216;
+function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+function noise(a = 1) { return (rnd() - 0.5) * a; }
+
+const RANGES = {
+  '5m': { points: 60, step: 5000, label: '5s' },
+  '1h': { points: 360, step: 10000, label: '10s' },
+  '24h': { points: 288, step: 300000, label: '5m' },
+  '7d': { points: 168, step: 3600000, label: '1h' },
+};
+let range = '5m';
+let state = 'normal';
+let data = [];
+
+function generate(rangeKey) {
+  seed = 20261216;
+  const cfg = RANGES[rangeKey];
+  const now = Date.now();
+  const out = [];
+  const span = cfg.points * cfg.step;
+  for (let i = 0; i < cfg.points; i++) {
+    const t = now - span + i * cfg.step;
+    const minute = t / 60000;
+    const wave = Math.sin(minute / 9) * 2.6 + Math.sin(minute / 31) * 1.4;
+    const base = rangeKey === '7d' ? 34 : rangeKey === '24h' ? 18 : rangeKey === '1h' ? 9 : 6;
+    const req = Math.max(0.4, base + wave + noise(rangeKey === '5m' ? 2.4 : 5));
+    const err4 = req * (0.018 + Math.max(0, noise(0.03)));
+    const err5 = req * (0.004 + Math.max(0, noise(0.012)));
+    const p50 = 620 + Math.abs(noise(260)) + (rangeKey === '7d' ? 120 : 0);
+    const p95 = p50 * (3.1 + rnd() * 0.5);
+    const p99 = p95 * (1.7 + rnd() * 0.4);
+    const ttft = 380 + Math.abs(noise(300));
+    const tin = req * (1650 + rnd() * 900);
+    const cache = tin * (0.3 + rnd() * 0.3);
+    const tout = req * (430 + rnd() * 260);
+    const cost = (tin * 0.00000058 + tout * 0.0000024) * (rangeKey === '7d' ? 60 : 1);
+    out.push({
+      t, req, err4, err5, p50, p95, p99, ttft,
+      tin, cache, tout, cost,
+      hit: cache / (tin + cache),
+      inflight: Math.round(10 + Math.abs(noise(9)) + req * 0.55),
+      queue: Math.max(0, Math.round(noise(5))),
+    });
+  }
+  return out;
+}
+
+function totals() {
+  const req = data.reduce((s, p) => s + p.req, 0);
+  const e4 = data.reduce((s, p) => s + p.err4, 0);
+  const e5 = data.reduce((s, p) => s + p.err5, 0);
+  const cost = data.reduce((s, p) => s + p.cost, 0);
+  return { req, e4, e5, cost };
+}
+
+const TOP_MODELS = [
+  { name: 'gpt-4o-mini', req: 41200, tok: 18.4e6, p95: 1.9 },
+  { name: 'deepseek-chat', req: 33800, tok: 14.1e6, p95: 2.4 },
+  { name: 'claude-3-7-sonnet', req: 21400, tok: 12.9e6, p95: 3.8 },
+  { name: 'qwen-max', req: 12900, tok: 5.2e6, p95: 2.2 },
+  { name: 'gpt-4.1', req: 8600, tok: 4.7e6, p95: 4.6 },
+];
+const TOP_ROUTES = [
+  { name: 'chat-fast', req: 58200, err: 412, p95: 1.8 },
+  { name: 'chat-smart', req: 27100, err: 156, p95: 3.4 },
+  { name: 'claude-code', req: 18400, err: 98, p95: 4.1 },
+  { name: 'qwen-max', req: 9600, err: 88, p95: 2.2 },
+  { name: 'embed-batch', req: 4300, err: 12, p95: 0.4 },
+];
+const TOP_KEYS = [
+  { name: 'cli-main', req: 62400, tok: 21.2e6, cost: 38.4, err: 0.6 },
+  { name: 'web-app', req: 31200, tok: 10.8e6, cost: 19.7, err: 1.2 },
+  { name: 'batch-job', req: 12800, tok: 6.3e6, cost: 12.1, err: 0.3 },
+  { name: 'mobile-app', req: 6900, tok: 1.9e6, cost: 4.2, err: 2.1 },
+  { name: 'playground', req: 2100, tok: 0.6e6, cost: 1.1, err: 0.0 },
+];
+const HEALTH = [
+  { name: 'OpenAI 生产', model: 'gpt-4o-mini', rate: 99.4, p95: 1.6, cool: 0 },
+  { name: 'OpenAI 生产', model: 'gpt-4.1', rate: 98.1, p95: 3.9, cool: 0 },
+  { name: 'DeepSeek 备用', model: 'deepseek-chat', rate: 99.7, p95: 2.1, cool: 0 },
+  { name: 'DeepSeek 备用', model: 'qwen-max', rate: 97.2, p95: 2.0, cool: 0 },
+  { name: 'Anthropic 直连', model: 'claude-3-7-sonnet', rate: 99.1, p95: 3.2, cool: 0 },
+  { name: 'Anthropic 直连', model: 'claude-3-5-haiku', rate: 0, p95: 0, cool: 46000 },
+  { name: '自建 vLLM', model: 'llama-3.3-70b', rate: 96.4, p95: 5.4, cool: 0 },
+];
+
+const theme = () => ({
+  palette: [1, 2, 3, 4, 5, 6, 7].map((i) => css('--chart-' + i)),
+  fg: css('--foreground'), muted: css('--muted-foreground'), border: css('--border'),
+  card: css('--card'), success: css('--success'), warning: css('--warning'), danger: css('--destructive'),
+  grid: css('--grid-line'), primary: css('--primary'),
+});
+
+function base(t) {
+  return {
+    animationDuration: 260,
+    animationDurationUpdate: 220,
+    textStyle: { fontFamily: 'inherit', color: t.muted, fontSize: 10.5 },
+    grid: { left: 4, right: 10, top: 30, bottom: 2, containLabel: true },
+    tooltip: {
+      trigger: 'axis', backgroundColor: t.card, borderColor: t.border, borderWidth: 1,
+      padding: [6, 9], textStyle: { color: t.fg, fontSize: 11 },
+      extraCssText: 'border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);',
+      axisPointer: { type: 'line', lineStyle: { color: t.muted, type: 'dashed', opacity: .5 } },
+    },
+    legend: { top: 0, right: 0, icon: 'roundRect', itemWidth: 8, itemHeight: 8, itemGap: 10,
+      textStyle: { color: t.muted, fontSize: 10 } },
+  };
+}
+function catAxis(t, labels) {
+  return {
+    type: 'category', data: labels, boundaryGap: true,
+    axisLine: { lineStyle: { color: t.border } }, axisTick: { show: false },
+    axisLabel: { color: t.muted, fontSize: 10, hideOverlap: true },
+  };
+}
+function valAxis(t, fmt) {
+  return {
+    type: 'value', splitNumber: 3,
+    splitLine: { lineStyle: { color: t.grid, type: 'dashed' } },
+    axisLabel: { color: t.muted, fontSize: 10, formatter: fmt },
+  };
+}
+function labels() {
+  const cfg = RANGES[range];
+  return data.map((p) => {
+    const d = new Date(p.t);
+    if (range === '7d') return `${d.getMonth() + 1}/${d.getDate()}`;
+    if (range === '24h') return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    if (range === '1h') return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+  });
+}
+
+const charts = {};
+function initChart(id) {
+  const el = document.getElementById(id);
+  const c = echarts.init(el, null, { renderer: 'canvas' });
+  charts[id] = c;
+  return c;
+}
+const ro = new ResizeObserver(() => Object.values(charts).forEach((c) => c.resize()));
+ro.observe(document.body);
+
+function optionReq() {
+  const t = theme();
+  const p = data;
+  return {
+    ...base(t),
+    ...{ xAxis: catAxis(t, labels()), yAxis: [valAxis(t, (v) => fmtK(v)), valAxis(t, (v) => v.toFixed(1) + '%')] },
+    grid: { left: 4, right: 8, top: 30, bottom: 2, containLabel: true },
+    series: [
+      { name: '成功', type: 'bar', stack: 'r', barMaxWidth: range === '5m' ? 3 : 9, itemStyle: { color: t.palette[0] },
+        data: p.map((x) => x.req - x.err4 - x.err5) },
+      { name: '4xx', type: 'bar', stack: 'r', barMaxWidth: range === '5m' ? 3 : 9, itemStyle: { color: t.warning },
+        data: p.map((x) => x.err4) },
+      { name: '5xx', type: 'bar', stack: 'r', barMaxWidth: range === '5m' ? 3 : 9, itemStyle: { color: t.danger },
+        data: p.map((x) => x.err5) },
+      { name: '错误率', type: 'line', yAxisIndex: 1, smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: t.palette[1] },
+        itemStyle: { color: t.palette[1] }, data: p.map((x) => ((x.err4 + x.err5) / x.req) * 100) },
+    ],
+    tooltip: { ...base(t).tooltip, valueFormatter: undefined,
+      formatter: (ps) => {
+        const i = ps[0].dataIndex; const x = p[i];
+        return `<b>${labels()[i]}</b><br/>` + ps.map((q) => `${q.marker}${q.seriesName} ${q.seriesName === '错误率' ? q.value.toFixed(2) + '%' : fmtInt(q.value)}`).join('<br/>') +
+          `<br/><span style="color:${t.muted}">P95 ${fmtMs(x.p95)} · 成本 ${fmtCost(x.cost)}</span>`;
+      } },
+  };
+}
+function optionStatus() {
+  const t = theme();
+  const tot = totals();
+  const errs = tot.e4 + tot.e5;
+  const ok = tot.req - errs;
+  return {
+    ...base(t),
+    tooltip: { ...base(t).tooltip, trigger: 'item', formatter: (p) => `${p.marker}${p.name} ${fmtInt(p.value)} · ${p.percent}%` },
+    legend: { bottom: 0, left: 'center', top: 'auto', icon: 'circle', itemWidth: 7, itemHeight: 7, itemGap: 8,
+      textStyle: { color: t.muted, fontSize: 10 } },
+    title: { text: fmtInt(tot.req), subtext: '请求', left: 'center', top: '35%',
+      textStyle: { color: t.fg, fontSize: 18, fontWeight: 650 }, subtextStyle: { color: t.muted, fontSize: 10 } },
+    series: [{
+      type: 'pie', radius: ['54%', '74%'], center: ['50%', '44%'], avoidLabelOverlap: true,
+      itemStyle: { borderColor: t.card, borderWidth: 2, borderRadius: 4 }, label: { show: false },
+      data: [
+        { name: '2xx', value: Math.max(0, ok * 0.972), itemStyle: { color: t.palette[2] } },
+        { name: '429', value: Math.max(1, errs * 0.42), itemStyle: { color: t.warning } },
+        { name: '499', value: Math.max(1, errs * 0.22), itemStyle: { color: t.palette[6] } },
+        { name: '500', value: Math.max(1, errs * 0.22), itemStyle: { color: t.danger } },
+        { name: '503', value: Math.max(1, errs * 0.14), itemStyle: { color: t.palette[5] } },
+      ],
+    }],
+  };
+}
+function optionLat() {
+  const t = theme();
+  const p = data;
+  return {
+    ...base(t),
+    ...{ xAxis: catAxis(t, labels()), yAxis: valAxis(t, (v) => fmtMs(v)) },
+    series: [
+      { name: 'P50', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.4, color: t.palette[2] }, itemStyle: { color: t.palette[2] }, data: p.map((x) => x.p50) },
+      { name: 'P95', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.8, color: t.palette[0] }, itemStyle: { color: t.palette[0] },
+        areaStyle: { color: t.palette[0], opacity: 0.08 }, data: p.map((x) => x.p95) },
+      { name: 'P99', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.2, color: t.palette[6] }, itemStyle: { color: t.palette[6] }, data: p.map((x) => x.p99) },
+      { name: '首 token P95', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.2, color: t.palette[3], type: 'dashed' }, itemStyle: { color: t.palette[3] }, data: p.map((x) => x.ttft) },
+    ],
+    tooltip: { ...base(t).tooltip, valueFormatter: (v) => fmtMs(v) },
+  };
+}
+function optionTok() {
+  const t = theme();
+  const p = data;
+  const area = { opacity: 0.2 };
+  return {
+    ...base(t),
+    ...{ xAxis: catAxis(t, labels()), yAxis: valAxis(t, (v) => fmtK(v)) },
+    series: [
+      { name: '未命中输入', type: 'line', stack: 't', smooth: true, symbol: 'none', lineStyle: { width: 0 }, areaStyle: area, itemStyle: { color: t.palette[0] }, data: p.map((x) => x.tin) },
+      { name: '缓存读取', type: 'line', stack: 't', smooth: true, symbol: 'none', lineStyle: { width: 0 }, areaStyle: { opacity: 0.32 }, itemStyle: { color: t.palette[1] }, data: p.map((x) => x.cache) },
+      { name: '输出', type: 'line', stack: 't', smooth: true, symbol: 'none', lineStyle: { width: 0 }, areaStyle: area, itemStyle: { color: t.palette[2] }, data: p.map((x) => x.tout) },
+    ],
+    tooltip: { ...base(t).tooltip, valueFormatter: (v) => fmtK(v) + ' tok' },
+  };
+}
+function optionCost() {
+  const t = theme();
+  const p = data;
+  const ma = p.map((_, i) => {
+    const s = Math.max(0, i - 6);
+    const win = p.slice(s, i + 1);
+    return win.reduce((a, b) => a + b.cost, 0) / win.length;
+  });
+  return {
+    ...base(t),
+    legend: { show: false },
+    ...{ xAxis: catAxis(t, labels()), yAxis: valAxis(t, (v) => '$' + v.toFixed(2)) },
+    series: [
+      { name: '费用', type: 'bar', barMaxWidth: range === '5m' ? 3 : 12, itemStyle: { color: t.palette[4], opacity: 0.55, borderRadius: [2, 2, 0, 0] }, data: p.map((x) => x.cost) },
+      { name: '移动平均', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.6, color: t.palette[4] }, itemStyle: { color: t.palette[4] }, data: ma },
+    ],
+    tooltip: { ...base(t).tooltip, valueFormatter: (v) => fmtCost(v) },
+  };
+}
+function optionHit() {
+  const t = theme();
+  const p = data;
+  return {
+    ...base(t),
+    legend: { show: false },
+    ...{ xAxis: catAxis(t, labels()), yAxis: valAxis(t, (v) => v + '%') },
+    series: [{
+      name: '命中率', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.8, color: t.palette[2] },
+      itemStyle: { color: t.palette[2] }, areaStyle: { color: t.palette[2], opacity: 0.12 },
+      data: p.map((x) => +(x.hit * 100).toFixed(1)),
+      markLine: { silent: true, symbol: 'none', label: { formatter: '目标 40%', color: t.muted, fontSize: 10, position: 'insideEndTop' },
+        lineStyle: { color: t.warning, type: 'dashed', width: 1 }, data: [{ yAxis: 40 }] },
+    }],
+    tooltip: { ...base(t).tooltip, valueFormatter: (v) => v.toFixed(1) + '%' },
+  };
+}
+function optionConc() {
+  const t = theme();
+  const p = data;
+  return {
+    ...base(t),
+    legend: { show: false },
+    ...{ xAxis: catAxis(t, labels()), yAxis: { ...valAxis(t, (v) => fmtInt(v)), max: 44 } },
+    series: [
+      { name: '在途', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.6, color: t.palette[0] },
+        itemStyle: { color: t.palette[0] }, areaStyle: { color: t.palette[0], opacity: 0.14 }, data: p.map((x) => x.inflight),
+        markLine: { silent: true, symbol: 'none', label: { formatter: '并发上限 40', color: t.muted, fontSize: 10, position: 'insideEndTop' },
+          lineStyle: { color: t.danger, type: 'dashed', width: 1 }, data: [{ yAxis: 40 }] } },
+      { name: '排队', type: 'bar', barMaxWidth: 3, itemStyle: { color: t.warning, opacity: 0.7 }, data: p.map((x) => x.queue) },
+    ],
+    tooltip: { ...base(t).tooltip, valueFormatter: (v) => fmtInt(v) },
+  };
+}
+function optionModels() {
+  const t = theme();
+  const items = [...TOP_MODELS].reverse();
+  return {
+    ...base(t),
+    legend: { show: false },
+    grid: { left: 4, right: 30, top: 6, bottom: 2, containLabel: true },
+    tooltip: { ...base(t).tooltip, trigger: 'item', formatter: (p) => {
+      const m = items[p.dataIndex];
+      return `<b>${m.name}</b><br/>请求 ${fmtInt(m.req)} · Token ${fmtK(m.tok)}<br/>P95 ${m.p95.toFixed(1)}s`;
+    } },
+    xAxis: { type: 'value', splitLine: { lineStyle: { color: t.grid, type: 'dashed' } }, axisLabel: { color: t.muted, fontSize: 10, formatter: (v) => fmtK(v) } },
+    yAxis: { type: 'category', data: items.map((x) => x.name), axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: t.muted, fontSize: 10, fontFamily: 'ui-monospace, Menlo, monospace' } },
+    series: [{
+      type: 'bar', barWidth: 11, itemStyle: { color: t.palette[0], borderRadius: [0, 3, 3, 0] },
+      label: { show: true, position: 'right', color: t.muted, fontSize: 10, formatter: (p) => fmtK(items[p.dataIndex].req) },
+      data: items.map((x) => x.req),
+    }],
+  };
+}
+function optionRoutes() {
+  const t = theme();
+  const items = [...TOP_ROUTES].reverse();
+  return {
+    ...base(t),
+    legend: { show: false },
+    grid: { left: 4, right: 34, top: 6, bottom: 2, containLabel: true },
+    tooltip: { ...base(t).tooltip, trigger: 'item', formatter: (p) => {
+      const r = items[p.dataIndex];
+      return `<b>${r.name}</b><br/>请求 ${fmtInt(r.req)} · 失败 ${fmtInt(r.err)}<br/>P95 ${fmtMs(r.p95 * 1000)}`;
+    } },
+    xAxis: { type: 'value', splitLine: { lineStyle: { color: t.grid, type: 'dashed' } }, axisLabel: { color: t.muted, fontSize: 10, formatter: (v) => fmtK(v) } },
+    yAxis: { type: 'category', data: items.map((x) => x.name), axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: t.muted, fontSize: 10, fontFamily: 'ui-monospace, Menlo, monospace' } },
+    series: [
+      { name: '成功', type: 'bar', stack: 'r', barWidth: 11, itemStyle: { color: t.palette[1], borderRadius: [0, 0, 0, 0] },
+        data: items.map((x) => x.req - x.err) },
+      { name: '失败', type: 'bar', stack: 'r', barWidth: 11, itemStyle: { color: t.danger, borderRadius: [0, 3, 3, 0] },
+        data: items.map((x) => x.err),
+        label: { show: true, position: 'right', color: t.muted, fontSize: 10, formatter: (p) => fmtK(items[p.dataIndex].req) } },
+    ],
+  };
+}
+
+function renderCharts() {
+  charts.chartReq && charts.chartReq.setOption(optionReq(), true);
+  charts.chartStatus && charts.chartStatus.setOption(optionStatus(), true);
+  charts.chartLat && charts.chartLat.setOption(optionLat(), true);
+  charts.chartTok && charts.chartTok.setOption(optionTok(), true);
+  charts.chartCost && charts.chartCost.setOption(optionCost(), true);
+  charts.chartHit && charts.chartHit.setOption(optionHit(), true);
+  charts.chartConc && charts.chartConc.setOption(optionConc(), true);
+  charts.chartModels && charts.chartModels.setOption(optionModels(), true);
+  charts.chartRoutes && charts.chartRoutes.setOption(optionRoutes(), true);
+}
+
+function spark(el, values, color) {
+  const w = 68, h = 22, pad = 2;
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => {
+    const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const last = values[values.length - 1];
+  el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+    <circle cx="${(w - pad).toFixed(1)}" cy="${pts[pts.length - 1].split(',')[1]}" r="1.8" fill="${color}"/>
+  </svg>`;
+}
+
+function kpis() {
+  const t = theme();
+  const last = data[data.length - 1];
+  const tot = totals();
+  const secs = (data.length * RANGES[range].step) / 1000;
+  const stepSec = RANGES[range].step / 1000;
+  const qps = last.req / stepSec;
+  const qpsMax = Math.max(...data.map((p) => p.req)) / stepSec;
+  const tokens = (last.tin + last.cache + last.tout) / stepSec;
+  const err = (tot.e4 + tot.e5) / Math.max(1, tot.req);
+  const costPerMin = (tot.cost / secs) * 60;
+  const cacheRate = data.reduce((s, p) => s + p.cache, 0) / Math.max(1, data.reduce((s, p) => s + p.tin + p.cache, 0));
+  const set = (k, v) => { const el = $(`[data-kpi="${k}"]`); if (el) el.innerHTML = v; };
+  set('qps', qps.toFixed(1));
+  set('qpsMax', qpsMax.toFixed(1));
+  set('p95', fmtMs(last.p95));
+  set('p50', fmtMs(last.p50));
+  set('p99', fmtMs(last.p99));
+  set('tokens', fmtK(tokens) + '<small>/s</small>');
+  set('err', (err * 100).toFixed(2) + '<small>%</small>');
+  set('errSub', `${fmtInt(tot.e4)} 个 4xx · ${fmtInt(tot.e5)} 个 5xx`);
+  set('inflight', fmtInt(last.inflight));
+  set('maxConc', '40');
+  set('queue', fmtInt(last.queue));
+  set('cost', fmtCost(costPerMin) + '<small>/min</small>');
+  set('cost24', fmtCost(costPerMin * 60 * 6.4));
+  const errEl = $('[data-kpi="err"]');
+  errEl.classList.toggle('tone-danger', err > 0.02);
+  errEl.classList.toggle('tone-warning', err > 0.005 && err <= 0.02);
+
+  $('[data-granularity]').textContent = RANGES[range].label;
+  $('[data-costbucket]').textContent = RANGES[range].label;
+  $('[data-statuserr]').textContent = `${((tot.e4 + tot.e5) / Math.max(1, tot.req) * 100).toFixed(2)}% 失败`;
+  $('[data-latband]').textContent = `P95 桶 ${fmtMs(last.p95)}`;
+  $('[data-cachechip]').textContent = `命中 ${Math.round(cacheRate * 100)}%`;
+  $('[data-cost24]').textContent = `窗口 ${fmtCost(tot.cost)}`;
+  const concChip = $('[data-concchip]');
+  concChip.textContent = `${last.inflight} / 40 在途`;
+  concChip.className = 'chip ' + (last.inflight > 34 ? 'bad' : last.inflight > 26 ? 'warn' : 'ok');
+
+  const tail = (key, n = 36) => data.slice(-n).map((p) => p[key]);
+  spark($('[data-spark="qps"]'), tail('req'), t.palette[0]);
+  spark($('[data-spark="p95"]'), tail('p95'), t.palette[0]);
+  spark($('[data-spark="tokens"]'), data.slice(-36).map((p) => p.tin + p.cache + p.tout), t.palette[2]);
+  spark($('[data-spark="err"]'), data.slice(-36).map((p) => (p.err4 + p.err5) / p.req * 100), t.warning);
+  spark($('[data-spark="inflight"]'), tail('inflight'), t.palette[1]);
+  spark($('[data-spark="cost"]'), tail('cost'), t.palette[4]);
+
+  $('#lastUpdate').textContent = new Date(last.t).toLocaleTimeString('zh-CN', { hour12: false });
+}
+
+function renderKeys() {
+  const tbody = $('#keyRows');
+  const max = Math.max(...TOP_KEYS.map((k) => k.req));
+  tbody.innerHTML = TOP_KEYS.map((k) => `<tr>
+    <td><div style="font-weight:600">${k.name}</div><div class="meter"><i style="width:${(k.req / max * 100).toFixed(0)}%"></i></div></td>
+    <td class="right num">${fmtK(k.req)}</td>
+    <td class="right num">${fmtK(k.tok)}</td>
+    <td class="right num">${fmtCost(k.cost)}</td>
+    <td class="right num"><span class="chip ${k.err > 1 ? 'warn' : 'ok'}">${k.err.toFixed(1)}%</span></td>
+  </tr>`).join('');
+}
+
+function renderHealth() {
+  $('#healthGrid').innerHTML = HEALTH.map((h) => `
+    <div class="health">
+      <div class="health-top">
+        <span class="health-name">${h.name}</span>
+        ${h.cool ? `<span class="chip bad">冷却 ${Math.round(h.cool / 1000)}s</span>` : `<span class="chip ok">${h.rate.toFixed(1)}%</span>`}
+      </div>
+      <div class="health-model">${h.model}</div>
+      <div class="meter ${h.cool ? 'bad' : h.rate < 98 ? 'warn' : ''}"><i style="width:${h.cool ? 100 : h.rate}%"></i></div>
+      <div class="health-foot"><span>成功率</span><span class="num">${h.cool ? '—' : 'P95 ' + h.p95.toFixed(1) + 's'}</span></div>
+    </div>`).join('');
+}
+
+function refresh({ regen = true } = {}) {
+  if (regen) data = generate(range);
+  if (state === 'loading' || state === 'empty') {
+    Object.values(charts).forEach((c) => c.clear());
+  } else {
+    renderCharts();
+  }
+  kpis();
+  renderKeys();
+  renderHealth();
+  setDemoState(state);
+}
+
+function setDemoState(next) {
+  state = next;
+  $$('#demoSeg button').forEach((b) => b.classList.toggle('on', b.dataset.state === next));
+  const banner = $('#banner');
+  banner.classList.add('hidden');
+  banner.className = 'banner hidden';
+  const cards = $$('[data-state-card]');
+  const kpiStrip = $('#kpis');
+  kpiStrip.classList.toggle('loading', next === 'loading');
+  if (next === 'loading' || next === 'empty') {
+    $$('[data-kpi]').forEach((el) => (el.textContent = '—'));
+    $$('[data-spark]').forEach((el) => (el.innerHTML = ''));
+    ['[data-latband]', '[data-statuserr]', '[data-cachechip]', '[data-concchip]', '[data-cost24]'].forEach((sel) => {
+      const el = $(sel); if (el) el.textContent = '—';
+    });
+  }
+  cards.forEach((card) => {
+    card.classList.remove('is-loading', 'is-empty', 'is-error');
+    const body = $('.card-body', card);
+    const old = $('.state', body);
+    if (old) old.remove();
+    const bodyChildren = [...body.children];
+    bodyChildren.forEach((el) => { if (el.style.display === 'none') el.style.display = ''; });
+  });
+  if (next === 'loading') {
+    cards.forEach((card) => {
+      card.classList.add('is-loading');
+      const body = $('.card-body', card);
+      if ($('.chart', body)) {
+        [...body.children].forEach((el) => (el.style.display = 'none'));
+        const sk = document.createElement('div');
+        sk.className = 'skeleton state-skeleton';
+        sk.style.height = ($('.chart', body)?.style.height || '220px');
+        sk.style.margin = '10px';
+        sk.dataset.skeleton = '1';
+        body.appendChild(sk);
+      }
+    });
+    $('#connText').textContent = '正在建立实时连接…';
+    $('#connDot').className = 'live-dot warn';
+  } else if (next === 'empty') {
+    cards.forEach((card) => {
+      card.classList.add('is-empty');
+      const body = $('.card-body', card);
+      if ($('.chart', body)) {
+        [...body.children].forEach((el) => (el.style.display = 'none'));
+        const st = document.createElement('div');
+        st.className = 'state';
+        st.style.minHeight = '180px';
+        st.innerHTML = `<div class="state-icon">∅</div><b>这个窗口没有流量</b><span>调整时间范围，或检查 API Key 是否在发送请求</span>`;
+        body.appendChild(st);
+      }
+    });
+    banner.className = 'banner';
+    banner.innerHTML = `<span>过去 ${range === '5m' ? '5 分钟' : range} 没有网关流量。</span><button class="btn sm">查看接入指南</button>`;
+    $('#connText').textContent = '已连接 · 无流量';
+  } else if (next === 'error' || next === 'degraded') {
+    const isErr = next === 'error';
+    banner.className = 'banner ' + (isErr ? 'bad' : '');
+    banner.innerHTML = `<span>${isErr ? '实时连接失败：WebSocket 与 SSE 均不可用，图表停在最后一次快照。' : 'WebSocket 已断开，已降级为 60 秒轮询；下表的“实时”数字最多滞后 60 秒。'}</span><button class="btn sm">立即重试</button>`;
+    $('#connText').textContent = isErr ? '连接失败' : '降级轮询 · 60s';
+    $('#connDot').className = 'live-dot ' + (isErr ? 'err' : 'warn');
+    if (isErr) cards.slice(0, 3).forEach((card) => card.classList.add('is-error'));
+  } else {
+    $('#connText').textContent = 'WebSocket 实时 · 1 秒聚合帧';
+    $('#connDot').className = 'live-dot';
+  }
+  // 清理 skeleton
+  if (next !== 'loading') $$('[data-skeleton]').forEach((el) => el.remove());
+}
+
+// 实时追加：只在 5 分钟窗口、正常状态
+let liveTimer = null;
+let liveTicks = 0;
+function startLive() {
+  clearInterval(liveTimer);
+  liveTimer = setInterval(() => {
+    if (state !== 'normal' || range !== '5m') return;
+    liveTicks++;
+    if (liveTicks % 5 !== 0) return;
+    const last = data[data.length - 1];
+    const t = Date.now();
+    const req = Math.max(0.5, last.req + noise(1.4));
+    const err4 = req * (0.018 + Math.max(0, noise(0.02)));
+    const err5 = req * (0.004 + Math.max(0, noise(0.01)));
+    const p50 = Math.max(300, last.p50 + noise(60));
+    const p95 = Math.max(p50 * 2.2, last.p95 + noise(160));
+    const tin = req * (1650 + rnd() * 900);
+    const cache = tin * (0.3 + rnd() * 0.3);
+    const tout = req * (430 + rnd() * 260);
+    data.push({
+      t, req, err4, err5, p50, p95, p99: p95 * (1.7 + rnd() * 0.3), ttft: 380 + Math.abs(noise(280)),
+      tin, cache, tout, cost: (tin * 0.00000058 + tout * 0.0000024),
+      hit: cache / (tin + cache), inflight: Math.max(2, last.inflight + Math.round(noise(4))), queue: Math.max(0, Math.round(noise(4))),
+    });
+    data.shift();
+    renderCharts();
+    kpis();
+  }, 1000);
+}
+
+// 交互
+$('#rangeSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  range = b.dataset.range;
+  $$('#rangeSeg button').forEach((x) => x.classList.toggle('on', x === b));
+  refresh({ regen: true });
+});
+$('#refreshBtn').addEventListener('click', () => refresh({ regen: true }));
+$('#themeBtn').addEventListener('click', () => {
+  document.documentElement.classList.toggle('dark');
+  setTimeout(() => { renderCharts(); kpis(); }, 30);
+});
+$('#demoSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const next = b.dataset.state;
+  setDemoState(next);
+  if (next !== 'loading' && next !== 'empty') { renderCharts(); kpis(); }
+});
+// 点图钻取请求日志
+['chartReq', 'chartStatus', 'chartLat'].forEach((id) => {
+  setTimeout(() => charts[id]?.on('click', () => {
+    const tip = document.createElement('div');
+    tip.className = 'chip info';
+    tip.textContent = '已带时间范围跳转 /logs';
+    tip.style.position = 'fixed'; tip.style.right = '18px'; tip.style.top = '18px'; tip.style.zIndex = 99;
+    document.body.appendChild(tip);
+    setTimeout(() => tip.remove(), 1600);
+  }), 100);
+});
+
+// 初始化
+['chartReq', 'chartStatus', 'chartLat', 'chartTok', 'chartCost', 'chartHit', 'chartConc', 'chartModels', 'chartRoutes'].forEach(initChart);
+refresh({ regen: true });
+startLive();
+const qstate = new URLSearchParams(location.search).get('state');
+if (qstate) setTimeout(() => setDemoState(qstate), 900);
+</script>
+</body>
+</html>

@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>实时会话 · 增量流重设计</title>
+<link rel="stylesheet" href="shell.css" />
+<style>
+  .live-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .live-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+  .inflight-card .card-body { padding: 0; }
+  .inflight th:first-child, .inflight td:first-child { padding-left: 12px; }
+  .inflight th:last-child, .inflight td:last-child { padding-right: 12px; }
+  .status-cell { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .ttft-pending { color: var(--muted-foreground); }
+  .tok-bar { display: flex; align-items: center; gap: 6px; }
+  .tok-bar svg { display: block; }
+  .dur { font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+  .stream-empty { display: grid; place-items: center; height: 100%; color: var(--muted-foreground); text-align: center; gap: 6px; font-family: inherit; }
+  .stream-body { position: relative; }
+  .stream-badge { position: absolute; top: 8px; right: 10px; }
+  .buffered { position: absolute; bottom: 8px; left: 10px; right: 10px; }
+  .mini-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mini-chart { height: 132px; }
+  .mini-title { font-size: 10.5px; color: var(--muted-foreground); padding: 0 4px; display: flex; justify-content: space-between; }
+  .evt-list { display: grid; gap: 7px; padding: 4px 6px; }
+  .evt-row { display: grid; grid-template-columns: 72px 1fr 38px; gap: 8px; align-items: center; font-size: 10.5px; }
+  .evt-bar { height: 5px; border-radius: 3px; background: var(--secondary); overflow: hidden; }
+  .evt-bar > i { display: block; height: 100%; background: var(--primary); border-radius: 3px; }
+  .evt-row b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box { border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+  .stat-box .k { font-size: 10px; color: var(--muted-foreground); }
+  .stat-box .v { font-size: 17px; font-weight: 650; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .completed-card td { font-size: 11.5px; }
+  @media (max-width: 1280px) {
+    .live-grid .span-8 { grid-column: span 12; }
+    .live-grid .span-4 { grid-column: span 12; }
+    .live-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stream-text { height: 300px; }
+    .stream-panel { position: static; }
+  }
+  @media (max-width: 820px) {
+    .live-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mini-charts { grid-template-columns: 1fr; }
+  }
+</style>
+<script src="echarts.min.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">L</div>
+      <div class="brand-text"><div class="brand-name">LiteGate</div><div class="brand-sub">LLM 网关</div></div>
+    </div>
+    <nav class="nav-group">
+      <div class="nav-title">概览</div>
+      <a class="nav-item" href="dashboard.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>仪表盘</a>
+      <a class="nav-item on" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V6m5 12V9m5 9V4m5 14v-7"/></svg>实时会话</a>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/></svg>路由视图</a>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-title">网关配置</div>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>上游凭证</a>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M5 12h14M5 17h9"/><circle cx="8" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/></svg>路由表</a>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-4.3 7-10V6l-7-3-7 3v5c0 5.7 7 10 7 10Z"/></svg>API Key</a>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-title">数据</div>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>请求日志</a>
+      <a class="nav-item" href="#"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m6 14V9m6 10V6m4 13V8"/></svg>用量</a>
+    </nav>
+    <div class="sidebar-foot">本机管理员<br />未开启控制台登录 · v1.7.4</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        搜索页面…<kbd>⌘K</kbd>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="themeBtn" title="切换明暗">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>实时会话</h1>
+          <div class="page-sub">
+            <span class="live-dot pulsing" id="connDot"></span>
+            <span id="connText">WebSocket 已连接 · 事件流</span>
+            <span class="muted">·</span>
+            <span class="muted" id="lastEvent">最后事件 0.2s 前</span>
+            <span class="chip info" id="scopeChip">管理员 · 全部用户</span>
+            <span class="chip ok" id="hbChip">心跳 15s</span>
+          </div>
+        </div>
+        <div class="head-actions">
+          <select class="input" id="routeFilter">
+            <option value="">全部路由</option>
+            <option>chat-fast</option><option>chat-smart</option><option>claude-code</option><option>qwen-max</option>
+          </select>
+          <select class="input" id="keyFilter">
+            <option value="">全部 Key</option>
+            <option>cli-main</option><option>web-app</option><option>batch-job</option>
+          </select>
+          <button class="btn" id="pauseBtn"><span id="pauseIcon">Ⅱ</span> 暂停</button>
+          <button class="btn" id="clearBtn">清屏</button>
+        </div>
+      </div>
+
+      <div id="banner" class="banner hidden"></div>
+
+      <section class="kpis live-kpis" style="margin-top:12px">
+        <div class="kpi"><div class="kpi-label">在途请求</div><div class="kpi-value num" data-lk="inflight">—</div><div class="kpi-foot"><span class="kpi-sub" data-lk="waiting">等待 — · 上游 —</span><span class="spark" data-lspark="inflight"></span></div></div>
+        <div class="kpi"><div class="kpi-label">流式输出中</div><div class="kpi-value num" data-lk="streaming">—</div><div class="kpi-foot"><span class="kpi-sub">已收到首个 token</span><span class="spark" data-lspark="streaming"></span></div></div>
+        <div class="kpi"><div class="kpi-label">首 token P95</div><div class="kpi-value num" data-lk="ttft">—</div><div class="kpi-foot"><span class="kpi-sub" data-lk="ttftSub">P50 —</span><span class="spark" data-lspark="ttft"></span></div></div>
+        <div class="kpi"><div class="kpi-label">输出速率</div><div class="kpi-value num" data-lk="tps">—</div><div class="kpi-foot"><span class="kpi-sub">token / 秒（全部在途）</span><span class="spark" data-lspark="tps"></span></div></div>
+        <div class="kpi"><div class="kpi-label">事件速率</div><div class="kpi-value num" data-lk="events">—</div><div class="kpi-foot"><span class="kpi-sub">start / delta / end / heartbeat</span><span class="spark" data-lspark="events"></span></div></div>
+        <div class="kpi"><div class="kpi-label">丢弃 / 积压</div><div class="kpi-value num" data-lk="dropped">0</div><div class="kpi-foot"><span class="kpi-sub" data-lk="buffer">队列 — · 已合并 0</span><span class="chip ok" id="bpChip">无背压</span></div></div>
+      </section>
+
+      <section class="live-grid">
+        <div class="card span-8 inflight-card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">进行中的请求 <span class="chip info" id="rowCount">0</span></div>
+              <div class="card-sub">等待 → 连接上游 → 流式输出；TTFT 从请求开始计，token 为增量估算</div>
+            </div>
+            <div class="card-tools">
+              <label class="chip" style="cursor:pointer"><input type="checkbox" id="onlyStream" style="margin:0 2px 0 0" />仅流式</label>
+              <label class="chip" style="cursor:pointer"><input type="checkbox" id="followNew" checked style="margin:0 2px 0 0" />跟随最新</label>
+            </div>
+          </div>
+          <div class="card-body table-wrap">
+            <table class="inflight">
+              <thead><tr>
+                <th style="width:92px">状态</th>
+                <th>模型 / 上游</th>
+                <th class="hide-sm">路由</th>
+                <th class="hide-sm">API Key</th>
+                <th class="right">TTFT</th>
+                <th class="right">输出</th>
+                <th class="hide-sm">速率</th>
+                <th class="right">已用时</th>
+              </tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+            <div id="rowsEmpty" class="state hidden" style="padding:28px"><div class="state-icon">∅</div><b>当前没有在途请求</b><span>发送一个流式请求后，start / delta / end 会实时出现在这里</span></div>
+          </div>
+          <div class="mini-note">行内 token 与 TTFT 来自增量事件；结束的请求进入下方“最近完成”，保留 60 秒。</div>
+        </div>
+
+        <div class="card span-4 stream-panel">
+          <div class="stream-head">
+            <div class="stream-id">
+              <span id="streamId">未选择请求</span>
+              <span class="chip ok" id="streamState">空闲</span>
+            </div>
+            <div class="stream-meta">
+              <span id="streamModel">—</span>
+              <span class="route-badge" id="streamRoute">—</span>
+              <span id="streamKey">—</span>
+            </div>
+            <div class="stream-meta">
+              <span>TTFT <b class="num" id="streamTtft">—</b></span>
+              <span>token <b class="num" id="streamTok">0</b></span>
+              <span>已用时 <b class="num" id="streamDur">0.0s</b></span>
+              <span>速率 <b class="num" id="streamRate">0</b>/s</span>
+            </div>
+          </div>
+          <div class="stream-body">
+            <pre class="stream-text" id="streamText"><span class="stream-empty"><span>点击左侧任意请求查看实时输出</span><span class="muted">增量在浏览器侧按 50ms 合并渲染</span></span></pre>
+          </div>
+          <div class="stream-foot">
+            <button class="btn sm" id="followBtn">跟随滚动</button>
+            <button class="btn sm" id="maskBtn">脱敏：开</button>
+            <button class="btn sm" id="copyBtn">复制</button>
+            <span class="stream-stats" style="margin-left:auto">
+              <span><b id="deltaCount">0</b> delta</span>
+              <span><b id="bufferCount">0</b> 缓冲</span>
+            </span>
+          </div>
+          <div class="mini-note" id="scopeNote">管理员可见全部请求的正文；正文不落库、不进请求日志。</div>
+        </div>
+
+        <div class="card span-8">
+          <div class="card-head">
+            <div><div class="card-title">实时吞吐</div><div class="card-sub">1s 滚动窗口 · 只从增量事件派生，不额外查询数据库</div></div>
+            <div class="card-tools"><span class="chip" id="ttftChip">—</span></div>
+          </div>
+          <div class="card-body">
+            <div class="mini-charts">
+              <div><div class="mini-title"><span>并发 / 排队</span><span id="concNow">—</span></div><div class="mini-chart" id="chartConc"></div></div>
+              <div><div class="mini-title"><span>首 token 分位</span><span id="ttftNow">—</span></div><div class="mini-chart" id="chartTtft"></div></div>
+              <div><div class="mini-title"><span>输出 token/s</span><span id="tpsNow">—</span></div><div class="mini-chart" id="chartTps"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card span-4">
+          <div class="card-head">
+            <div><div class="card-title">事件与背压</div><div class="card-sub">服务端队列 1000 · 客户端 50ms 合并</div></div>
+            <div class="card-tools"><button class="btn sm" id="resyncBtn">强制重同步</button></div>
+          </div>
+          <div class="card-body">
+            <div class="sub-grid" style="margin-bottom:10px">
+              <div class="stat-box"><div class="k">服务端积压</div><div class="v" id="queueDepth">0</div></div>
+              <div class="stat-box"><div class="k">丢弃事件</div><div class="v" id="dropTotal">0</div></div>
+              <div class="stat-box"><div class="k">重连次数</div><div class="v" id="reconnects">0</div></div>
+              <div class="stat-box"><div class="k">距下次心跳</div><div class="v" id="hbAge">0.2s</div></div>
+            </div>
+            <div class="evt-list" id="evtList"></div>
+          </div>
+        </div>
+
+        <div class="card span-12 completed-card">
+          <div class="card-head">
+            <div><div class="card-title">最近完成</div><div class="card-sub">end 事件聚合：状态、TTFT、token、耗时、费用；失败行保留错误类型</div></div>
+            <div class="card-tools"><span class="link">请求日志</span></div>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>状态</th><th>请求</th><th>模型 / 上游</th><th>路由</th><th>Key</th><th class="right">TTFT</th><th class="right">输出</th><th class="right">总耗时</th><th class="right">费用</th></tr></thead>
+              <tbody id="doneRows"></tbody>
+            </table>
+            <div id="doneEmpty" class="state hidden" style="padding:20px"><span>还没有完成的请求</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="card-note" style="margin-top:12px">
+        权限：管理员可见全部用户与正文；普通用户只看到自己的请求，正文默认不下发（需开启 <span class="mono">live_text_for_users</span> 且逐请求脱敏）。正文在内存中仅保留最近 200 条 / 每请求 64KB。
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="demo-panel">
+  <span>演示</span>
+  <div class="seg" id="demoSeg">
+    <button data-mode="admin" class="on">管理员</button>
+    <button data-mode="user">普通用户</button>
+    <button data-mode="paused">暂停</button>
+    <button data-mode="backpressure">背压</button>
+    <button data-mode="disconnect">断线</button>
+  </div>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmtInt = (v) => Math.round(v).toLocaleString('zh-CN');
+const fmtK = (v) => v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : String(Math.round(v));
+const fmtMs = (v) => v >= 1000 ? (v / 1000).toFixed(2) + 's' : Math.round(v) + 'ms';
+const fmtCost = (v) => '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
+const now = () => performance.now();
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+let seed = 8888;
+function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+
+const MODELS = [
+  ['gpt-4o', 'gpt-4o-mini-2024-07-18'], ['deepseek-chat', 'deepseek-v3'], ['claude-3-7-sonnet', 'claude-3-7-sonnet-20250219'],
+  ['qwen-max', 'qwen-max-2025-01-25'], ['gpt-4.1', 'gpt-4.1-2025-04-14'], ['llama-3.3-70b', 'llama-3.3-70b-instruct'],
+];
+const ROUTES = ['chat-fast', 'chat-fast', 'chat-smart', 'claude-code', 'qwen-max'];
+const KEYS = [['cli-main', 'alice'], ['web-app', 'bob'], ['batch-job', 'carol'], ['mobile-app', 'alice']];
+const PHASES = ['等待上游', '连接上游', '首 token', '流式输出'];
+const WORDS = ('流式 网关 增量 事件 首token 延迟 令牌 缓存 路由 上游 凭证 采样 温度 上下文 并发 背压 重连 脱敏 ' +
+  'the stream is incremental and the gateway only forwards bytes it already saw, so the console can render ' +
+  'tokens while the upstream is still generating. ').split(/\s+/);
+const SENTENCES = [
+  '下面是一个逐步生成的回答，用于验证控制台在流式场景下的渲染与计费。',
+  '网关在收到上游第一个 token 时才发送 200，因此 TTFT 包含上游排队时间。',
+  '增量事件只携带文本片段与序号，不重复携带完整上下文，避免带宽放大。',
+  '当队列积压时，delta 会被合并或丢弃，但 start / end 永不丢弃。',
+  '联系邮箱 alice@example.com，手机号 13800138000，测试密钥 sk-live-9f2c8a7b6d5e。',
+  '客户端每 50ms 合并一次 delta 再写入 DOM，避免 60fps 以上的无效重排。',
+  '如果客户端断开，服务端把请求标记为 499，并保留最后一次快照用于对账。',
+];
+
+function redact(text) {
+  return text
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[邮箱]')
+    .replace(/1[3-9]\d{9}/g, '[手机]')
+    .replace(/sk-[A-Za-z0-9-]+/g, '[密钥]');
+}
+
+const sessions = new Map();
+let seq = 0;
+let selectedId = null;
+let manualSelect = false;
+let userMode = false;
+let paused = false;
+let backpressure = false;
+let disconnected = false;
+let followScroll = true;
+let maskOn = true;
+let buffered = 0;
+let dropped = 0;
+let reconnects = 0;
+let heartbeatAge = 0.2;
+let lastEventAt = now();
+let deltaCount = 0;
+let prevDeltaCount = 0;
+let completed = [];
+let mode = 'admin';
+
+let concHistory = Array.from({ length: 60 }, () => 8 + Math.round(rnd() * 6));
+let ttftHistory = Array.from({ length: 60 }, () => 700 + rnd() * 500);
+let tpsHistory = Array.from({ length: 60 }, () => 180 + rnd() * 100);
+let eventHistory = Array.from({ length: 60 }, () => 30 + Math.round(rnd() * 40));
+
+const charts = {};
+function initChart(id) { charts[id] = echarts.init(document.getElementById(id), null, { renderer: 'canvas' }); }
+const ro = new ResizeObserver(() => Object.values(charts).forEach((c) => c.resize()));
+ro.observe(document.body);
+
+function theme() {
+  return {
+    palette: [1, 2, 3, 4].map((i) => css('--chart-' + i)),
+    fg: css('--foreground'), muted: css('--muted-foreground'), border: css('--border'),
+    card: css('--card'), grid: css('--grid-line'), success: css('--success'), danger: css('--destructive'),
+  };
+}
+function miniBase(t) {
+  return {
+    animationDuration: 200, animationDurationUpdate: 160,
+    textStyle: { fontFamily: 'inherit', color: t.muted, fontSize: 9.5 },
+    grid: { left: 2, right: 6, top: 8, bottom: 2, containLabel: true },
+    tooltip: { trigger: 'axis', backgroundColor: t.card, borderColor: t.border, borderWidth: 1,
+      padding: [4, 7], textStyle: { color: t.fg, fontSize: 10 },
+      axisPointer: { type: 'line', lineStyle: { color: t.muted, type: 'dashed', opacity: .5 } } },
+  };
+}
+function axisMini(t, labels, fmt) {
+  return {
+    xAxis: { type: 'category', data: labels, boundaryGap: false, axisLine: { lineStyle: { color: t.border } },
+      axisTick: { show: false }, axisLabel: { color: t.muted, fontSize: 9, interval: 14, hideOverlap: true } },
+    yAxis: { type: 'value', splitNumber: 2, splitLine: { lineStyle: { color: t.grid, type: 'dashed' } },
+      axisLabel: { color: t.muted, fontSize: 9, formatter: fmt } },
+  };
+}
+const tLabels = () => Array.from({ length: 60 }, (_, i) => (i % 15 === 0 ? `-${60 - i}s` : ''));
+
+function renderCharts() {
+  const t = theme();
+  const labels = tLabels();
+  charts.chartConc.setOption({
+    ...miniBase(t), ...axisMini(t, labels, (v) => fmtInt(v)),
+    series: [
+      { name: '在途', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: t.palette[0] },
+        areaStyle: { color: t.palette[0], opacity: 0.12 }, data: concHistory },
+      { name: '排队', type: 'bar', barMaxWidth: 2, itemStyle: { color: t.palette[3], opacity: 0.6 },
+        data: concHistory.map((v, i) => (i > 48 ? Math.max(0, Math.round((v - 14) / 3)) : 0)) },
+    ],
+  }, true);
+  charts.chartTtft.setOption({
+    ...miniBase(t), ...axisMini(t, labels, (v) => fmtMs(v)),
+    series: [
+      { name: 'P50', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.4, color: t.palette[2] }, data: ttftHistory.map((v) => v * 0.55) },
+      { name: 'P95', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: t.palette[0] },
+        areaStyle: { color: t.palette[0], opacity: 0.08 }, data: ttftHistory },
+    ],
+  }, true);
+  charts.chartTps.setOption({
+    ...miniBase(t), ...axisMini(t, labels, (v) => fmtK(v)),
+    series: [{ name: 'token/s', type: 'line', smooth: true, symbol: 'none', lineStyle: { width: 1.5, color: t.palette[1] },
+      areaStyle: { color: t.palette[1], opacity: 0.14 }, data: tpsHistory }],
+  }, true);
+}
+
+function spark(el, values, color) {
+  if (!el) return;
+  const w = 68, h = 22, pad = 2;
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => `${(pad + (i / (values.length - 1)) * (w - pad * 2)).toFixed(1)},${(h - pad - ((v - min) / span) * (h - pad * 2)).toFixed(1)}`);
+  el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><circle cx="${w - pad}" cy="${pts[pts.length - 1].split(',')[1]}" r="1.7" fill="${color}"/></svg>`;
+}
+function rowSpark(values, color) {
+  const w = 52, h = 16, pad = 1;
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => `${(pad + (i / Math.max(1, values.length - 1)) * (w - pad * 2)).toFixed(1)},${(h - pad - ((v - min) / span) * (h - pad * 2)).toFixed(1)}`);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/></svg>`;
+}
+
+function createSession() {
+  const [model, upstream] = MODELS[Math.floor(rnd() * MODELS.length)];
+  const [key, user] = KEYS[Math.floor(rnd() * KEYS.length)];
+  const route = model.startsWith('claude') ? 'claude-code' : model === 'qwen-max' ? 'qwen-max' : model === 'gpt-4.1' ? 'chat-smart' : 'chat-fast';
+  seq += 1;
+  const s = {
+    id: 'req_' + (0x3f2a1b + seq * 7919).toString(16),
+    model, upstream, route, key, user,
+    state: 'waiting', phase: 0,
+    startedAt: now(), firstTokenAt: null, endedAt: null,
+    tokens: 0, text: '', history: [0, 0, 0, 0, 0, 0, 0, 0],
+    chars: 0, status: 0, err: '', cost: 0, deltas: 0,
+    lastDeltaAt: now(), lastRate: 0, rate: 0,
+  };
+  sessions.set(s.id, s);
+  event('start');
+  // 连接上游 → 首 token
+  setTimeout(() => {
+    if (disconnected) return;
+    s.state = 'attempting';
+    setTimeout(() => {
+      if (disconnected) return;
+      s.firstTokenAt = now();
+      s.state = 'streaming';
+      event('delta', 1);
+      s.text = SENTENCES[Math.floor(rnd() * SENTENCES.length)] + ' ' + chunkFor(s);
+      s.tokens += 12;
+      s.rate = 24;
+      s.chars += s.text.length;
+      maybeFollow(s);
+      scheduleChunks(s);
+    }, 120 + rnd() * 900);
+  }, 60 + rnd() * 500);
+}
+
+function chunkFor(s) {
+  const r = rnd();
+  if (r < 0.06) return '\n\n';
+  if (r < 0.12) return '```js\nconst frame = { type: "delta", seq };\n```\n';
+  if (r < 0.22) return SENTENCES[Math.floor(rnd() * SENTENCES.length)] + ' ';
+  const n = 1 + Math.floor(rnd() * 4);
+  return Array.from({ length: n }, () => WORDS[Math.floor(rnd() * WORDS.length)]).join(' ') + ' ';
+}
+
+function scheduleChunks(s) {
+  if (s.state !== 'streaming') return;
+  const delay = 55 + rnd() * 120;
+  setTimeout(() => {
+    if (s.state !== 'streaming' || disconnected) return;
+    const piece = chunkFor(s);
+    const tok = Math.max(1, Math.round(piece.length / 3.4));
+    s.tokens += tok;
+    s.text += piece;
+    s.chars += piece.length;
+    s.rate = Math.round(tok * (1000 / delay));
+    s.lastRate = s.rate;
+    s.deltas++;
+    if (!userMode || s.key === 'cli-main') deltaCount++;
+    event('delta');
+    if (s.state === 'streaming' && rnd() < 0.012) {
+      s.state = 'done';
+      s.status = rnd() < 0.75 ? 200 : 503;
+      if (s.status !== 200) { s.state = 'error'; s.err = 'upstream overloaded'; }
+      s.endedAt = now();
+      s.cost = (s.tokens / 1000) * 0.0021 + 0.0004;
+      finishSession(s);
+      return;
+    }
+    if (s.state === 'streaming' && rnd() < 0.008) {
+      s.state = 'done';
+      s.status = 200;
+      s.endedAt = now();
+      s.cost = (s.tokens / 1000) * 0.0021 + 0.0004;
+      finishSession(s);
+      return;
+    }
+    if (selectedId === s.id && !paused) {
+      appendText(piece);
+      updateStreamMeta(s);
+    }
+    maybeFollow(s);
+    scheduleChunks(s);
+  }, delay);
+}
+
+function finishSession(s) {
+  event('end');
+  completed.unshift({ ...s });
+  completed = completed.slice(0, 12);
+  sessions.delete(s.id);
+  if (selectedId === s.id) {
+    selectedId = s.id;
+    updateStreamMeta(s);
+    const st = $('#streamState');
+    st.textContent = s.status === 200 ? '已完成' : '失败 ' + s.status;
+    st.className = 'chip ' + (s.status === 200 ? 'ok' : 'bad');
+  }
+  renderCompleted();
+  renderRows();
+  renderKpis();
+  renderEventPanel();
+}
+
+function event(kind, n = 1) {
+  lastEventAt = now();
+  if (paused) {
+    buffered += n;
+    const b = $('#bBanner'); if (b) b.textContent = buffered;
+    return;
+  }
+  if (backpressure && kind === 'delta' && rnd() < 0.35) {
+    dropped += n;
+    $('#dropTotal').textContent = fmtInt(dropped);
+    $('[data-lk="dropped"]').textContent = fmtInt(dropped);
+    const bp = $('#bpChip'); bp.textContent = '背压丢帧'; bp.className = 'chip bad';
+    return;
+  }
+}
+
+function maybeFollow(s) {
+  if (userMode && s.key !== 'cli-main') return;
+  if (!$('#followNew').checked || manualSelect) return;
+  if (selectedId === s.id) return;
+  const cur = sessions.get(selectedId);
+  if (selectedId && cur && cur.state === 'streaming') return;
+  selectedId = s.id;
+  resetStreamView(s);
+  renderRows();
+}
+
+function resetStreamView(s) {
+  const el = $('#streamText');
+  if (userMode) {
+    el.innerHTML = `<span class="stream-empty"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>普通用户不返回上游正文</span><span class="muted">只显示自己的请求元数据；需管理员开启 live_text_for_users 并脱敏后才可见</span></span>`;
+  } else {
+    el.innerHTML = '';
+  }
+  if (s && !userMode) { el.textContent = ''; }
+  $('#streamId').textContent = s ? s.id : '未选择请求';
+  $('#streamModel').textContent = s ? s.model : '—';
+  $('#streamRoute').textContent = s ? s.route : '—';
+  $('#streamKey').textContent = s ? s.key : '—';
+  $('#streamTtft').textContent = s && s.firstTokenAt ? fmtMs(s.firstTokenAt - s.startedAt) : '—';
+  $('#streamTok').textContent = s ? fmtInt(s.tokens) : '0';
+  $('#streamDur').textContent = s ? ((now() - s.startedAt) / 1000).toFixed(1) + 's' : '0.0s';
+  $('#streamRate').textContent = s ? fmtInt(s.rate || 0) : '0';
+  $('#streamState').textContent = s ? (s.state === 'streaming' ? '流式输出' : s.state === 'attempting' ? '连接上游' : '等待') : '空闲';
+  $('#streamState').className = 'chip ' + (s ? (s.state === 'streaming' ? 'ok' : 'warn') : 'ok');
+  $('#deltaCount').textContent = s ? s.deltas : 0;
+  if (s && s.text) appendText(userMode ? '' : s.text);
+}
+
+function appendText(piece) {
+  if (userMode) return;
+  const el = $('#streamText');
+  if (el.querySelector('.stream-empty')) el.textContent = '';
+  const caret = el.querySelector('.caret');
+  if (caret) caret.remove();
+  const span = document.createElement('span');
+  span.textContent = maskOn ? redact(piece) : piece;
+  el.appendChild(span);
+  const c = document.createElement('span');
+  c.className = 'caret';
+  el.appendChild(c);
+  if (followScroll) el.scrollTop = el.scrollHeight;
+}
+
+function updateStreamMeta(s) {
+  $('#streamTtft').textContent = s.firstTokenAt ? fmtMs(s.firstTokenAt - s.startedAt) : '—';
+  $('#streamTok').textContent = fmtInt(s.tokens);
+  $('#streamDur').textContent = ((now() - s.startedAt) / 1000).toFixed(1) + 's';
+  $('#streamRate').textContent = fmtInt(s.rate || 0);
+  $('#deltaCount').textContent = s.deltas;
+}
+
+function visibleSessions() {
+  const rf = $('#routeFilter').value;
+  const kf = $('#keyFilter').value;
+  let list = [...sessions.values()];
+  if (userMode) list = list.filter((s) => s.key === 'cli-main');
+  if (rf) list = list.filter((s) => s.route === rf);
+  if (kf) list = list.filter((s) => s.key === kf);
+  if ($('#onlyStream').checked) list = list.filter((s) => s.state === 'streaming');
+  return list.sort((a, b) => b.startedAt - a.startedAt);
+}
+
+function stateChip(s) {
+  if (s.state === 'waiting') return '<span class="rowdot wait"></span>等待上游';
+  if (s.state === 'attempting') return '<span class="rowdot attempt"></span>连接上游';
+  if (s.state === 'streaming') return '<span class="rowdot stream"></span>流式输出';
+  if (s.state === 'error') return '<span class="rowdot bad"></span>失败';
+  return '<span class="rowdot done"></span>已完成';
+}
+
+function renderRows() {
+  const list = visibleSessions();
+  const t = theme();
+  $('#rowCount').textContent = list.length;
+  $('#rowsEmpty').classList.toggle('hidden', list.length > 0);
+  $('#rows').innerHTML = list.map((s) => {
+    const dur = ((s.endedAt || now()) - s.startedAt) / 1000;
+    const ttft = s.firstTokenAt ? fmtMs(s.firstTokenAt - s.startedAt) : '<span class="ttft-pending">—</span>';
+    const rate = s.state === 'streaming' ? (s.lastRate || 0) : 0;
+    s.history.push(rate); s.history.shift();
+    return `<tr data-id="${s.id}" class="${s.id === selectedId ? 'sel' : ''}">
+      <td><span class="status-cell">${stateChip(s)}</span></td>
+      <td><div class="model-cell"><b>${s.model}</b><span>${s.upstream}${userMode ? '' : ' · ' + s.user}</span></div></td>
+      <td class="hide-sm"><span class="route-badge">${s.route}</span></td>
+      <td class="hide-sm">${s.key}${userMode ? '' : `<div class="muted" style="font-size:10px">${s.user}</div>`}</td>
+      <td class="right cell-ttft">${ttft}</td>
+      <td class="right num">${s.tokens ? fmtInt(s.tokens) : '—'}</td>
+      <td class="hide-sm"><span class="tok-bar">${rowSpark(s.history.slice(-12), t.palette[1])}<span class="muted num" style="font-size:10px">${rate ? rate + '/s' : ''}</span></span></td>
+      <td class="right dur">${dur.toFixed(1)}s</td>
+    </tr>`;
+  }).join('');
+  $$('#rows tr').forEach((tr) => tr.addEventListener('click', () => {
+    selectedId = tr.dataset.id;
+    manualSelect = true;
+    const s = sessions.get(selectedId);
+    resetStreamView(s);
+    if (s && s.text) appendText(userMode ? '' : s.text);
+    renderRows();
+  }));
+}
+
+function renderCompleted() {
+  const list = userMode ? completed.filter((s) => s.key === 'cli-main') : completed;
+  $('#doneEmpty').classList.toggle('hidden', list.length > 0);
+  $('#doneRows').innerHTML = list.map((s) => {
+    const dur = ((s.endedAt || now()) - s.startedAt) / 1000;
+    return `<tr>
+      <td><span class="chip ${s.status === 200 ? 'ok' : 'bad'}">${s.status}</span></td>
+      <td class="mono" style="font-size:10.5px">${s.id}</td>
+      <td>${s.model} <span class="muted mono" style="font-size:10px">${s.upstream}</span></td>
+      <td><span class="route-badge">${s.route}</span></td>
+      <td>${s.key}${userMode ? '' : `<div class="muted" style="font-size:10px">${s.user}</div>`}</td>
+      <td class="right num">${s.firstTokenAt ? fmtMs(s.firstTokenAt - s.startedAt) : '—'}</td>
+      <td class="right num">${fmtInt(s.tokens)}</td>
+      <td class="right num">${dur.toFixed(2)}s</td>
+      <td class="right num">${fmtCost(s.cost)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function agg() {
+  const list = [...sessions.values()].filter((s) => !userMode || s.key === 'cli-main');
+  const streaming = list.filter((s) => s.state === 'streaming');
+  const ttfts = list.filter((s) => s.firstTokenAt).map((s) => s.firstTokenAt - s.startedAt).sort((a, b) => a - b);
+  const p50 = ttfts.length ? ttfts[Math.floor(ttfts.length * 0.5)] : 0;
+  const p95 = ttfts.length ? ttfts[Math.min(ttfts.length - 1, Math.floor(ttfts.length * 0.95))] : 0;
+  const tps = streaming.reduce((a, s) => a + (s.rate || 0), 0);
+  return { list, streaming, p50, p95, tps };
+}
+
+function renderKpis() {
+  const t = theme();
+  const { list, streaming, p50, p95, tps } = agg();
+  const set = (k, v) => { const el = $(`[data-lk="${k}"]`); if (el) el.innerHTML = v; };
+  set('inflight', fmtInt(list.length));
+  set('waiting', `${list.filter((s) => s.state === 'waiting').length} 等待 · ${list.filter((s) => s.state === 'attempting').length} 连接中`);
+  set('streaming', fmtInt(streaming.length));
+  set('ttft', p95 ? fmtMs(p95) : '—');
+  set('ttftSub', `P50 ${p50 ? fmtMs(p50) : '—'}`);
+  set('tps', fmtK(tps));
+  set('events', fmtInt(eventHistory[eventHistory.length - 1]));
+  set('dropped', fmtInt(dropped));
+  set('buffer', `队列 ${backpressure ? 37 : 0} · 已合并 ${buffered}`);
+  const bp = $('#bpChip');
+  bp.textContent = dropped > 0 ? '背压丢帧' : '无背压';
+  bp.className = 'chip ' + (dropped > 0 ? 'bad' : 'ok');
+  spark($('[data-lspark="inflight"]'), concHistory.slice(-30), t.palette[0]);
+  spark($('[data-lspark="streaming"]'), concHistory.slice(-30).map((v) => v - 4), t.palette[2]);
+  spark($('[data-lspark="ttft"]'), ttftHistory.slice(-30), t.palette[0]);
+  spark($('[data-lspark="tps"]'), tpsHistory.slice(-30), t.palette[1]);
+  spark($('[data-lspark="events"]'), eventHistory.slice(-30), t.palette[3]);
+  $('#concNow').textContent = `${list.length} 在途`;
+  $('#ttftNow').textContent = p95 ? fmtMs(p95) : '—';
+  $('#tpsNow').textContent = fmtK(tps) + ' tok/s';
+  $('#ttftChip').textContent = p95 ? `P95 ${fmtMs(p95)}` : '—';
+}
+
+function renderEventPanel() {
+  const total = Math.max(1, eventHistory[eventHistory.length - 1]);
+  const rows = [
+    ['start', Math.round(total * 0.06), 'ok'],
+    ['delta', Math.round(total * 0.86), ''],
+    ['end', Math.round(total * 0.06), 'warn'],
+    ['heartbeat', 1, 'info'],
+  ];
+  $('#evtList').innerHTML = rows.map(([name, v, cls]) => `<div class="evt-row">
+    <span class="mono">${name}</span>
+    <span class="evt-bar"><i style="width:${Math.min(100, (v / total) * 100)}%"></i></span>
+    <b>${fmtInt(v)}/s</b>
+  </div>`).join('');
+  $('#queueDepth').textContent = backpressure ? '37' : '0';
+  $('#dropTotal').textContent = fmtInt(dropped);
+  $('#reconnects').textContent = reconnects;
+  $('#hbAge').textContent = Math.max(0, 15 - heartbeatAge).toFixed(1) + 's';
+  $('#bufferCount').textContent = buffered;
+}
+
+function tick() {
+  if (!paused) {
+    const { list, tps } = agg();
+    const t = theme();
+    // 1s 窗口滚动
+    concHistory.push(list.length); concHistory.shift();
+    const ttfts = list.filter((s) => s.firstTokenAt).map((s) => s.firstTokenAt - s.startedAt);
+    ttftHistory.push(ttfts.length ? Math.max(...ttfts) : 500 + rnd() * 200); ttftHistory.shift();
+    tpsHistory.push(tps || 200); tpsHistory.shift();
+    eventHistory.push(Math.max(1, deltaCount - prevDeltaCount + list.length)); eventHistory.shift();
+    prevDeltaCount = deltaCount;
+    heartbeatAge += 1;
+    if (heartbeatAge > 15) heartbeatAge = 0.2;
+    $('#lastEvent').textContent = `最后事件 ${((now() - lastEventAt) / 1000).toFixed(1)}s 前`;
+    renderCharts();
+    renderRows();
+    renderKpis();
+    renderEventPanel();
+    const s = sessions.get(selectedId) || completed.find((x) => x.id === selectedId);
+    if (s && s.state === 'streaming') { updateStreamMeta(s); }
+  } else {
+    $('#bufferCount').textContent = buffered;
+    $('#lastEvent').textContent = '已暂停 · 不再渲染';
+  }
+}
+
+let t0 = now();
+function loop() {
+  if (now() - t0 > 1000) { t0 = now(); tick(); }
+  requestAnimationFrame(loop);
+}
+
+// 演示控制
+function setMode(next) {
+  mode = next;
+  $$('#demoSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === next));
+  const banner = $('#banner');
+  banner.classList.add('hidden'); banner.className = 'banner hidden';
+  const wasPaused = paused;
+  userMode = next === 'user';
+  paused = next === 'paused';
+  if (next === 'user') {
+    selectedId = null; manualSelect = false;
+    $('#streamId').textContent = '未选择请求';
+    $('#streamModel').textContent = '—'; $('#streamRoute').textContent = '—'; $('#streamKey').textContent = '—';
+    $('#streamTtft').textContent = '—'; $('#streamTok').textContent = '0'; $('#streamDur').textContent = '0.0s'; $('#streamRate').textContent = '0';
+    $('#streamState').textContent = '受限'; $('#streamState').className = 'chip warn';
+  }
+  if (wasPaused && !paused) buffered = 0;
+  backpressure = next === 'backpressure';
+  disconnected = next === 'disconnect';
+  $('#scopeChip').textContent = userMode ? '普通用户 · 仅自己的请求' : '管理员 · 全部用户';
+  $('#scopeNote').textContent = userMode
+    ? '普通用户只收到自己的请求；正文默认不下发（此处用遮罩示意）。'
+    : '管理员可见全部请求的正文；正文不落库、不进请求日志。';
+  $('#pauseBtn').innerHTML = paused ? '▶ 恢复' : 'Ⅱ 暂停';
+  if (paused) {
+    banner.className = 'banner';
+    banner.innerHTML = `<span>已暂停渲染：连接仍保持，事件在客户端缓冲（已缓冲 <b id="bBanner">${buffered}</b> 个）。恢复时合并为一次快照，不重放全部 delta。</span><button class="btn sm" id="resumeBtn">恢复</button>`;
+    $('#resumeBtn').onclick = () => setMode('admin');
+  }
+  if (backpressure) {
+    banner.className = 'banner';
+    banner.innerHTML = `<span>模拟背压：delta 已丢弃 35%，start / end 不丢；点击“强制重同步”补齐状态。</span>`;
+  }
+  if (disconnected) {
+    banner.className = 'banner bad';
+    banner.innerHTML = `<span>连接断开，正在重连…（指数退避 1s → 2s → 4s，最多 30s）；表格保留最后一次快照。</span>`;
+    $('#connText').textContent = '重连中…';
+    $('#connDot').className = 'live-dot err';
+    setTimeout(() => {
+      if (mode !== 'disconnect') return;
+      reconnects += 1;
+      banner.className = 'banner';
+      banner.innerHTML = `<span>已重连并收到服务端 snapshot；已丢弃的增量用最新文本覆盖，无需逐条重放。</span>`;
+      $('#connText').textContent = 'WebSocket 已连接 · 事件流';
+      $('#connDot').className = 'live-dot pulsing';
+      setTimeout(() => { if (mode === 'disconnect') setMode('admin'); }, 1800);
+    }, 2600);
+  }
+  if (next === 'admin') {
+    $('#connText').textContent = 'WebSocket 已连接 · 事件流';
+    $('#connDot').className = 'live-dot pulsing';
+    const s = sessions.get(selectedId);
+    if (s && !userMode) {
+      const el = $('#streamText');
+      el.textContent = maskOn ? redact(s.text) : s.text;
+      const c = document.createElement('span'); c.className = 'caret'; el.appendChild(c);
+      if (followScroll) el.scrollTop = el.scrollHeight;
+    }
+  }
+  const el = $('#streamText');
+  if (userMode) {
+    el.innerHTML = `<span class="stream-empty"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>普通用户不返回上游正文</span><span class="muted">只显示自己的请求元数据；需管理员开启 live_text_for_users 并脱敏后才可见</span></span>`;
+  } else if (!selectedId) {
+    el.innerHTML = `<span class="stream-empty"><span>点击左侧任意请求查看实时输出</span><span class="muted">增量在浏览器侧按 50ms 合并渲染</span></span>`;
+  }
+  renderRows(); renderCompleted(); renderKpis(); renderEventPanel();
+}
+
+$('#demoSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mode === 'paused' && paused) { setMode('admin'); return; }
+  setMode(b.dataset.mode);
+});
+$('#pauseBtn').addEventListener('click', () => setMode(paused ? 'admin' : 'paused'));
+$('#clearBtn').addEventListener('click', () => {
+  completed = [];
+  buffered = 0;
+  renderCompleted(); renderKpis(); renderEventPanel();
+  const s = sessions.get(selectedId);
+  if (s) { s.text = ''; resetStreamView(s); }
+  else $('#streamText').innerHTML = `<span class="stream-empty"><span>点击左侧任意请求查看实时输出</span><span class="muted">增量在浏览器侧按 50ms 合并渲染</span></span>`;
+});
+$('#followBtn').addEventListener('click', () => {
+  followScroll = !followScroll;
+  $('#followBtn').textContent = followScroll ? '跟随滚动' : '已暂停跟随';
+});
+$('#maskBtn').addEventListener('click', () => {
+  maskOn = !maskOn;
+  $('#maskBtn').textContent = '脱敏：' + (maskOn ? '开' : '关');
+  const s = sessions.get(selectedId);
+  if (s && !userMode) {
+    const el = $('#streamText');
+    el.textContent = maskOn ? redact(s.text) : s.text;
+  }
+});
+$('#copyBtn').addEventListener('click', () => {
+  const s = sessions.get(selectedId);
+  if (s) navigator.clipboard?.writeText(maskOn ? redact(s.text) : s.text);
+});
+$('#resyncBtn').addEventListener('click', () => {
+  dropped = 0;
+  const banner = $('#banner');
+  banner.className = 'banner';
+  banner.innerHTML = '<span>已请求 snapshot 并对账：在途 8 条，丢弃计数清零。</span>';
+  const s = sessions.get(selectedId);
+  if (s) {
+    const el = $('#streamText');
+    el.textContent = (maskOn ? redact(s.text) : s.text) + '\n\n[resync] 本行以上为对账后文本\n';
+    if (followScroll) el.scrollTop = el.scrollHeight;
+  }
+  renderKpis(); renderEventPanel();
+});
+$('#routeFilter').addEventListener('change', renderRows);
+$('#keyFilter').addEventListener('change', renderRows);
+$('#onlyStream').addEventListener('change', renderRows);
+$('#followNew').addEventListener('change', (e) => { if (e.target.checked) manualSelect = false; });
+setInterval(() => {
+  if (paused) return;
+  renderRows(); renderKpis(); renderEventPanel();
+  const s = sessions.get(selectedId);
+  if (s) updateStreamMeta(s);
+}, 380);
+$('#themeBtn').addEventListener('click', () => {
+  document.documentElement.classList.toggle('dark');
+  setTimeout(() => { renderCharts(); renderRows(); renderKpis(); }, 30);
+});
+
+// 启动：先铺 6 条，之后持续产生
+['chartConc', 'chartTtft', 'chartTps'].forEach(initChart);
+renderCharts();
+renderEventPanel();
+renderCompleted();
+renderKpis();
+renderRows();
+for (let i = 0; i < 6; i++) setTimeout(createSession, i * 260);
+setInterval(() => {
+  if (disconnected || paused) return;
+  if (sessions.size < 12 && rnd() < 0.85) createSession();
+}, 750);
+loop();
+const qmode = new URLSearchParams(location.search).get('mode');
+if (qmode) setTimeout(() => setMode(qmode), 1400);
+</script>
+</body>
+</html>
