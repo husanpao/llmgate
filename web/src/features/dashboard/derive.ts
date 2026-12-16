@@ -8,43 +8,62 @@ import type {
 
 export const MAX_SAMPLES = 180
 export const MAX_RECENT = 200
-export const MAX_CHART_POINTS = 61
+export const MAX_CHART_POINTS = 3600
 
 /** charts.series[] → 图表统一坐标点 */
 export function pointFromChart(p: ChartPoint): LivePoint {
+  const err5 = p.err5 ?? p.errors
+  const err4 = p.err4 ?? 0
   return {
     ts: p.ts,
     requests: p.requests,
+    ok: p.ok ?? Math.max(0, p.requests - err4 - err5),
+    err4,
+    err5,
     tokens: p.tokens,
+    tokensIn: p.tokens_in ?? null,
+    tokensOut: p.tokens_out ?? null,
+    cacheHits: p.cache_hits,
+    cacheRead: p.cache_read_tokens,
     errors: p.errors,
     errorRate: p.error_rate,
     cost: p.cost_usd,
     p50: p.p50_ms,
     p95: p.p95_ms,
     p99: null,
-    cacheHits: p.cache_hits,
-    cacheRead: p.cache_read_tokens,
+    ttftP95: p.ttft_p95_ms ?? null,
     concurrency: p.concurrency,
     streams: p.streams,
+    queued: p.queued ?? 0,
+    maxConcurrency: p.max_concurrency ?? null,
   }
 }
 
 /** 旧后端按秒累积的样本 → 图表统一坐标点 */
 export function pointFromSample(s: DashboardSample): LivePoint {
+  const errors = Math.round(s.errorRate * s.qps)
   return {
     ts: s.ts,
     requests: s.qps,
+    ok: Math.max(0, s.qps - errors),
+    err4: 0,
+    err5: errors,
     tokens: s.tokens,
-    errors: Math.round(s.errorRate * s.qps),
+    tokensIn: s.tokensIn,
+    tokensOut: s.tokensOut,
+    cacheHits: 0,
+    cacheRead: 0,
+    errors,
     errorRate: s.errorRate,
     cost: s.cost,
     p50: s.p50,
     p95: s.p95,
     p99: s.p99,
-    cacheHits: 0,
-    cacheRead: 0,
+    ttftP95: null,
     concurrency: s.inflight ?? s.streams,
     streams: s.streams,
+    queued: 0,
+    maxConcurrency: null,
   }
 }
 

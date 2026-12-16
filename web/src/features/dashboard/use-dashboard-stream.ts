@@ -15,7 +15,7 @@ export function useDashboardStream() {
   const [mode, setMode] = useState<DashboardMode>('connecting')
   const [data, setData] = useState(createDashboardData)
   const [paused, setPaused] = useState(false)
-  const [sessionsPaused, setSessionsPaused] = useState(false)
+  const [reconnects, setReconnects] = useState(0)
 
   const dataRef = useRef(data)
   const retry = useRef(0)
@@ -25,7 +25,6 @@ export function useDashboardStream() {
   const transport = useRef<'ws' | 'sse'>('ws')
   const suppressClose = useRef(false)
   const pausedRef = useRef(false)
-  const sessionsPausedRef = useRef(false)
   const actions = useRef<{ connect: () => void; close: () => void }>({ connect: () => {}, close: () => {} })
   const resyncRef = useRef<() => void>(() => {})
 
@@ -45,7 +44,6 @@ export function useDashboardStream() {
 
     const apply = (frame: DashboardFrame) => {
       retry.current = 0
-      if (frame.type === 'session' && sessionsPausedRef.current) return
       const result = applyDashboardFrame(dataRef.current, frame)
       if (result.state !== dataRef.current) {
         dataRef.current = result.state
@@ -85,6 +83,7 @@ export function useDashboardStream() {
         }
         if (!mounted || pausedRef.current || document.hidden) return
         retry.current += 1
+        setReconnects((n) => n + 1)
         if (retry.current >= 3) {
           transport.current = 'sse'
           connectSSE()
@@ -117,6 +116,7 @@ export function useDashboardStream() {
         es.current = null
         if (!mounted || pausedRef.current || document.hidden) return
         retry.current += 1
+        setReconnects((n) => n + 1)
         if (retry.current >= 3) {
           setMode('poll')
           return
@@ -196,16 +196,6 @@ export function useDashboardStream() {
     resyncRef.current()
   }, [])
 
-  const pauseSessions = useCallback(() => {
-    sessionsPausedRef.current = true
-    setSessionsPaused(true)
-  }, [])
-
-  const resumeSessions = useCallback(() => {
-    sessionsPausedRef.current = false
-    setSessionsPaused(false)
-  }, [])
-
   const clearDeltas = useCallback(() => {
     const next = { ...dataRef.current, deltas: [] }
     dataRef.current = next
@@ -213,8 +203,8 @@ export function useDashboardStream() {
   }, [])
 
   return {
-    mode, paused, sessionsPaused,
+    mode, paused, reconnects,
     ...data,
-    pause, resume, reconnect, resync, pauseSessions, resumeSessions, clearDeltas,
+    pause, resume, reconnect, resync, clearDeltas,
   }
 }

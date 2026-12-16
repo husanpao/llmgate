@@ -24,9 +24,12 @@ export interface DashboardData {
   sessions: Record<string, SessionRow>
   deltas: DeltaEntry[]
   sessionDropped: number
+  frameCounts: Record<string, number>
+  sessionEventCounts: Record<string, number>
   requests24: number
   cost24: number
   lastAt: number
+  lastSessionAt: number
 }
 
 export function createDashboardData(): DashboardData {
@@ -47,9 +50,12 @@ export function createDashboardData(): DashboardData {
     sessions: {},
     deltas: [],
     sessionDropped: 0,
+    frameCounts: {},
+    sessionEventCounts: {},
     requests24: 0,
     cost24: 0,
     lastAt: 0,
+    lastSessionAt: 0,
   }
 }
 
@@ -59,19 +65,22 @@ export interface ReduceResult {
   resync: boolean
 }
 
-const MAX_SESSION_TEXT = 8192
-const DONE_KEEP_MS = 30_000
+const MAX_SESSION_TEXT = 64 * 1024
+const MAX_DELTA_LOG = 300
+const DONE_KEEP_MS = 60_000
 const ACTIVE_KEEP_MS = 5 * 60_000
 
 export function applyDashboardFrame(prev: DashboardData, frame: DashboardFrame): ReduceResult {
+  const counts = { ...prev.frameCounts, [frame.type]: (prev.frameCounts[frame.type] ?? 0) + 1 }
   if (frame.type === 'session') {
-    return { state: applySessionFrame(prev, frame as SessionFrame), resync: false }
+    return { state: applySessionFrame({ ...prev, frameCounts: counts }, frame as SessionFrame), resync: false }
   }
   if (frame.type === 'alert') {
     const a = frame as AlertFrame
     return {
       state: {
         ...prev,
+        frameCounts: counts,
         lastAt: frame.ts || Date.now(),
         alerts: [{ level: a.level, code: a.code, message: a.message, ts: a.ts }, ...prev.alerts].slice(0, 5),
       },
@@ -79,7 +88,7 @@ export function applyDashboardFrame(prev: DashboardData, frame: DashboardFrame):
     }
   }
   if (frame.type !== 'snapshot' && frame.type !== 'delta') {
-    return { state: { ...prev, lastAt: frame.ts || Date.now() }, resync: false }
+    return { state: { ...prev, frameCounts: counts, lastAt: frame.ts || Date.now() }, resync: false }
   }
 
   const f = frame as DataFrame
@@ -89,6 +98,7 @@ export function applyDashboardFrame(prev: DashboardData, frame: DashboardFrame):
 
   let next: DashboardData = {
     ...prev,
+    frameCounts: counts,
     seq: f.seq,
     lastAt: now,
     sessionDropped: Math.max(prev.sessionDropped, f.session_dropped ?? 0),
@@ -126,8 +136,10 @@ function applySessionFrame(prev: DashboardData, frame: SessionFrame): DashboardD
   const base: SessionRow = row ?? {
     requestId: s.request_id,
     model: s.model,
+    upstreamModel: s.upstream_model ?? '',
     route: s.route,
     key: s.key,
+    user: s.user ?? '',
     status: 0,
     stream: s.stream,
     ttftMs: 0,
@@ -142,13 +154,19 @@ function applySessionFrame(prev: DashboardData, frame: SessionFrame): DashboardD
     truncated: false,
     done: false,
     hasFirstToken: false,
+    rate: 0,
+    rateHistory: [],
+    deltaCount: 0,
+    error: '',
   }
 
   let next: SessionRow = {
     ...base,
     model: s.model || base.model,
+    upstreamModel: s.upstream_model ?? base.upstreamModel,
     route: s.route || base.route,
     key: s.key || base.key,
+    user: s.user ?? base.user,
     status: s.status || base.status,
     stream: s.stream,
     ttftMs: s.ttft_ms || base.ttftMs,
@@ -157,11 +175,16 @@ function applySessionFrame(prev: DashboardData, frame: SessionFrame): DashboardD
     outputTokens: s.output_tokens ?? base.outputTokens,
     elapsedMs: s.elapsed_ms || base.elapsedMs,
     costUsd: s.cost_usd ?? base.costUsd,
+    error: s.error ?? s.error_kind ?? base.error,
     updatedAt: now,
     truncated: base.truncated || s.truncated === true,
   }
   let deltas = prev.deltas
-  let sessionDropped = Math.max(prev.sessionDropped, frame.session_dropped ?? 0)
+  const sessionDropped = Math.max(prev.sessionDropped, frame.session_dropped ?? 0)
+  const eventCounts = {
+    ...prev.sessionEventCounts,
+    [s.event]: (prev.sessionEventCounts[s.event] ?? 0) + 1,
+  }
 
   if (s.event === 'start') {
     next = {
@@ -178,6 +201,10 @@ function applySessionFrame(prev: DashboardData, frame: SessionFrame): DashboardD
       done: false,
       hasFirstToken: false,
       truncated: false,
+      rate: 0,
+      rateHistory: [],
+      deltaCount: 0,
+      error: '',
     }
   } else if (s.event === 'first_token') {
     next.hasFirstToken = true
@@ -185,9 +212,15 @@ function applySessionFrame(prev: DashboardData, frame: SessionFrame): DashboardD
     next.hasFirstToken = true
     if (s.delta) {
       const clean = redactSnippet(s.delta, MAX_SESSION_TEXT)
-      next.text = `${base.text}${clean.text}`.slice(-MAX_SESSION_TEXT)
-      next.truncated = next.truncated || clean.redacted
+      const merged = `${base.text}${clean.text}`
+      next.text = merged.length > MAX_SESSION_TEXT ? merged.slice(merged.length - MAX_SESSION_TEXT) : merged
+      next.truncated = next.truncated || clean.redacted || merged.length > MAX_SESSION_TEXT
       const tokenDelta = s.tokens > base.tokens ? s.tokens - base.tokens : Math.max(1, Math.round(s.delta.length / 4))
+      const dt = Math.max(0.05, (now - base.updatedAt) / 1000)
+      const instant = tokenDelta / dt
+      next.rate = base.rate > 0 ? base.rate * 0.55 + instant * 0.45 : instant
+      next.rateHistory = [...base.rateHistory, Math.round(next.rate)].slice(-12)
+      next.deltaCount = base.deltaCount + 1
       const entry: DeltaEntry = {
         key: `${s.request_id}-${now}-${prev.deltas.length}`,
         requestId: s.request_id,
@@ -197,24 +230,28 @@ function applySessionFrame(prev: DashboardData, frame: SessionFrame): DashboardD
         redacted: clean.redacted,
         done: false,
       }
-      deltas = [...prev.deltas, entry].slice(-300)
+      deltas = [...prev.deltas, entry].slice(-MAX_DELTA_LOG)
     }
   } else if (s.event === 'end') {
     next.done = true
+    next.rate = 0
     next.tokens = s.tokens || base.tokens
     next.inputTokens = s.input_tokens ?? base.inputTokens
     next.outputTokens = s.output_tokens ?? base.outputTokens
     next.elapsedMs = s.elapsed_ms || base.elapsedMs
     next.costUsd = s.cost_usd ?? base.costUsd
     next.status = s.status
+    next.error = s.error ?? s.error_kind ?? base.error
   }
 
   return {
     ...prev,
     lastAt: now,
+    lastSessionAt: now,
     sessions: { ...prev.sessions, [s.request_id]: next },
     deltas,
     sessionDropped,
+    sessionEventCounts: eventCounts,
   }
 }
 

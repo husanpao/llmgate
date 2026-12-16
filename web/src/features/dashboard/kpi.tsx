@@ -2,16 +2,16 @@ import { type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /** 迷你趋势线：纯 SVG，避免为每张 KPI 再起一个 ECharts 实例。 */
-export function Sparkline({ values, color, height = 36, className }: {
+export function Sparkline({ values, color, height = 36, width = 96, className }: {
   values: number[]
   color: string
   height?: number
+  width?: number
   className?: string
 }) {
-  const width = 96
   const data = values.filter((v) => Number.isFinite(v))
   if (data.length < 2) {
-    return <div className={cn('w-24', className)} style={{ height }} aria-hidden />
+    return <div className={cn('shrink-0', className)} style={{ height, width }} aria-hidden />
   }
   const min = Math.min(...data)
   const max = Math.max(...data)
