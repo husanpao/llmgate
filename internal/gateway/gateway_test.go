@@ -794,3 +794,73 @@ func TestDashboardSessionStreamLifecycle(t *testing.T) {
 		}
 	}
 }
+
+// TestDashboardSessionEndKeepsEstimatedTokens covers upstreams that omit the
+// usage chunk: end must keep the cumulative delta estimate instead of 0.
+func TestDashboardSessionEndKeepsEstimatedTokens(t *testing.T) {
+	env := newTestEnv(t)
+	sub, err := env.dash.Subscribe("root", "admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	<-sub.Frames() // initial snapshot
+
+	upstream := "data: {\"id\":\"1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hello world\"},\"finish_reason\":null}]}\n\n" +
+		"data: {\"id\":\"1\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n" +
+		"data: [DONE]\n\n"
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("content-type", "text/event-stream")
+		w.WriteHeader(200)
+		_, _ = io.WriteString(w, upstream)
+	}))
+	defer up.Close()
+	env.addRoute(t, "gpt-test", "openai", up.URL, "up-model", nil)
+
+	resp, body := env.post(t, "/v1/chat/completions", map[string]any{
+		"model": "gpt-test", "stream": true,
+		"messages": []any{map[string]any{"role": "user", "content": "hi"}},
+	}, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status %d: %s", resp.StatusCode, body)
+	}
+
+	var lastDelta int64
+	deadline := time.After(5 * time.Second)
+	for {
+		select {
+		case <-deadline:
+			t.Fatal("no session end event")
+		case frame := <-sub.Frames():
+			var f struct {
+				Type    string                  `json:"type"`
+				Session *dashboard.SessionFrame `json:"session"`
+			}
+			if err := json.Unmarshal(frame, &f); err != nil {
+				t.Fatal(err)
+			}
+			if f.Type != "session" || f.Session == nil {
+				continue
+			}
+			switch f.Session.Event {
+			case dashboard.SessionDelta:
+				if f.Session.Tokens <= 0 {
+					t.Fatalf("delta tokens: %+v", f.Session)
+				}
+				lastDelta = f.Session.Tokens
+			case dashboard.SessionEnd:
+				// "hello world" is 11 runes, so ceil(11/4) = 3.
+				if lastDelta != 3 {
+					t.Fatalf("last delta tokens = %d, want 3", lastDelta)
+				}
+				if f.Session.Tokens != 3 || f.Session.Tokens != lastDelta {
+					t.Fatalf("end tokens = %d, want %d: %+v", f.Session.Tokens, lastDelta, f.Session)
+				}
+				if f.Session.OutputTokens != 0 {
+					t.Fatalf("usage-less output_tokens should stay 0: %+v", f.Session)
+				}
+				return
+			}
+		}
+	}
+}

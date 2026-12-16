@@ -862,10 +862,16 @@ func (h *Handler) dashObserve(st *requestState) {
 	now := time.Now().UnixMilli()
 	if st.dashStarted {
 		h.flushSessionDelta(st, now)
+		// Streaming upstreams may omit the usage chunk; keep the estimate the
+		// delta frames already showed instead of overwriting it with 0.
+		output := st.usage.Output
+		if output == 0 {
+			output = int(estimatedOutputTokens(st.sessionChars))
+		}
 		h.dash.Session(dashboard.SessionEvent{
 			Kind: dashboard.SessionEnd, RequestID: st.id, UserID: user,
 			Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: st.stream,
-			Status: st.status, TTFTMs: st.ttftMs, Tokens: int64(st.usage.Output),
+			Status: st.status, TTFTMs: st.ttftMs, Tokens: int64(output),
 			InputTokens: int64(st.usage.Input), OutputTokens: int64(st.usage.Output),
 			ElapsedMs: now - st.startedAt, CostUSD: st.cost, At: now,
 		})
@@ -935,8 +941,17 @@ func (h *Handler) flushSessionDelta(st *requestState, now int64) {
 		Kind: dashboard.SessionDelta, RequestID: st.id, UserID: user,
 		Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: true,
 		Status: st.status, ElapsedMs: now - st.startedAt,
-		Tokens: int64(st.sessionChars / 4), Delta: text, At: now,
+		Tokens: estimatedOutputTokens(st.sessionChars), Delta: text, At: now,
 	})
+}
+
+// estimatedOutputTokens approximates output tokens from the rune count of the
+// streamed text (ceil(chars/4)); it is the fallback when usage is missing.
+func estimatedOutputTokens(chars int) int64 {
+	if chars <= 0 {
+		return 0
+	}
+	return int64((chars + 3) / 4)
 }
 
 // sessionDeltaText extracts generated text from the client frames produced for

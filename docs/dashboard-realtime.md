@@ -144,8 +144,8 @@
 | `status` | int | `start`/`first_token`/`delta` 为当前状态（通常 200），`end` 为最终状态；`start` 固定 0 表示未完成 |
 | `stream` | bool | 是否流式请求 |
 | `ttft_ms` | int | 首 token 耗时；`start`/`delta` 为 0，`first_token`/`end` 有值 |
-| `tokens` | int | `delta` 为已产生输出 tokens 的估算值（字符数/4），`end` 为实际 `output_tokens` |
-| `input_tokens` / `output_tokens` | int | 仅 `end`，实际 usage |
+| `tokens` | int | `delta` 为已产生输出 tokens 的估算值（`ceil(字符数/4)`，累计），`end` 为实际 `output_tokens`；上游未返回 usage 时回退为同一流式估算，不会覆盖为 0 |
+| `input_tokens` / `output_tokens` | int | 仅 `end` 且上游返回 usage 时出现，实际 usage |
 | `elapsed_ms` | int | 从请求开始到该事件的毫秒数 |
 | `delta` | string | 仅 `delta`，本次新增的可见生成文本（已按 256 runes 截断） |
 | `truncated` | bool | `delta` 文本是否被截断 |
@@ -200,6 +200,7 @@ data: {"type":"session","ts":1700000000885,"seq":42,"scope":"user","session":{..
 - 无用户归属的 Key（例如本地管理员 Key）产生的事件只发给管理员。
 - 事件不包含请求提示词、上游凭据或密钥；`key` 只是 Key 名称/ID。
 - `delta` 只包含客户端可见的生成文本：忽略 thinking/reasoning 与 tool 参数 JSON 增量。
+- usage 缺失（上游未发 usage chunk）时，`end.tokens` 保留流式累计估算，为 0 的情况只可能发生在确实没有输出文本的请求；此时 `input_tokens`/`output_tokens` 不出现。
 
 ### 3.3 背压、丢帧与限流
 
@@ -236,6 +237,7 @@ go test ./internal/dashboard -run XXX -bench BenchmarkTick100Connections -bencht
 | 每秒 200 帧限流 | `internal/dashboard#TestSessionRateLimit` |
 | 队列背压丢帧、慢连接不被逐出、`session_dropped` 透出 | `internal/dashboard#TestSessionBackpressureKeepsSubscriber` |
 | 真实网关请求产生 start/first_token/delta/end | `internal/gateway#TestDashboardSessionStreamLifecycle` |
+| usage 缺失时 end 保留流式 tokens 估算 | `internal/gateway#TestDashboardSessionEndKeepsEstimatedTokens` |
 | WS 帧延迟与 charts 上线 | `internal/server#TestDashboardWebSocketSessionFrameLatency` |
 | SSE 下 admin/user 事件隔离 | `internal/server#TestDashboardSessionScopeOverSSE` |
 | 100 连接 tick 成本 | `BenchmarkTick100Connections`：约 1.34 ms/op（含 60 秒图表序列） |
