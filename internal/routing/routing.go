@@ -415,7 +415,11 @@ func (t *Table) PlanWithRule(res Resolution, decision RuleDecision, maxAttempts 
 				kept = append(kept, cand)
 			}
 		}
-		base = kept
+		// A skip rule that drops every candidate keeps the original order so the
+		// request still has a chance to succeed (lg_router:apply_rule/6).
+		if len(kept) > 0 {
+			base = kept
+		}
 	}
 	return base, nil
 }

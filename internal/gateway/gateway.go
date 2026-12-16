@@ -18,6 +18,7 @@ import (
 	"github.com/husanpao/llmgate/internal/auth"
 	"github.com/husanpao/llmgate/internal/balance"
 	"github.com/husanpao/llmgate/internal/catalog"
+	"github.com/husanpao/llmgate/internal/classifier"
 	"github.com/husanpao/llmgate/internal/config"
 	"github.com/husanpao/llmgate/internal/health"
 	"github.com/husanpao/llmgate/internal/limits"
@@ -146,7 +147,10 @@ type Handler struct {
 	redact   *redact.Service
 	cache    *cache.Store
 	otlp     *otlp.Exporter
-	client   *http.Client
+	// classifier answers rule intent conditions (route options classifier /
+	// intent_engine); nil only if the handler was built without a config.
+	classifier *classifier.Service
+	client     *http.Client
 	// calls is the Realtime call registry used by the sideband socket.
 	calls callRegistry
 }
@@ -157,7 +161,7 @@ func New(d Deps) *Handler {
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Handler{
+	h := &Handler{
 		cfg:      d.Config,
 		auth:     d.Auth,
 		keyring:  d.Keyring,
@@ -179,6 +183,10 @@ func New(d Deps) *Handler {
 		otlp:     d.OTLP,
 		client:   newHTTPClient(),
 	}
+	if d.Config != nil {
+		h.classifier = classifier.New(d.Config, h.judgeRoute, h.client)
+	}
+	return h
 }
 
 // ChatCompletions serves POST /v1/chat/completions.
@@ -247,10 +255,12 @@ type requestState struct {
 	traceparent string
 	otlpSkip    bool
 
-	// rule and routedTo mirror the rule-routing log fields (rule, routed_to).
+	// rule and routedTo mirror the rule-routing log fields (rule, routed_to);
+	// intent is the classifier outcome when a rule needed one.
 	rule      int
 	ruleMatch bool
 	routedTo  string
+	intent    map[string]any
 
 	// mwRun is the route's middleware chain; redactReverse maps placeholders to
 	// the original values and redaction is the per-request log counters.
@@ -383,7 +393,7 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 	state.noCache = noCacheRequest(r)
 	state.traceparent = r.Header.Get("traceparent")
 
-	decision := routing.DecideRule(res.Route, routing.RuleFacts{
+	facts := routing.RuleFacts{
 		Client:      f.String(),
 		Tool:        state.client,
 		Tags:        state.tags,
@@ -391,12 +401,30 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 		Images:      session.HasImages(body),
 		Thinking:    session.Thinking(f.String(), body),
 		TZOffsetMin: int(h.cfg.Int("timezone_offset_min")),
-	})
-	if decision.Matched {
+	}
+	if h.classifier != nil {
+		facts.Classify = func(intents []string) routing.IntentOutcome {
+			classified := h.classifier.Classify(r.Context(), res.Route.Options,
+				session.LastUserText(body, 4096), intents)
+			state.intent = intentLog(classified)
+			return routing.IntentOutcome{Intents: intents, Answer: classified.Answer}
+		}
+	}
+	decision := routing.DecideRule(res.Route, facts)
+	if decision.Matched || decision.Intent != nil {
+		// Rule 0 means "classification ran but no rule matched", like the
+		// reference's rule field.
 		state.rule = decision.Index
 		state.ruleMatch = true
 	}
-	state.routedTo = decision.Use
+	state.routedTo = ""
+	if decision.Use != "" && decision.Use != res.Route.Name {
+		// routed_to is only logged when the "use" route exists and is enabled
+		// (lg_router:apply_rule/6).
+		if r2, ok := h.routes.Route(decision.Use); ok && r2.Enabled {
+			state.routedTo = decision.Use
+		}
+	}
 	candidates, err := h.routes.PlanWithRule(res, decision, int(h.cfg.Int("route_max_attempts")))
 	if err != nil {
 		h.fail(w, state, body, &APIError{Status: http.StatusInternalServerError,
@@ -405,7 +433,7 @@ func (h *Handler) proxy(w http.ResponseWriter, r *http.Request, f Format) {
 	}
 	if h.live != nil {
 		info := map[string]any{"route": state.route, "model": model}
-		if decision.Matched {
+		if state.ruleMatch {
 			info["rule"] = decision.Index
 		}
 		if decision.Use != "" {
@@ -1052,6 +1080,15 @@ func (h *Handler) logDoc(st *requestState) map[string]any {
 	if st.session != "" {
 		doc["session"] = st.session
 		doc["session_source"] = st.sessionSource
+	}
+	if st.ruleMatch {
+		doc["rule"] = st.rule
+	}
+	if st.routedTo != "" {
+		doc["routed_to"] = st.routedTo
+	}
+	if st.intent != nil {
+		doc["intent"] = st.intent
 	}
 	if st.newTurn {
 		doc["new_turn"] = true
