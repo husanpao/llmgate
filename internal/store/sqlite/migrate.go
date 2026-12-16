@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -38,7 +39,9 @@ func migrate(db *sql.DB, dataDir string) error {
 		if err != nil {
 			return fmt.Errorf("migration %s: bad version prefix", e.Name())
 		}
-		body, err := fs.ReadFile(migrationFS, filepath.Join("migrations", e.Name()))
+		// embed.FS paths always use forward slashes; filepath.Join would emit
+		// backslashes on Windows and make the lookup fail.
+		body, err := fs.ReadFile(migrationFS, path.Join("migrations", e.Name()))
 		if err != nil {
 			return err
 		}

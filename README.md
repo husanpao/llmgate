@@ -45,6 +45,8 @@ go build -trimpath -ldflags "-X github.com/husanpao/llmgate/internal/buildinfo.C
 
 未执行 `make web` 时二进制仍可编译运行，但 `/console/` 会返回 “Console not built: run npm run build in web/”。
 
+迁移 SQL、OpenAPI 文档、脱敏目录与前端产物都已通过 `//go:embed` 编进二进制；运行时只读取 `--config` 指定的配置文件和 `data_dir` 下的数据库、`secret.key`、备份与插件目录。因此 `litegate.exe` 可以直接放在 `bin/` 等任意目录，从任意工作目录启动，不依赖仓库源码树。
+
 ### 运行
 
 ```sh

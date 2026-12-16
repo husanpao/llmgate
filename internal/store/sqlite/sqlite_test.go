@@ -19,6 +19,28 @@ func openTest(t *testing.T) *DB {
 	return db
 }
 
+// TestOpenFromDifferentWorkingDirectory guards the embedded migration lookup:
+// the process working directory must not matter (and on Windows the fs paths
+// must stay slash-separated).
+func TestOpenFromDifferentWorkingDirectory(t *testing.T) {
+	t.Chdir(t.TempDir())
+	db, err := Open(filepath.Join(t.TempDir(), "data", "litegate.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	var version int
+	if err := db.SQLDB().QueryRow("PRAGMA user_version").Scan(&version); err != nil {
+		t.Fatal(err)
+	}
+	if version != 3 {
+		t.Fatalf("user_version: %d", version)
+	}
+	if _, _, err := db.Setting("http_port"); err != nil {
+		t.Fatalf("setting table not usable: %v", err)
+	}
+}
+
 func TestMigrationsCreateEveryTable(t *testing.T) {
 	db := openTest(t)
 	want := []string{
