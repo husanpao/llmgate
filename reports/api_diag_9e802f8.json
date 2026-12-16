@@ -1,0 +1,32 @@
+{
+  "models": [
+    200,
+    63,
+    "{\"data\":[{\"created\":0,\"id\":\"Qwen4-35B-A3B\",\"object\":\"model\",\"owned_by\":\"litegate\"},{\"created\":1797389552,\"id\":\"qwen4-35b-a3b\",\"object\":\"model\",\"owned_by\":\"litegate\"},{\"created\":1797389552,\"id\":\"qwen4-35b-a3b-anthropic\",\"object\":\"model\",\"owned_by\":\"litegate\"},{\"created\":0,\"id\":\"seppia/Qwen4-35B-A3B\","
+  ],
+  "chat": [
+    200,
+    275,
+    "{\"id\":\"chatcmpl-a87491b0aa8fffe5b07c47be74a78c5b\",\"object\":\"chat.completion\",\"created\":1797404799,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"OK\",\"reasoning_content\":\"The user just said \\\"reply with OK\\\". Simple response: OK.\",\"refusal\":null},\"logprobs\":null,\"finish_reason\":\"length\"}],\"usage\":{\"prompt_tokens\":25,\"completion_token"
+  ],
+  "chat_stream": [
+    200,
+    159,
+    "data: {\"id\":\"chatcmpl-5376e17bddf59f037c0cee64102d1631\",\"object\":\"chat.completion.chunk\",\"created\":1797404800,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":null,\"finish_reason\":null}],\"usage\":null}\n\ndata: {\"id\":\"chatcmpl-5376e17bddf59f037c0cee64102d1631\",\"object\":\"chat.completion.chunk\",\"created\":1797404800,\"model\":\"qwe"
+  ],
+  "messages": [
+    200,
+    149,
+    "{\"id\":\"msg_chatcmpl-a54e5810721c075b2327d63840799ad2\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"qwen4-35b-a3b\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"The user asked me to reply with OK. Simple acknowledgment.\",\"signature\":\"\"},{\"type\":\"text\",\"text\":\"OK\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":25,\"output_tokens\":15,\"cache_read_input_tokens\":25}}"
+  ],
+  "messages_stream": [
+    200,
+    202,
+    "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_chatcmpl-19126c1e6b89a934ff8ccbc9d9c09daa\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"qwen4-35b-a3b\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":25,\"output_tokens\":0}}}\n\nevent: content_block_st"
+  ],
+  "chat_stream_long": [
+    200,
+    6847,
+    "data: {\"id\":\"chatcmpl-3fa112eca11df2626d0f6c3a7e98b3ba\",\"object\":\"chat.completion.chunk\",\"created\":1797404801,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":null,\"finish_reason\":null}],\"usage\":null}\n\ndata: {\"id\":\"chatcmpl-3fa112eca11df2626d0f6c3a7e98b3ba\",\"object\":\"chat.completion.chunk\",\"created\":1797404801,\"model\":\"qwe"
+  ]
+}
