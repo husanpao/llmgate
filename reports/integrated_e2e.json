@@ -1,0 +1,58 @@
+{
+  "base": "http://127.0.0.1:4118",
+  "checks": [
+    {
+      "name": "admin_echarts_ge_8",
+      "pass": true,
+      "detail": "canvas=13"
+    },
+    {
+      "name": "charts_update_via_ws_delta",
+      "pass": true,
+      "detail": "changed=10/13"
+    },
+    {
+      "name": "admin_kpi_nonzero",
+      "pass": true,
+      "detail": "cards={'active_streams': 1, 'cost_usd_24h': 0, 'cost_usd_per_min': 0, 'error_rate': 0, 'p50_ms': 1000} dom_nums=[24, 2026, 12, 16, 18]"
+    },
+    {
+      "name": "realtime_panel_lifecycle",
+      "pass": true,
+      "detail": "events=80 kinds=['delta', 'end', 'first_token', 'start']"
+    },
+    {
+      "name": "realtime_tokens_increase",
+      "pass": true,
+      "detail": "rising_requests=7 sample=[2, 4, 6, 7, 9, 11, 13, 14]"
+    },
+    {
+      "name": "realtime_panel_rendered",
+      "pass": true,
+      "detail": "text_len=3371"
+    },
+    {
+      "name": "old_live_page_no_panic",
+      "pass": true,
+      "detail": "health=200 panic=False sse_err=[]"
+    },
+    {
+      "name": "viewer_no_admin_api",
+      "pass": true,
+      "detail": "scope=user admin_hits=[] urls=2"
+    },
+    {
+      "name": "viewer_dashboard_renders",
+      "pass": true,
+      "detail": "text_len=1667"
+    },
+    {
+      "name": "ws_block_sse_fallback",
+      "pass": true,
+      "detail": "sse_req=True text_len=2374"
+    }
+  ],
+  "total": 10,
+  "pass": 10,
+  "fail": 0
+}
