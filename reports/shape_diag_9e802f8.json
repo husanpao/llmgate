@@ -1,0 +1,44 @@
+{
+  "responses_nonstream": {
+    "status": 200,
+    "ms": 318,
+    "body": "{\"created_at\":1797406203,\"error\":null,\"id\":\"resp_c4ebd859f96fbce6a608465e\",\"incomplete_details\":{\"reason\":\"max_output_tokens\"},\"instructions\":null,\"max_output_tokens\":16,\"metadata\":{},\"model\":\"qwen4-35b-a3b\",\"object\":\"response\",\"output\":[{\"content\":[{\"text\":\"The user just said \\\"say OK\\\". Simple response: \\\"OK\\\".\",\"type\":\"reasoning_text\"}],\"encrypted_content\":null,\"id\":\"rs_3aa6a569ccddea8e33d46215\",\"status\":\"completed\",\"summary\":[],\"type\":\"reasoning\"},{\"content\":[{\"annotations\":[],\"text\":\"OK\",\"t",
+    "error": null
+  },
+  "responses_stream": {
+    "status": 200,
+    "ms": 185,
+    "body": "event: response.created\ndata: {\"response\":{\"created_at\":1797406203,\"error\":null,\"id\":\"resp_272296559c74983dcdbb7c3e\",\"incomplete_details\":null,\"instructions\":null,\"max_output_tokens\":16,\"metadata\":{},\"model\":\"qwen4-35b-a3b\",\"object\":\"response\",\"output\":[],\"parallel_tool_calls\":true,\"previous_response_id\":null,\"reasoning\":null,\"status\":\"in_progress\",\"store\":true,\"temperature\":null,\"text\":{\"format\":{\"type\":\"text\"}},\"tool_choice\":\"auto\",\"tools\":[],\"top_p\":null,\"usage\":null},\"sequence_number\":0,\"typ",
+    "error": null
+  },
+  "chat_42tools": {
+    "status": 200,
+    "ms": 362,
+    "body": "{\"id\":\"chatcmpl-e413dbf2ab054047694e763185a652cd\",\"object\":\"chat.completion\",\"created\":1797406203,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"OK\",\"reasoning_content\":\"The user is giving a simple instruction: say OK.\",\"refusal\":null},\"logprobs\":null,\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":3622,\"completion_tokens\":14,\"total_tokens\":3636,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_",
+    "error": null
+  },
+  "chat_42tools_stream": {
+    "status": 200,
+    "ms": 201,
+    "body": "data: {\"id\":\"chatcmpl-ac06020d296bc7cd110f869671f2cac1\",\"object\":\"chat.completion.chunk\",\"created\":1797406203,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":null,\"finish_reason\":null}],\"usage\":null}\n\ndata: {\"id\":\"chatcmpl-ac06020d296bc7cd110f869671f2cac1\",\"object\":\"chat.completion.chunk\",\"created\":1797406203,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"The\"},\"log",
+    "error": null
+  },
+  "messages_42tools": {
+    "status": 200,
+    "ms": 361,
+    "body": "{\"id\":\"msg_chatcmpl-8f3744de6b4ae8909a6006b4cec3e39f\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"qwen4-35b-a3b\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"The user is asking me to \\\"say OK\\\".\",\"signature\":\"\"},{\"type\":\"text\",\"text\":\"OK\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":3619,\"output_tokens\":13,\"cache_read_input_tokens\":0}}",
+    "error": null
+  },
+  "chat_100heavy_stream": {
+    "status": 200,
+    "ms": 1759,
+    "body": "data: {\"id\":\"chatcmpl-3ec86188353f1d8ba6fe20179a950f0b\",\"object\":\"chat.completion.chunk\",\"created\":1797406204,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":null,\"finish_reason\":null}],\"usage\":null}\n\ndata: {\"id\":\"chatcmpl-3ec86188353f1d8ba6fe20179a950f0b\",\"object\":\"chat.completion.chunk\",\"created\":1797406204,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"The\"},\"log",
+    "error": null
+  },
+  "chat_temp_stream": {
+    "status": 200,
+    "ms": 202,
+    "body": "data: {\"id\":\"chatcmpl-87f978ac63bcd707b86d589c9f6c77d4\",\"object\":\"chat.completion.chunk\",\"created\":1797406205,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":null,\"finish_reason\":null}],\"usage\":null}\n\ndata: {\"id\":\"chatcmpl-87f978ac63bcd707b86d589c9f6c77d4\",\"object\":\"chat.completion.chunk\",\"created\":1797406205,\"model\":\"qwen4-35b-a3b\",\"system_fingerprint\":null,\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"The\"},\"log",
+    "error": null
+  }
+}
