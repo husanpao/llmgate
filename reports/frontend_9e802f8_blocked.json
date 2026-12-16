@@ -1,0 +1,16 @@
+{
+  "url": "http://127.0.0.1:4116/console/",
+  "ws_events": [
+    "fake-open",
+    "fake-open",
+    "fake-open",
+    "es-open:/api/dashboard/stream"
+  ],
+  "sse_requested": true,
+  "blocked_mode": true,
+  "ws_opened": false,
+  "ws_snapshot": false,
+  "ws_delta": false,
+  "dashboard_text": true,
+  "text": "跳到正文\nLiteGate\nLLM 网关\n概览\n仪表盘\n路由视图\nPlayground\n网关配置\n模型目录\n上游凭证\n路由表\n上游健康\n中间件\n告警\nAPI Key\n接入指南\n数据\n请求日志\n会话\n用量\n脱敏\n系统\n用户\n运行参数\n接口文档\nadmin\n管理员\nv1.7.4 · dev\nToggle Sidebar\n搜索页面…\n⌘\nK\n界面语言\n切换明暗\n仪表盘\n\n全部流量，最近 24 小时\n\nSSE 实时\n· 每秒刷新\n0.0\nQPS\n最近 1 秒\n2.00s\n延迟 P95\nP50 250ms · P99 2.00s\n0\nToken/s\n输入 + 输出\n0.00%\n错误率\n状态码 ≥ 400\n0\n活跃流\n正在流式输出\n$0\n费用/分钟\n最近 1 分钟\nTop 路由\nqwen4-35b-a3b\n1 · 2.00s\nTop 模型\nqwen4-35b-a3b\n1 · 28\n最近请求\n暂无数据\n上游健康\nchain-openai qwen4-35b-a3b\n100%\nchain-anthropic qwen4-35b-a3b\n—\ngolden-tmp-intent-cred judge-model\n—\n开始使用\n1\n同步模型目录\n添加上游凭证\n创建路由\n创建 API Key\n下一步：同步模型目录\n202\n请求\n81 次失败\n8,970\nToken\n输入 7,149 · 输出 1,821\n"
+}

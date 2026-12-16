@@ -1,0 +1,6 @@
+{
+  "step": "d1_cred_create",
+  "method": "POST",
+  "path": "/api/credentials",
+  "auth": "admin"
+}

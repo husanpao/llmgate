@@ -1,0 +1,6 @@
+{
+  "step": "a7_live_bad_sdp",
+  "method": "POST",
+  "path": "/v1/live",
+  "auth": "gateway"
+}

@@ -1,0 +1,63 @@
+{
+  "target": "http://127.0.0.1:4116",
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "perf": {
+    "delta_interval_p50_ms": 1000,
+    "delta_interval_p95_ms": 1001,
+    "frames_17s": 20
+  },
+  "results": [
+    {
+      "name": "fields_credentials_max_concurrency",
+      "pass": true,
+      "detail": "value={'max_concurrency': 2}"
+    },
+    {
+      "name": "fields_logs_affinity_context_error",
+      "pass": true,
+      "detail": "items=100 affinity_prev=True error_code=True explain=True"
+    },
+    {
+      "name": "fields_health_concurrency_error_kinds",
+      "pass": true,
+      "detail": "concurrency={'inflight': 0, 'max': 2, 'queued': 0} error_kinds={'network': 2}"
+    },
+    {
+      "name": "fields_live_state_answering_tier_concurrency",
+      "pass": true,
+      "detail": "keys=['answering', 'concurrency', 'cooldown', 'credential', 'credential_name', 'note', 'route', 'state', 'tier', 'upstream_model']"
+    },
+    {
+      "name": "ws1_unauth_401",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "ws2_admin_snapshot_delta_heartbeat",
+      "pass": true,
+      "detail": "status=101 types=['delta', 'heartbeat', 'snapshot'] delta_gap_p50=1000ms p95=1001ms"
+    },
+    {
+      "name": "ws3_user_scope_by_user_id",
+      "pass": true,
+      "detail": "A_status=101 B_status=101 A=['golden-tmp-dash-route-a'] B=['golden-tmp-dash-route-b']"
+    },
+    {
+      "name": "ws4_per_user_limit_10",
+      "pass": true,
+      "detail": "11th_status=429"
+    },
+    {
+      "name": "ws5_slow_client_dropped_and_closed",
+      "pass": true,
+      "detail": "status=101 closed=True dropped=1"
+    },
+    {
+      "name": "sse_fallback_snapshot_delta",
+      "pass": true,
+      "detail": "bytes=10094"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "step": "c9_user_enable",
+  "method": "PUT",
+  "path": "/api/users/user_06H7STZ1NKDF1ZDZKSFPHZ3Q4W",
+  "auth": "admin"
+}

@@ -1,0 +1,6 @@
+{
+  "step": "c4_user_create",
+  "method": "POST",
+  "path": "/api/users",
+  "auth": "admin"
+}

@@ -90,11 +90,12 @@ class H(BaseHTTPRequestHandler):
             self.close_connection = True
             return
         bump("chat")
+        content = "1" if model == "judge-model" else "cached-body-v1"
         self._json(200, {
             "id": "chatcmpl-mockcache0001", "object": "chat.completion",
             "created": 1700000000, "model": model,
             "choices": [{"index": 0, "message": {"role": "assistant",
-                                                "content": "cached-body-v1"},
+                                                "content": content},
                         "finish_reason": "stop"}],
             "usage": {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5},
         })

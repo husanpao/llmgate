@@ -1,0 +1,6 @@
+{
+  "step": "a1_live_unauth",
+  "method": "POST",
+  "path": "/v1/live",
+  "auth": "none"
+}

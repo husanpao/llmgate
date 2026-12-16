@@ -1,0 +1,6 @@
+{
+  "step": "d2_cred_get",
+  "method": "GET",
+  "path": "/api/credentials/cred_06H7STZ2XY2Y8HV1XFMHPPEC30",
+  "auth": "admin"
+}

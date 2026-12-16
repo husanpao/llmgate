@@ -1,0 +1,6 @@
+{
+  "step": "b5_playground_speech",
+  "method": "POST",
+  "path": "/api/playground/speech",
+  "auth": "admin"
+}

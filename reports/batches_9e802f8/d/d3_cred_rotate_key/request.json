@@ -1,0 +1,6 @@
+{
+  "step": "d3_cred_rotate_key",
+  "method": "PUT",
+  "path": "/api/credentials/cred_06H7STZ2XY2Y8HV1XFMHPPEC30",
+  "auth": "admin"
+}

@@ -1,0 +1,6 @@
+{
+  "step": "c8_login_disabled",
+  "method": "POST",
+  "path": "/api/auth/login",
+  "auth": "none"
+}
