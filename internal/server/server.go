@@ -306,6 +306,11 @@ func router(opts Options, log *slog.Logger) (http.Handler, *dashboard.Hub) {
 				return numInt(rows[0]["requests"]), numFloat(rows[0]["cost"])
 			},
 			Health: healthSvc.Snapshot,
+			// live_text_for_users=false hides generated text from non-admin
+			// dashboard connections; admins keep seeing it.
+			HideUserText: func() bool {
+				return !opts.Config.Bool("live_text_for_users")
+			},
 		})
 	}
 	alertsSvc.SetObserver(func(event, level, title, text string, data map[string]any) {

@@ -53,6 +53,7 @@ var Specs = []Spec{
 	{Key: "laya_min_prob", Kind: KindFloat, Default: 0.7},
 	{Key: "laya_timeout_ms", Kind: KindInt, Default: int64(2000)},
 	{Key: "laya_url", Kind: KindString, Default: "http://laya:4001"},
+	{Key: "live_text_for_users", Kind: KindBool, Default: true},
 	{Key: "log_retention_days", Kind: KindInt, Default: int64(30)},
 	{Key: "loop_repeat", Kind: KindInt, Default: int64(30)},
 	{Key: "max_body_bytes", Kind: KindInt, Default: int64(32 * 1024 * 1024)},

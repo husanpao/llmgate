@@ -22,41 +22,55 @@ const sessionTextLimit = 256
 // carries the request prompt: Delta is generated output only, truncated to
 // sessionTextLimit runes.
 type SessionEvent struct {
-	Kind         string
-	RequestID    string
-	UserID       string
-	Model        string
-	Route        string
-	Key          string
-	Status       int
-	Stream       bool
-	TTFTMs       int64
-	Tokens       int64
-	InputTokens  int64
-	OutputTokens int64
-	ElapsedMs    int64
-	Delta        string
-	CostUSD      float64
-	At           int64 // milliseconds; defaults to the hub clock
+	Kind          string
+	RequestID     string
+	UserID        string
+	Model         string
+	Route         string
+	Key           string
+	UpstreamModel string
+	Credential    string
+	Status        int
+	Stream        bool
+	TTFTMs        int64
+	Tokens        int64
+	InputTokens   int64
+	OutputTokens  int64
+	ElapsedMs     int64
+	Delta         string
+	CostUSD       float64
+	ErrorKind     string
+	ErrorMessage  string
+	At            int64 // milliseconds; defaults to the hub clock
+}
+
+// SessionError is the failure detail of a finished session event.
+type SessionError struct {
+	Kind    string `json:"kind"`
+	Message string `json:"message"`
 }
 
 // SessionFrame is the session object of a "session" frame.
 type SessionFrame struct {
-	Event        string  `json:"event"`
-	RequestID    string  `json:"request_id"`
-	Model        string  `json:"model"`
-	Route        string  `json:"route"`
-	Key          string  `json:"key"`
-	Status       int     `json:"status"`
-	Stream       bool    `json:"stream"`
-	TTFTMs       int64   `json:"ttft_ms"`
-	Tokens       int64   `json:"tokens"`
-	InputTokens  int64   `json:"input_tokens,omitempty"`
-	OutputTokens int64   `json:"output_tokens,omitempty"`
-	ElapsedMs    int64   `json:"elapsed_ms"`
-	Delta        string  `json:"delta"`
-	Truncated    bool    `json:"truncated,omitempty"`
-	CostUSD      float64 `json:"cost_usd,omitempty"`
+	Event         string        `json:"event"`
+	RequestID     string        `json:"request_id"`
+	Model         string        `json:"model"`
+	Route         string        `json:"route"`
+	Key           string        `json:"key"`
+	UpstreamModel string        `json:"upstream_model,omitempty"`
+	Credential    string        `json:"credential,omitempty"`
+	User          string        `json:"user,omitempty"`
+	Status        int           `json:"status"`
+	Stream        bool          `json:"stream"`
+	TTFTMs        int64         `json:"ttft_ms"`
+	Tokens        int64         `json:"tokens"`
+	InputTokens   int64         `json:"input_tokens,omitempty"`
+	OutputTokens  int64         `json:"output_tokens,omitempty"`
+	ElapsedMs     int64         `json:"elapsed_ms"`
+	Delta         string        `json:"delta"`
+	Truncated     bool          `json:"truncated,omitempty"`
+	CostUSD       float64       `json:"cost_usd,omitempty"`
+	Error         *SessionError `json:"error,omitempty"`
 }
 
 // WantsSession reports whether any dashboard connection could consume session
@@ -82,13 +96,18 @@ func (h *Hub) Session(ev SessionEvent) {
 	delta, truncated := clipText(ev.Delta, sessionTextLimit)
 	out := &SessionFrame{
 		Event: ev.Kind, RequestID: ev.RequestID, Model: ev.Model, Route: ev.Route,
-		Key: ev.Key, Status: ev.Status, Stream: ev.Stream, TTFTMs: ev.TTFTMs,
-		Tokens: ev.Tokens, InputTokens: ev.InputTokens, OutputTokens: ev.OutputTokens,
-		ElapsedMs: ev.ElapsedMs, Delta: delta, Truncated: truncated, CostUSD: ev.CostUSD,
+		Key: ev.Key, UpstreamModel: ev.UpstreamModel, Status: ev.Status, Stream: ev.Stream,
+		TTFTMs: ev.TTFTMs, Tokens: ev.Tokens, InputTokens: ev.InputTokens,
+		OutputTokens: ev.OutputTokens, ElapsedMs: ev.ElapsedMs, Delta: delta,
+		Truncated: truncated, CostUSD: ev.CostUSD,
+	}
+	if ev.ErrorKind != "" || ev.ErrorMessage != "" {
+		out.Error = &SessionError{Kind: ev.ErrorKind, Message: ev.ErrorMessage}
 	}
 	sec := now / 1000
 	for _, s := range h.subs {
-		if s.role != "admin" && (ev.UserID == "" || s.userID != ev.UserID) {
+		admin := s.role == "admin"
+		if !admin && (ev.UserID == "" || s.userID != ev.UserID) {
 			continue
 		}
 		if s.sessionSec != sec {
@@ -100,9 +119,18 @@ func (h *Hub) Session(ev SessionEvent) {
 			continue
 		}
 		s.sessionCount++
+		frame := *out
+		if admin {
+			frame.Credential = ev.Credential
+			frame.User = ev.UserID
+		} else if h.hideUserText != nil && h.hideUserText() {
+			// live_text_for_users=false: never send generated text to users.
+			frame.Delta = ""
+			frame.Truncated = false
+		}
 		h.enqueueSessionLocked(s, Frame{
 			Type: "session", TS: ev.At, Seq: h.seq, Scope: s.role,
-			SessionDropped: s.sessionDropped, Session: out,
+			SessionDropped: s.sessionDropped, Session: &frame,
 		})
 	}
 }

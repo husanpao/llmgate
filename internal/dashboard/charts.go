@@ -9,18 +9,23 @@ import (
 // console renders requests, tokens, latency, errors, cost, cache hits and
 // concurrency from these points.
 type ChartPoint struct {
-	TS          int64   `json:"ts"`
-	Requests    int64   `json:"requests"`
-	Tokens      int64   `json:"tokens"`
-	Errors      int64   `json:"errors"`
-	ErrorRate   float64 `json:"error_rate"`
-	CostUSD     float64 `json:"cost_usd"`
-	P50Ms       int64   `json:"p50_ms"`
-	P95Ms       int64   `json:"p95_ms"`
-	CacheHits   int64   `json:"cache_hits"`
-	CacheRead   int64   `json:"cache_read_tokens"`
-	Concurrency int64   `json:"concurrency"`
-	Streams     int64   `json:"streams"`
+	TS           int64   `json:"ts"`
+	Requests     int64   `json:"requests"`
+	InputTokens  int64   `json:"input_tokens"`
+	OutputTokens int64   `json:"output_tokens"`
+	Tokens       int64   `json:"tokens"`
+	Errors       int64   `json:"errors"`
+	Requests4xx  int64   `json:"requests_4xx"`
+	Requests5xx  int64   `json:"requests_5xx"`
+	ErrorRate    float64 `json:"error_rate"`
+	CostUSD      float64 `json:"cost_usd"`
+	P50Ms        int64   `json:"p50_ms"`
+	P95Ms        int64   `json:"p95_ms"`
+	TTFTP95Ms    int64   `json:"ttft_p95_ms"`
+	CacheHits    int64   `json:"cache_hits"`
+	CacheRead    int64   `json:"cache_read_tokens"`
+	Concurrency  int64   `json:"concurrency"`
+	Streams      int64   `json:"streams"`
 }
 
 // ChartTotals aggregates the five-minute trend window behind the charts.
@@ -33,10 +38,13 @@ type ChartTotals struct {
 	CacheRead    int64   `json:"cache_read_tokens"`
 	CacheWrite   int64   `json:"cache_write_tokens"`
 	Errors       int64   `json:"errors"`
+	Requests4xx  int64   `json:"requests_4xx"`
+	Requests5xx  int64   `json:"requests_5xx"`
 	ErrorRate    float64 `json:"error_rate"`
 	P50Ms        int64   `json:"p50_ms"`
 	P95Ms        int64   `json:"p95_ms"`
 	P99Ms        int64   `json:"p99_ms"`
+	TTFTP95Ms    int64   `json:"ttft_p95_ms"`
 	CostUSD      float64 `json:"cost_usd"`
 	CacheHits    int64   `json:"cache_hits"`
 	CacheHitRate float64 `json:"cache_hit_rate"`
@@ -79,14 +87,28 @@ func (h *Hub) chartsLocked(user string, admin bool, nowMS, fromMS int64, trend *
 				agg.add(s)
 			}
 			p.Requests = agg.Requests
+			p.InputTokens = agg.Input
+			p.OutputTokens = agg.Output
 			p.Tokens = agg.Input + agg.Output
 			p.Errors = agg.Errors
 			p.ErrorRate = ratio(agg.Errors, agg.Requests)
 			p.CostUSD = agg.Cost
 			p.P50Ms = quantile(&agg, 0.50)
 			p.P95Ms = quantile(&agg, 0.95)
+			p.TTFTP95Ms = quantileHist(&agg.TTFT, 0.95)
 			p.CacheHits = agg.CacheHits
 			p.CacheRead = agg.CacheRead
+			for k, s := range b.statuses {
+				if !admin && k.User != user {
+					continue
+				}
+				switch {
+				case k.Status >= 500:
+					p.Requests5xx += s.Requests
+				case k.Status >= 400:
+					p.Requests4xx += s.Requests
+				}
+			}
 		}
 		scopeKey := ""
 		if !admin {
@@ -101,6 +123,24 @@ func (h *Hub) chartsLocked(user string, admin bool, nowMS, fromMS int64, trend *
 		points = append(points, p)
 	}
 	inflight, streams := h.activeCountsLocked(user, admin)
+	var requests4xx, requests5xx int64
+	trendFrom := nowSec - int64(trendWindow/time.Second)
+	for sec, b := range h.buckets {
+		if sec < trendFrom {
+			continue
+		}
+		for k, s := range b.statuses {
+			if !admin && k.User != user {
+				continue
+			}
+			switch {
+			case k.Status >= 500:
+				requests5xx += s.Requests
+			case k.Status >= 400:
+				requests4xx += s.Requests
+			}
+		}
+	}
 	return &Charts{
 		WindowS: chartWindowS,
 		Series:  points,
@@ -113,10 +153,13 @@ func (h *Hub) chartsLocked(user string, admin bool, nowMS, fromMS int64, trend *
 			CacheRead:    trend.CacheRead,
 			CacheWrite:   trend.CacheWrite,
 			Errors:       trend.Errors,
+			Requests4xx:  requests4xx,
+			Requests5xx:  requests5xx,
 			ErrorRate:    ratio(trend.Errors, trend.Requests),
 			P50Ms:        quantile(trend, 0.50),
 			P95Ms:        quantile(trend, 0.95),
 			P99Ms:        quantile(trend, 0.99),
+			TTFTP95Ms:    quantileHist(&trend.TTFT, 0.95),
 			CostUSD:      trend.Cost,
 			CacheHits:    trend.CacheHits,
 			CacheHitRate: ratio(trend.CacheHits, trend.Requests),

@@ -12,7 +12,7 @@ func TestScopeIsolationAndCards(t *testing.T) {
 	h := New(Options{Now: func() time.Time { return now }})
 	at := now.UnixMilli() - 100
 
-	h.Begin("live", "u1", true)
+	h.Begin(Active{ID: "live", UserID: "u1", Stream: true})
 	h.Observe(Request{ID: "a", UserID: "u1", Route: "r1", Model: "m1", Status: 200,
 		DurationMs: 120, Input: 10, Output: 5, Cost: 0.01, At: at})
 	h.Observe(Request{ID: "b", UserID: "u2", Route: "r2", Model: "m2", Status: 500,
@@ -167,12 +167,14 @@ func TestChartsSeriesAndTopDimensions(t *testing.T) {
 	at := now.UnixMilli()
 	for i := 0; i < 4; i++ {
 		h.Observe(Request{ID: "a" + itoa(uint64(i)), UserID: "u1", Route: "r1", Model: "m1",
-			Key: "key-a", Status: 200, DurationMs: 120, Input: 10, Output: 5,
-			CacheRead: 2, CacheHit: i == 0, Cost: 0.01, At: at})
+			UpstreamModel: "up-m1",
+			Key:           "key-a", Status: 200, DurationMs: 120, Input: 10, Output: 5,
+			CacheRead: 2, CacheHit: i == 0, TTFTMs: 60, Cost: 0.01, At: at})
 	}
-	h.Observe(Request{ID: "b", UserID: "u2", Route: "r2", Model: "m2", Key: "key-b",
-		Status: 500, DurationMs: 3000, Input: 1, Output: 1, Cost: 0.02, At: at})
-	h.Begin("live", "u1", true)
+	h.Observe(Request{ID: "b", UserID: "u2", Route: "r2", Model: "m2", UpstreamModel: "up-m2",
+		Key: "key-b", Status: 500, DurationMs: 3000, Input: 1, Output: 1, TTFTMs: 120,
+		Cost: 0.02, At: at})
+	h.Begin(Active{ID: "live", UserID: "u1", Stream: true})
 	h.tick()
 
 	h.mu.Lock()
@@ -187,6 +189,15 @@ func TestChartsSeriesAndTopDimensions(t *testing.T) {
 	if last.Requests != 5 || last.Tokens != 62 || last.Errors != 1 || last.CacheHits != 1 {
 		t.Fatalf("last point: %+v", last)
 	}
+	if last.InputTokens != 41 || last.OutputTokens != 21 {
+		t.Fatalf("token split: %+v", last)
+	}
+	if last.Requests5xx != 1 || last.Requests4xx != 0 {
+		t.Fatalf("status split: %+v", last)
+	}
+	if last.TTFTP95Ms == 0 {
+		t.Fatalf("ttft p95 missing: %+v", last)
+	}
 	if last.Concurrency != 1 || last.Streams != 1 {
 		t.Fatalf("concurrency: %+v", last)
 	}
@@ -194,8 +205,14 @@ func TestChartsSeriesAndTopDimensions(t *testing.T) {
 	if totals.Requests != 5 || totals.CacheHits != 1 || totals.CacheHitRate != 0.2 {
 		t.Fatalf("totals: %+v", totals)
 	}
+	if totals.Requests5xx != 1 || totals.Requests4xx != 0 || totals.TTFTP95Ms == 0 {
+		t.Fatalf("totals status/ttft: %+v", totals)
+	}
 	if len(admin.TopKeys) != 2 || admin.TopKeys[0]["key"] != "key-a" {
 		t.Fatalf("top keys: %+v", admin.TopKeys)
+	}
+	if len(admin.TopModels) != 2 || admin.TopModels[0]["model"] != "up-m1" {
+		t.Fatalf("top models must use upstream model: %+v", admin.TopModels)
 	}
 	if len(admin.TopStatuses) != 2 || admin.TopStatuses[0]["status"] != 200 {
 		t.Fatalf("top statuses: %+v", admin.TopStatuses)
@@ -366,5 +383,98 @@ func TestSessionBackpressureKeepsSubscriber(t *testing.T) {
 	decodeFrame(t, <-sub.Frames(), &f)
 	if f.Type != "snapshot" || f.SessionDropped == 0 {
 		t.Fatalf("resync frame: %+v", f)
+	}
+}
+
+func TestSessionUserTextFiltered(t *testing.T) {
+	now := time.Unix(1700000000, 0)
+	h := New(Options{Now: func() time.Time { return now }, HideUserText: func() bool { return true }})
+	admin, err := h.Subscribe("root", "admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer admin.Close()
+	user, err := h.Subscribe("u1", "user")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer user.Close()
+	<-admin.Frames()
+	<-user.Frames()
+
+	h.Session(SessionEvent{Kind: SessionDelta, RequestID: "req-1", UserID: "u1",
+		Delta: "secret text", Tokens: 3, Credential: "cred-x"})
+
+	var f Frame
+	f = Frame{}
+	decodeFrame(t, <-admin.Frames(), &f)
+	if f.Session == nil || f.Session.Delta != "secret text" || f.Session.Credential != "cred-x" ||
+		f.Session.User != "u1" {
+		t.Fatalf("admin frame: %+v", f.Session)
+	}
+	f = Frame{}
+	decodeFrame(t, <-user.Frames(), &f)
+	if f.Session == nil || f.Session.Delta != "" || f.Session.Truncated ||
+		f.Session.Credential != "" || f.Session.User != "" {
+		t.Fatalf("user frame must hide text and internals: %+v", f.Session)
+	}
+	if f.Session.Tokens != 3 {
+		t.Fatalf("user progress tokens must stay: %+v", f.Session)
+	}
+
+	// Default keeps text for users (backward compatible).
+	h2 := New(Options{Now: func() time.Time { return now }})
+	u2, err := h2.Subscribe("u1", "user")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer u2.Close()
+	<-u2.Frames()
+	h2.Session(SessionEvent{Kind: SessionDelta, RequestID: "req-2", UserID: "u1", Delta: "visible"})
+	f = Frame{}
+	decodeFrame(t, <-u2.Frames(), &f)
+	if f.Session == nil || f.Session.Delta != "visible" {
+		t.Fatalf("default should keep user text: %+v", f.Session)
+	}
+}
+
+func TestActiveSessionsInSnapshot(t *testing.T) {
+	now := time.Unix(1700000000, 0)
+	h := New(Options{Now: func() time.Time { return now }})
+	h.Begin(Active{ID: "req-live", UserID: "u1", Model: "m1", Route: "r1",
+		Key: "k1", UpstreamModel: "up-1", Stream: true})
+
+	admin, err := h.Subscribe("root", "admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer admin.Close()
+	var f Frame
+	decodeFrame(t, <-admin.Frames(), &f)
+	if len(f.Sessions) != 1 || f.Sessions[0]["request_id"] != "req-live" ||
+		f.Sessions[0]["upstream_model"] != "up-1" {
+		t.Fatalf("admin sessions: %+v", f.Sessions)
+	}
+
+	user, err := h.Subscribe("u1", "user")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer user.Close()
+	f = Frame{}
+	decodeFrame(t, <-user.Frames(), &f)
+	if len(f.Sessions) != 1 || f.Sessions[0]["request_id"] != "req-live" {
+		t.Fatalf("own sessions: %+v", f.Sessions)
+	}
+
+	other, err := h.Subscribe("u2", "user")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	f = Frame{}
+	decodeFrame(t, <-other.Frames(), &f)
+	if len(f.Sessions) != 0 {
+		t.Fatalf("foreign sessions leaked: %+v", f.Sessions)
 	}
 }

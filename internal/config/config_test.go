@@ -37,8 +37,8 @@ func envMap(pairs map[string]string) func(string) (string, bool) {
 
 // Every key of the reference implementation must be present exactly once.
 func TestSpecsAreComplete(t *testing.T) {
-	if len(Specs) != 87 {
-		t.Fatalf("expected 87 configuration keys, got %d", len(Specs))
+	if len(Specs) != 88 {
+		t.Fatalf("expected 88 configuration keys, got %d", len(Specs))
 	}
 	seen := map[string]bool{}
 	for _, s := range Specs {
