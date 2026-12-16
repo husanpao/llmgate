@@ -1,0 +1,6 @@
+{
+  "step": "d12_limits_set",
+  "method": "PUT",
+  "path": "/api/limits",
+  "auth": "admin"
+}

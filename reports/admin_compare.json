@@ -1,0 +1,354 @@
+{
+  "go": "http://ddns.showserver.icu:21007",
+  "erlang": "https://litegate.showserver.icu",
+  "endpoints": [
+    {
+      "endpoint": "/api/settings",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/routes",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/credentials",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [
+        "$[].options.max_concurrency"
+      ],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/keys",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/logs",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [
+        "$.items[].affinity",
+        "$.items[].affinity_prev.cache_read",
+        "$.items[].affinity_prev.credential",
+        "$.items[].affinity_prev.upstream_model",
+        "$.items[].context.history",
+        "$.items[].context.images",
+        "$.items[].context.input",
+        "$.items[].context.messages",
+        "$.items[].context.system",
+        "$.items[].context.tool_list[].name",
+        "$.items[].context.tool_list[].tokens",
+        "$.items[].context.tools",
+        "$.items[].context.total",
+        "$.items[].error.code",
+        "$.items[].error.explain[].args.host"
+      ],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/sessions",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/usage",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/overview",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": [
+        {
+          "path": "$.usage_24h.input",
+          "go": 2884,
+          "erlang": 7689867
+        },
+        {
+          "path": "$.usage_24h.output",
+          "go": 1032,
+          "erlang": 90106
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/catalog/models",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": [
+        {
+          "path": "$.total",
+          "go": 10168,
+          "erlang": 10124
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/health",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [
+        "$.targets[].concurrency.inflight",
+        "$.targets[].concurrency.max",
+        "$.targets[].concurrency.queued",
+        "$.targets[].error_kinds.network"
+      ],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/store",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/live/state",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [
+        "$.targets[].answering",
+        "$.targets[].concurrency.inflight",
+        "$.targets[].concurrency.max",
+        "$.targets[].concurrency.queued",
+        "$.targets[].tier"
+      ],
+      "extra_in_go": [
+        "$.targets[].concurrency"
+      ],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/middleware",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": [
+        {
+          "path": "$.plugin_dir",
+          "go": "/home/ndk/apps/llmgate/data/plugins",
+          "erlang": "/data/plugins"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/redact/config",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/plans",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/balances",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/backups",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    },
+    {
+      "endpoint": "/api/unfit",
+      "go_status": 200,
+      "er_status": 200,
+      "status_same": true,
+      "go_json": true,
+      "erlang_json": true,
+      "missing_in_go": [],
+      "extra_in_go": [],
+      "value_diffs": []
+    }
+  ],
+  "diffs": [
+    {
+      "endpoint": "/api/credentials",
+      "kind": "missing_in_go",
+      "paths": [
+        "$[].options.max_concurrency"
+      ]
+    },
+    {
+      "endpoint": "/api/logs",
+      "kind": "missing_in_go",
+      "paths": [
+        "$.items[].affinity",
+        "$.items[].affinity_prev.cache_read",
+        "$.items[].affinity_prev.credential",
+        "$.items[].affinity_prev.upstream_model",
+        "$.items[].context.history",
+        "$.items[].context.images",
+        "$.items[].context.input",
+        "$.items[].context.messages",
+        "$.items[].context.system",
+        "$.items[].context.tool_list[].name",
+        "$.items[].context.tool_list[].tokens",
+        "$.items[].context.tools",
+        "$.items[].context.total",
+        "$.items[].error.code",
+        "$.items[].error.explain[].args.host"
+      ]
+    },
+    {
+      "endpoint": "/api/overview",
+      "kind": "value",
+      "items": [
+        {
+          "path": "$.usage_24h.input",
+          "go": 2884,
+          "erlang": 7689867
+        },
+        {
+          "path": "$.usage_24h.output",
+          "go": 1032,
+          "erlang": 90106
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/catalog/models",
+      "kind": "value",
+      "items": [
+        {
+          "path": "$.total",
+          "go": 10168,
+          "erlang": 10124
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/health",
+      "kind": "missing_in_go",
+      "paths": [
+        "$.targets[].concurrency.inflight",
+        "$.targets[].concurrency.max",
+        "$.targets[].concurrency.queued",
+        "$.targets[].error_kinds.network"
+      ]
+    },
+    {
+      "endpoint": "/api/live/state",
+      "kind": "missing_in_go",
+      "paths": [
+        "$.targets[].answering",
+        "$.targets[].concurrency.inflight",
+        "$.targets[].concurrency.max",
+        "$.targets[].concurrency.queued",
+        "$.targets[].tier"
+      ]
+    },
+    {
+      "endpoint": "/api/live/state",
+      "kind": "extra_in_go",
+      "paths": [
+        "$.targets[].concurrency"
+      ]
+    },
+    {
+      "endpoint": "/api/middleware",
+      "kind": "value",
+      "items": [
+        {
+          "path": "$.plugin_dir",
+          "go": "/home/ndk/apps/llmgate/data/plugins",
+          "erlang": "/data/plugins"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "step": "b8_playground_missing_model",
+  "method": "POST",
+  "path": "/api/playground/chat",
+  "auth": "admin"
+}

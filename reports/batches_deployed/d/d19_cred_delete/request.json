@@ -1,0 +1,6 @@
+{
+  "step": "d19_cred_delete",
+  "method": "DELETE",
+  "path": "/api/credentials/cred_06H7SJMPE7BX28PE39BCSQM284",
+  "auth": "admin"
+}

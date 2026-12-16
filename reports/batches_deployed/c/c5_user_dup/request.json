@@ -1,0 +1,6 @@
+{
+  "step": "c5_user_dup",
+  "method": "POST",
+  "path": "/api/users",
+  "auth": "admin"
+}

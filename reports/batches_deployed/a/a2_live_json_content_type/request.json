@@ -1,0 +1,6 @@
+{
+  "step": "a2_live_json_content_type",
+  "method": "POST",
+  "path": "/v1/live",
+  "auth": "gateway"
+}
