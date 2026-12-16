@@ -1,23 +1,35 @@
-import { useCallback, useMemo } from 'react'
-import { Link } from '@tanstack/react-router'
-import { Activity, AlertTriangle, ArrowRight, Check } from 'lucide-react'
-import { byLocalDay, type Credential, type Overview, type UsageRow } from '@/lib/api'
-import { fmtCost, fmtInt, fmtMs, fmtTime, fmtTokens, todayStart } from '@/lib/format'
+import { useMemo, type ReactNode } from 'react'
+import { Activity, AlertTriangle, Pause, Play, RefreshCw } from 'lucide-react'
+import { type Credential, type Overview } from '@/lib/api'
+import { fmtCost, fmtInt, fmtMs, fmtTime, fmtTokens } from '@/lib/format'
 import { useGet } from '@/lib/query'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/auth-context'
-import { useDashboardStream } from './use-dashboard-stream'
+import { t, tk } from '@/i18n'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { EChart } from '@/components/charts/echart'
-import { axes, baseOption, type ChartTheme } from '@/lib/chart'
 import { PageHeader, SectionTitle } from '@/components/page'
-import { BalanceCard, PlanCard } from '@/components/quota-cards'
 import { ErrorAlert } from '@/components/query-state'
-import { Stat, StatRow } from '@/components/stat-card'
-import { t } from '@/i18n'
+import { useDashboardStream, type DashboardMode } from './use-dashboard-stream'
+import { KpiCard } from './kpi'
+import {
+  CacheLiveChart, ChartPlaceholder, CostChart, ErrorRateChart, LatencyChart, StatusChart, StreamsChart,
+  ThroughputChart, TopKeysChart, TopModelsChart, TopRoutesChart,
+} from './live-charts'
+import { RealtimePanel } from './realtime-panel'
+import { CacheChart, ConfigStats, DailyChart, HistorySummary, HourlyChart, Onboarding, Quotas } from './overview'
+import { cacheHitRate, livePoints, statusSlices, statusSlicesFromTop, totalsCacheRate } from './derive'
+
+const MODE_LABEL: Record<DashboardMode, string> = {
+  connecting: tk('连接中'),
+  ws: tk('WebSocket 实时'),
+  sse: tk('SSE 实时'),
+  poll: tk('60 秒轮询'),
+  paused: tk('已暂停'),
+}
 
 export function Dashboard() {
   const { user } = useAuth()
@@ -26,33 +38,129 @@ export function Dashboard() {
   const creds = useGet<Credential[]>(isAdmin ? '/credentials' : null)
   const stream = useDashboardStream()
   const data = overview.data
+  const cards = stream.cards
+  const totals = stream.chartTotals
+  const usage = data?.usage_24h
+
+  const status = useMemo(
+    () => stream.topStatuses.length > 0
+      ? statusSlicesFromTop(stream.topStatuses)
+      : statusSlices(stream.recent, cards?.status_codes),
+    [stream.topStatuses, stream.recent, cards?.status_codes],
+  )
+  const points = useMemo(() => livePoints(stream.chartSeries, stream.samples), [stream.chartSeries, stream.samples])
+  const hit24 = cacheHitRate(usage)
+  const hitNow = totalsCacheRate(totals, cards)
+  const tokensSplit = totals != null || (cards?.tokens_in_per_s != null && cards?.tokens_out_per_s != null)
+  const hasRealtime = points.length >= 2
 
   return (
     <>
-      <PageHeader title={t('仪表盘')} subtitle={isAdmin ? t('全部流量，最近 24 小时') : t('你的 API Key 的流量，最近 24 小时')} />
+      <PageHeader
+        title={t('仪表盘')}
+        subtitle={isAdmin ? t('全部流量，最近 24 小时') : t('你的 API Key 的流量，最近 24 小时')}
+        actions={<StreamControls stream={stream} />}
+      />
       {overview.error && <ErrorAlert message={overview.error.message} />}
-      <LiveSection stream={stream} />
+      {stream.alerts[0] && (
+        <Alert className='mb-3 border-warning/40 text-warning'>
+          <AlertTriangle />
+          <AlertDescription className='text-warning'>
+            {stream.alerts[0].message} <span className='text-muted-foreground'>({stream.alerts[0].code})</span>
+          </AlertDescription>
+        </Alert>
+      )}
       {data?.counts && <Onboarding counts={data.counts} />}
-      {data ? <Summary u={data.usage_24h} /> : <Skeleton className='h-[106px] rounded-xl' />}
-      <div className='mt-4 grid gap-4 lg:grid-cols-2'>
-        <ChartCard title={t('最近 24 小时')} loading={!data}>
-          {data && <HourlyChart rows={data.hourly} />}
+
+      {/* 实时 KPI：与下方图表共用每秒样本 */}
+      <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-7'>
+        <KpiCard label={t('请求量')} value={cards ? cards.qps.toFixed(1) : '—'}
+          sub={totals ? t('5 分钟 {n} 次请求', { n: fmtInt(totals.requests) }) : t('最近 1 秒')}
+          series={points.map((p) => p.requests)} color='var(--chart-1)' loading={!cards} />
+        <KpiCard label='Token/s' value={fmtTokens(cards?.tokens_per_s)} loading={!cards}
+          sub={totals
+            ? t('输入 {input} · 输出 {output}', { input: fmtTokens(totals.input_tokens), output: fmtTokens(totals.output_tokens) })
+            : tokensSplit
+              ? t('输入 {input} · 输出 {output}', { input: fmtTokens(cards?.tokens_in_per_s), output: fmtTokens(cards?.tokens_out_per_s) })
+              : t('输入 + 输出')}
+          series={points.map((p) => p.tokens)} color='var(--chart-2)' />
+        <KpiCard label={t('延迟 P95')} value={fmtMs(totals?.p95_ms ?? cards?.p95_ms)} loading={!cards && !totals}
+          sub={totals
+            ? `P50 ${fmtMs(totals.p50_ms)} · P99 ${fmtMs(totals.p99_ms)}`
+            : cards ? `P50 ${fmtMs(cards.p50_ms)} · P99 ${fmtMs(cards.p99_ms)}` : undefined}
+          series={points.map((p) => p.p95)} color='var(--chart-4)' />
+        <KpiCard label={t('错误率')} value={totals ? `${(totals.error_rate * 100).toFixed(2)}%` : cards ? `${(cards.error_rate * 100).toFixed(2)}%` : '—'}
+          loading={!cards && !totals}
+          sub={totals ? t('5 分钟窗口') : t('状态码 ≥ 400')}
+          series={points.map((p) => p.errorRate * 100)} color='var(--destructive)' />
+        <KpiCard label={t('费用/分钟')} value={fmtCost(cards?.cost_usd_per_min)} loading={!cards}
+          sub={t('最近 1 分钟')} series={points.map((p) => p.cost)} color='var(--chart-5)' />
+        <KpiCard label={t('并发')} value={fmtInt(totals?.inflight ?? cards?.inflight ?? cards?.active_streams)} loading={!cards && !totals}
+          sub={totals ? t('当前在途 · 5 分钟窗口') : cards?.inflight != null ? t('全部 in-flight') : t('活跃流 · 正在流式输出')}
+          series={points.map((p) => p.concurrency)} color='var(--chart-3)' />
+        <KpiCard label={t('缓存命中')} value={hitNow !== null ? `${Math.round(hitNow * 100)}%` : hit24 !== null ? `${Math.round(hit24 * 100)}%` : '—'}
+          sub={hitNow !== null ? (totals ? t('5 分钟 · 响应缓存') : t('最近 1 秒')) : t('最近 24 小时')}
+          series={points.map((p) => (p.requests > 0 ? (p.cacheHits / p.requests) * 100 : 0))}
+          color='var(--success)' loading={!cards && !usage} />
+      </div>
+
+      <div className='mt-4 grid min-w-0 gap-4 xl:grid-cols-2'>
+        <ChartCard title={t('流量')} note={t('最近 60 秒')} className='xl:col-span-2'>
+          {hasRealtime ? <ThroughputChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
         </ChartCard>
-        <ChartCard title={t('最近 14 天 Token')} loading={!data}>
-          {data && <DailyChart rows={data.hourly} />}
+        <ChartCard title={t('延迟分位')} note={t('5 分钟窗口分位')}>
+          {hasRealtime ? <LatencyChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+        </ChartCard>
+        <ChartCard title={t('错误率趋势')} note={t('状态码 ≥ 400')}>
+          {hasRealtime ? <ErrorRateChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+        </ChartCard>
+        <ChartCard title={t('成本趋势')} note={t('最近 1 分钟')}>
+          {hasRealtime ? <CostChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+        </ChartCard>
+        <ChartCard title={t('并发')} note={t('全部 in-flight · 活跃流')}>
+          {hasRealtime ? <StreamsChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
+        </ChartCard>
+        <ChartCard title={t('缓存命中率')} note={t('响应缓存 · 缓存读 Token')}>
+          {hasRealtime ? <CacheLiveChart points={points} /> : <ChartPlaceholder message={t('等待实时数据')} />}
         </ChartCard>
       </div>
+
+      <RealtimePanel isAdmin={isAdmin} stream={stream} />
+
+      <div className='mt-4 grid min-w-0 gap-4 lg:grid-cols-2 2xl:grid-cols-4'>
+        <ChartCard title={t('状态码分布')} note={status.exact ? t('5 分钟聚合') : t('最近 {n} 条请求近似', { n: status.total })}>
+          {status.slices.length === 0 ? <ChartPlaceholder message={t('窗口内没有请求')} /> : <StatusChart slices={status.slices} total={status.total} />}
+        </ChartCard>
+        <ChartCard title={t('Top 路由')} note={t('最近 5 分钟')}>
+          {stream.topRoutes.length === 0 ? <ChartPlaceholder message={t('窗口内没有请求')} /> : <TopRoutesChart rows={stream.topRoutes} />}
+        </ChartCard>
+        <ChartCard title={t('Top 模型')} note={t('最近 5 分钟')}>
+          {stream.topModels.length === 0 ? <ChartPlaceholder message={t('窗口内没有请求')} /> : <TopModelsChart rows={stream.topModels} />}
+        </ChartCard>
+        <ChartCard title='Top Key' note={t('最近 5 分钟')}>
+          {stream.topKeys.length === 0 ? <ChartPlaceholder message={t('窗口内没有请求')} /> : <TopKeysChart rows={stream.topKeys} />}
+        </ChartCard>
+      </div>
+
+      <SectionTitle>{t('最近 24 小时')}</SectionTitle>
+      {usage ? <HistorySummary usage={usage} /> : <Skeleton className='h-[106px] rounded-xl' />}
+      <div className='mt-4 grid min-w-0 gap-4 lg:grid-cols-2'>
+        <ChartCard title={t('每小时请求与延迟')}>
+          {data ? <HourlyChart rows={data.hourly} /> : <Skeleton className='h-[220px]' />}
+        </ChartCard>
+        <ChartCard title={t('最近 14 天 Token')}>
+          {data ? <DailyChart rows={data.hourly} /> : <Skeleton className='h-[220px]' />}
+        </ChartCard>
+      </div>
+      <ChartCard className='mt-4' title={t('缓存命中率')} note={t('最近 24 小时 · 按小时')}>
+        {data ? <CacheChart rows={data.hourly} /> : <Skeleton className='h-[220px]' />}
+      </ChartCard>
+
       {isAdmin && creds.data && <Quotas creds={creds.data} />}
       {data?.counts && (
         <>
           <SectionTitle>{t('配置')}</SectionTitle>
-          <StatRow>
-            <Stat value={fmtInt(data.counts.routes)} label={t('路由')} />
-            <Stat value={fmtInt(data.counts.credentials)} label={t('上游凭证')} />
-            <Stat value={fmtInt(data.counts.keys)} label='API Key' />
-            <Stat value={fmtInt(data.counts.catalog_models)} label={t('目录模型')}
-              sub={data.catalog_sync?.at ? t('同步于 {time}', { time: fmtTime(data.catalog_sync.at) }) : t('尚未同步')} />
-          </StatRow>
+          <ConfigStats counts={data.counts} syncedAt={data.catalog_sync?.at} syncError={data.catalog_sync?.error} />
           {data.catalog_sync?.status === 'error' && (
             <Alert className='mt-3 border-warning/40 text-warning'>
               <AlertTriangle />
@@ -65,241 +173,38 @@ export function Dashboard() {
   )
 }
 
-const modeLabel: Record<string, string> = {
-  connecting: t('连接中'),
-  ws: t('WebSocket 实时'),
-  sse: t('SSE 实时'),
-  poll: t('60 秒轮询'),
-  paused: t('已暂停'),
+/** 顶部连接状态与手动控制：仪表盘 WS → SSE → 60 秒轮询的降级过程可见。 */
+function StreamControls({ stream }: { stream: ReturnType<typeof useDashboardStream> }) {
+  const live = stream.mode === 'ws' || stream.mode === 'sse'
+  return (
+    <div className='flex flex-wrap items-center gap-2'>
+      <Badge variant={live ? 'success' : stream.mode === 'poll' ? 'warning' : 'muted'}>
+        <Activity /> {t(MODE_LABEL[stream.mode])}
+      </Badge>
+      <span className='text-xs text-muted-foreground'>
+        {stream.lastAt ? t('最后更新 {time}', { time: fmtTime(stream.lastAt) }) : t('等待连接')}
+      </span>
+      <Button variant='ghost' size='sm' onClick={stream.paused ? stream.resume : stream.pause}>
+        {stream.paused ? <Play /> : <Pause />} {stream.paused ? t('继续') : t('暂停')}
+      </Button>
+      <Button variant='ghost' size='sm' onClick={stream.reconnect}><RefreshCw /> {t('重连')}</Button>
+    </div>
+  )
 }
 
-/** 实时卡片：1 秒刷新，断线自动降级 SSE/轮询。 */
-function LiveSection({ stream }: { stream: ReturnType<typeof useDashboardStream> }) {
-  const c = stream.cards
+function ChartCard({ title, note, children, className }: {
+  title: ReactNode
+  note?: ReactNode
+  children: ReactNode
+  className?: string
+}) {
   return (
-    <section className='mb-4'>
-      <div className='mb-2 flex items-center gap-2 text-xs text-muted-foreground'>
-        <Activity className={cn('size-3.5', stream.mode === 'ws' || stream.mode === 'sse' ? 'text-success' : 'text-muted-foreground')} />
-        <span>{modeLabel[stream.mode] ?? stream.mode}</span>
-        {c && <span>· {t('每秒刷新')}</span>}
+    <Card className={cn('min-w-0 gap-0 py-0', className)}>
+      <div className='flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2'>
+        <div className='text-sm font-semibold'>{title}</div>
+        {note && <span className='text-xs text-muted-foreground'>{note}</span>}
       </div>
-      {stream.alerts[0] && (
-        <Alert className='mb-3 border-warning/40 text-warning'>
-          <AlertTriangle />
-          <AlertDescription className='text-warning'>
-            {stream.alerts[0].message} <span className='text-muted-foreground'>({stream.alerts[0].code})</span>
-          </AlertDescription>
-        </Alert>
-      )}
-      {c ? (
-        <StatRow>
-          <Stat value={c.qps.toFixed(1)} label={t('QPS')} sub={t('最近 1 秒')} />
-          <Stat value={fmtMs(c.p95_ms)} label={t('延迟 P95')} sub={`P50 ${fmtMs(c.p50_ms)} · P99 ${fmtMs(c.p99_ms)}`} />
-          <Stat value={fmtTokens(c.tokens_per_s)} label={t('Token/s')} sub={t('输入 + 输出')} />
-          <Stat value={`${(c.error_rate * 100).toFixed(2)}%`} label={t('错误率')} tone={c.error_rate > 0 ? 'danger' : undefined}
-            sub={t('状态码 ≥ 400')} />
-          <Stat value={fmtInt(c.active_streams)} label={t('活跃流')} sub={t('正在流式输出')} />
-          <Stat value={fmtCost(c.cost_usd_per_min)} label={t('费用/分钟')} sub={t('最近 1 分钟')} />
-        </StatRow>
-      ) : (
-        <Skeleton className='h-[106px] rounded-xl' />
-      )}
-      {c && (
-        <div className='mt-4 grid gap-4 lg:grid-cols-3'>
-          <LiveList title={t('Top 路由')}>
-            {stream.topRoutes.length === 0 && <Empty />}
-            {stream.topRoutes.map((r) => (
-              <div key={r.route} className='flex items-center justify-between gap-3 text-sm'>
-                <span className='truncate font-medium'>{r.route}</span>
-                <span className='shrink-0 text-xs text-muted-foreground'>
-                  {fmtInt(r.requests)} · {fmtMs(r.p95_ms)}
-                  {r.errors > 0 && <span className='text-destructive'> · {fmtInt(r.errors)} {t('失败')}</span>}
-                </span>
-              </div>
-            ))}
-          </LiveList>
-          <LiveList title={t('Top 模型')}>
-            {stream.topModels.length === 0 && <Empty />}
-            {stream.topModels.map((m) => (
-              <div key={m.model} className='flex items-center justify-between gap-3 text-sm'>
-                <span className='truncate font-medium'>{m.model}</span>
-                <span className='shrink-0 text-xs text-muted-foreground'>{fmtInt(m.requests)} · {fmtTokens(m.tokens)}</span>
-              </div>
-            ))}
-          </LiveList>
-          <LiveList title={t('最近请求')}>
-            {stream.recent.length === 0 && <Empty />}
-            {stream.recent.slice(0, 6).map((r) => (
-              <div key={r.id} className='flex items-center justify-between gap-3 text-sm'>
-                <span className='truncate'>{r.route} <span className='text-muted-foreground'>{r.model}</span></span>
-                <span className='shrink-0 text-xs text-muted-foreground'>
-                  <span className={r.status >= 400 ? 'text-destructive' : ''}>{r.status}</span> · {fmtMs(r.duration_ms)}
-                </span>
-              </div>
-            ))}
-          </LiveList>
-        </div>
-      )}
-      {stream.health.length > 0 && (
-        <LiveList title={t('上游健康')} className='mt-4'>
-          {stream.health.slice(0, 6).map((h) => (
-            <div key={`${h.credential}-${h.upstream_model}`} className='flex items-center justify-between gap-3 text-sm'>
-              <span className='truncate'>{h.credential_name || h.credential} <span className='text-muted-foreground'>{h.upstream_model}</span></span>
-              <span className={cn('shrink-0 text-xs', h.cooldown_ms ? 'text-destructive' : 'text-muted-foreground')}>
-                {h.cooldown_ms ? t('冷却 {ms}', { ms: fmtMs(h.cooldown_ms) }) : h.success_rate != null ? `${Math.round(h.success_rate * 100)}%` : '—'}
-              </span>
-            </div>
-          ))}
-        </LiveList>
-      )}
-    </section>
-  )
-}
-
-function LiveList({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
-  return (
-    <Card className={cn('min-w-0 gap-2', className)}>
-      <CardHeader><CardTitle className='text-sm'>{title}</CardTitle></CardHeader>
-      <CardContent className='grid gap-2 px-4'>{children}</CardContent>
-    </Card>
-  )
-}
-
-function Empty() {
-  return <span className='text-xs text-muted-foreground'>{t('暂无数据')}</span>
-}
-
-function Summary({ u }: { u: Partial<UsageRow> }) {
-  const input = (u.input ?? 0) + (u.cache_read ?? 0) + (u.cache_write ?? 0)
-  const hit = input > 0 ? Math.round(((u.cache_read ?? 0) / input) * 100) : null
-  return (
-    <StatRow>
-      <Stat value={fmtInt(u.requests)} label={t('请求')} tone={u.errors ? undefined : undefined}
-        sub={u.errors ? <span className='text-destructive'>{t('{n} 次失败', { n: fmtInt(u.errors) })}</span> : t('没有失败')} />
-      <Stat value={fmtTokens(input + (u.output ?? 0))} label='Token' sub={t('输入 {input} · 输出 {output}', { input: fmtTokens(input), output: fmtTokens(u.output) })} />
-      <Stat value={hit === null ? '—' : `${hit}%`} label={t('缓存命中')} sub={t('读取 {n}', { n: fmtTokens(u.cache_read) })} />
-      <Stat value={fmtCost(u.cost)} label={t('费用')}
-        sub={u.plan_requests ? (u.plan_usd ? t('{n} 次走套餐，等价 {usd}', { n: fmtInt(u.plan_requests), usd: fmtCost(u.plan_usd) }) : t('{n} 次走套餐', { n: fmtInt(u.plan_requests) }))
-          : u.cache_hits ? t('响应缓存节省 {usd}', { usd: fmtCost(u.saved_usd) }) : t('按量计费')} />
-      <Stat value={u.p50_ms != null ? fmtMs(u.p50_ms) : '—'} label={t('延迟 P50')}
-        sub={u.p95_ms != null ? `P95 ${fmtMs(u.p95_ms)}${u.ttft_p50_ms != null ? t(' · 首 token {ms}', { ms: fmtMs(u.ttft_p50_ms) }) : ''}` : undefined} />
-    </StatRow>
-  )
-}
-
-function ChartCard({ title, loading, children }: { title: string; loading: boolean; children: React.ReactNode }) {
-  return (
-    <Card className='min-w-0 gap-2 pb-3'>
-      <CardHeader><CardTitle className='text-sm'>{title}</CardTitle></CardHeader>
-      <CardContent className='px-3'>{loading ? <Skeleton className='h-[220px]' /> : children}</CardContent>
-    </Card>
-  )
-}
-
-/** 最近 24 小时每小时的请求（成功 / 失败堆叠）与 P95 延迟 */
-// 当前小时的整点毫秒；默认参数惰性求值，避免渲染期直接调 Date.now()
-const hourStart = (now = Date.now()) => Math.floor(now / 3600e3) * 3600e3
-function HourlyChart({ rows }: { rows: UsageRow[] }) {
-  const hours = useMemo(() => {
-    const byHour = new Map(rows.map((r) => [r.hour ?? 0, r]))
-    const now = hourStart()
-    return Array.from({ length: 24 }, (_, i) => {
-      const h = now - (23 - i) * 3600e3
-      return { h, r: byHour.get(h) }
-    })
-  }, [rows])
-  const option = useCallback((th: ChartTheme) => ({
-    ...baseOption(th),
-    ...axes(th, hours.map(({ h }) => `${new Date(h).getHours()}:00`)),
-    yAxis: [
-      { ...axes(th, []).yAxis, minInterval: 1 },
-      { type: 'value', splitLine: { show: false }, axisLabel: { color: th.muted, formatter: (v: number) => fmtMs(v) } },
-    ],
-    series: [
-      { name: t('成功'), type: 'bar', stack: 'r', barMaxWidth: 14, itemStyle: { color: th.palette[0] },
-        data: hours.map(({ r }) => (r ? r.requests - r.errors : 0)) },
-      { name: t('失败'), type: 'bar', stack: 'r', barMaxWidth: 14, itemStyle: { color: th.danger, borderRadius: [3, 3, 0, 0] },
-        data: hours.map(({ r }) => r?.errors ?? 0) },
-      { name: t('P95 延迟'), type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 5, connectNulls: true,
-        lineStyle: { width: 1.5, color: th.palette[3] }, itemStyle: { color: th.palette[3] },
-        data: hours.map(({ r }) => r?.p95_ms ?? null) },
-    ],
-    tooltip: { ...(baseOption(th).tooltip as object), valueFormatter: undefined },
-  }), [hours])
-  return <EChart option={option} height={220} />
-}
-
-/** 最近 14 天每天的 token：未命中缓存的输入、缓存读、输出 */
-function DailyChart({ rows }: { rows: UsageRow[] }) {
-  const days = useMemo(() => {
-    const byDay = byLocalDay(rows)
-    const today = new Date(todayStart())
-    return Array.from({ length: 14 }, (_, i) => {
-      const d = new Date(today)
-      d.setDate(d.getDate() - (13 - i)) // 逐日回退，避免夏令时错位
-      return { d, r: byDay.get(d.getTime()) }
-    })
-  }, [rows])
-  const option = useCallback((th: ChartTheme) => ({
-    ...baseOption(th),
-    ...axes(th, days.map(({ d }) => `${d.getMonth() + 1}/${d.getDate()}`), (v) => fmtTokens(v)),
-    tooltip: { ...(baseOption(th).tooltip as object), valueFormatter: (v: number) => fmtTokens(v) },
-    series: [
-      { name: t('输入'), type: 'bar', stack: 't', barMaxWidth: 22, itemStyle: { color: th.palette[0] },
-        data: days.map(({ r }) => (r ? r.input + r.cache_write : 0)) },
-      { name: t('缓存读'), type: 'bar', stack: 't', barMaxWidth: 22, itemStyle: { color: th.palette[0], opacity: 0.35 },
-        data: days.map(({ r }) => r?.cache_read ?? 0) },
-      { name: t('输出'), type: 'bar', stack: 't', barMaxWidth: 22, itemStyle: { color: th.palette[1], borderRadius: [3, 3, 0, 0] },
-        data: days.map(({ r }) => r?.output ?? 0) },
-    ],
-  }), [days])
-  return <EChart option={option} height={220} />
-}
-
-/** 套餐额度与余额（配置了的凭证） */
-function Quotas({ creds }: { creds: Credential[] }) {
-  const plans = creds.filter((c) => c.plan_status)
-  const balances = creds.filter((c) => c.balance_status)
-  if (plans.length + balances.length === 0) return null
-  return (
-    <>
-      <SectionTitle actions={<Button asChild variant='ghost' size='sm' className='text-muted-foreground'>
-        <Link to='/credentials'>{t('管理凭证')} <ArrowRight /></Link></Button>}>{t('套餐与余额')}</SectionTitle>
-      <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
-        {plans.map((c) => <PlanCard key={c.id} cred={c} status={c.plan_status!} />)}
-        {balances.map((c) => <BalanceCard key={c.id} cred={c} status={c.balance_status!} />)}
-      </div>
-    </>
-  )
-}
-
-/** 冷启动引导：同步目录 → 添加凭证 → 创建路由 → 创建 Key */
-function Onboarding({ counts }: { counts: NonNullable<Overview['counts']> }) {
-  const steps = [
-    { label: t('同步模型目录'), done: counts.catalog_models > 0, to: '/models' },
-    { label: t('添加上游凭证'), done: counts.credentials > 0, to: '/credentials' },
-    { label: t('创建路由'), done: counts.routes > 0, to: '/routes' },
-    { label: t('创建 API Key'), done: counts.keys > 0, to: '/keys' },
-  ]
-  const next = steps.find((s) => !s.done)
-  if (!next) return null
-  return (
-    <Card className='mb-4'>
-      <CardContent className='flex flex-wrap items-center gap-x-6 gap-y-3'>
-        <span className='font-semibold'>{t('开始使用')}</span>
-        <ol className='flex flex-wrap items-center gap-x-5 gap-y-2'>
-          {steps.map((s, i) => (
-            <li key={s.label} className={cn('flex items-center gap-2 text-sm', s.done ? 'text-muted-foreground' : s === next ? 'font-medium' : 'text-muted-foreground')}>
-              <span className={cn('flex size-5 items-center justify-center rounded-full text-[11px]',
-                s.done ? 'bg-success-soft text-success' : s === next ? 'bg-primary text-primary-foreground' : 'bg-secondary')}>
-                {s.done ? <Check className='size-3' /> : i + 1}
-              </span>
-              {s.label}
-            </li>
-          ))}
-        </ol>
-        <Button asChild size='sm' className='ms-auto'><Link to={next.to}>{t('下一步：{step}', { step: next.label })} <ArrowRight /></Link></Button>
-      </CardContent>
+      <div className='min-w-0 px-3 pb-3'>{children}</div>
     </Card>
   )
 }
