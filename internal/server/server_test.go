@@ -417,8 +417,8 @@ func TestSettingsEndpoints(t *testing.T) {
 	if err := json.Unmarshal([]byte(body), &list); err != nil {
 		t.Fatal(err)
 	}
-	if len(list) != 87 {
-		t.Fatalf("expected 87 settings, got %d", len(list))
+	if len(list) != 88 {
+		t.Fatalf("expected 88 settings, got %d", len(list))
 	}
 	first := list[0]
 	for _, field := range []string{"key", "value", "source", "default", "editable", "restart"} {

@@ -843,11 +843,14 @@ func (h *Handler) dashStart(st *requestState) {
 		user = *st.key.UserID
 	}
 	st.dashStarted = true
-	h.dash.Begin(st.id, user, st.stream)
+	h.dash.Begin(dashboard.Active{
+		ID: st.id, UserID: user, Model: st.model, Route: st.route,
+		Key: st.keyLabel(), UpstreamModel: st.upstreamModel, Stream: st.stream,
+	})
 	h.dash.Session(dashboard.SessionEvent{
 		Kind: dashboard.SessionStart, RequestID: st.id, UserID: user,
 		Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: st.stream,
-		At: st.startedAt,
+		UpstreamModel: st.upstreamModel, At: st.startedAt,
 	})
 }
 
@@ -871,13 +874,16 @@ func (h *Handler) dashObserve(st *requestState) {
 		h.dash.Session(dashboard.SessionEvent{
 			Kind: dashboard.SessionEnd, RequestID: st.id, UserID: user,
 			Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: st.stream,
+			UpstreamModel: st.upstreamModel, Credential: st.credentialLabel(),
 			Status: st.status, TTFTMs: st.ttftMs, Tokens: int64(output),
 			InputTokens: int64(st.usage.Input), OutputTokens: int64(st.usage.Output),
 			ElapsedMs: now - st.startedAt, CostUSD: st.cost, At: now,
+			ErrorKind: st.errKind, ErrorMessage: st.errMessage,
 		})
 	}
 	h.dash.Observe(dashboard.Request{
-		ID: st.id, UserID: user, Route: st.route, Model: st.model, Key: st.keyLabel(),
+		ID: st.id, UserID: user, Route: st.route, Model: st.model,
+		UpstreamModel: st.upstreamModel, Key: st.keyLabel(),
 		Status: st.status, Stream: st.stream,
 		DurationMs: now - st.startedAt,
 		Input:      st.usage.Input, Output: st.usage.Output,
@@ -893,6 +899,14 @@ func (st *requestState) keyLabel() string {
 		return st.key.Name
 	}
 	return st.key.ID
+}
+
+// credentialLabel names the answering target for admin session frames.
+func (st *requestState) credentialLabel() string {
+	if st.lastCredName != "" {
+		return st.lastCredName
+	}
+	return st.credential
 }
 
 // Session delta coalescing: at most one frame per 100ms per request and at
@@ -940,6 +954,7 @@ func (h *Handler) flushSessionDelta(st *requestState, now int64) {
 	h.dash.Session(dashboard.SessionEvent{
 		Kind: dashboard.SessionDelta, RequestID: st.id, UserID: user,
 		Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: true,
+		UpstreamModel: st.upstreamModel, Credential: st.credentialLabel(),
 		Status: st.status, ElapsedMs: now - st.startedAt,
 		Tokens: estimatedOutputTokens(st.sessionChars), Delta: text, At: now,
 	})

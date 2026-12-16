@@ -52,28 +52,45 @@ var latBounds = []int64{250, 500, 1000, 2000, 5000, 10000, 30000, 60000, 120000}
 
 // Request is one completed gateway request.
 type Request struct {
-	ID         string
-	UserID     string
-	Route      string
-	Model      string
-	Key        string
-	Status     int
-	Stream     bool
-	DurationMs int64
-	Input      int
-	Output     int
-	CacheRead  int
-	CacheWrite int
-	CacheHit   bool
-	TTFTMs     int64
-	Cost       float64
-	At         int64 // milliseconds
+	ID            string
+	UserID        string
+	Route         string
+	Model         string
+	UpstreamModel string
+	Key           string
+	Status        int
+	Stream        bool
+	DurationMs    int64
+	Input         int
+	Output        int
+	CacheRead     int
+	CacheWrite    int
+	CacheHit      bool
+	TTFTMs        int64
+	Cost          float64
+	At            int64 // milliseconds
 }
 
 type activeRequest struct {
-	UserID  string
-	Stream  bool
-	Started int64
+	UserID        string
+	Stream        bool
+	Started       int64
+	Model         string
+	Route         string
+	Key           string
+	UpstreamModel string
+}
+
+// Active describes an in-flight request for the dashboard's session snapshot
+// and active-stream card.
+type Active struct {
+	ID            string
+	UserID        string
+	Model         string
+	Route         string
+	Key           string
+	UpstreamModel string
+	Stream        bool
 }
 
 type recentRequest struct {
@@ -104,6 +121,7 @@ type series struct {
 	CacheHits  int64
 	Cost       float64
 	Lat        [10]int64
+	TTFT       [10]int64
 }
 
 func (s *series) add(o *series) {
@@ -117,6 +135,7 @@ func (s *series) add(o *series) {
 	s.Cost += o.Cost
 	for i := range s.Lat {
 		s.Lat[i] += o.Lat[i]
+		s.TTFT[i] += o.TTFT[i]
 	}
 }
 
@@ -203,6 +222,7 @@ type Frame struct {
 	ProviderHealth []map[string]any `json:"provider_health,omitempty"`
 	Requests24     int64            `json:"requests_24h,omitempty"`
 	CostUSD24      float64          `json:"cost_usd_24h,omitempty"`
+	Sessions       []map[string]any `json:"sessions,omitempty"`
 	Session        *SessionFrame    `json:"session,omitempty"`
 	Level          string           `json:"level,omitempty"`
 	Code           string           `json:"code,omitempty"`
@@ -252,14 +272,19 @@ type Options struct {
 	Summary24h func() (int64, float64)
 	// Health returns the provider health snapshot (admin only).
 	Health func() []map[string]any
-	Now    func() time.Time
+	// HideUserText reports whether generated text must be dropped from session
+	// frames sent to non-admin connections (live_text_for_users=false); admins
+	// always receive it. Read per event so runtime settings apply.
+	HideUserText func() bool
+	Now          func() time.Time
 }
 
 type Hub struct {
-	mu      sync.Mutex
-	now     func() time.Time
-	summary func() (int64, float64)
-	health  func() []map[string]any
+	mu           sync.Mutex
+	now          func() time.Time
+	summary      func() (int64, float64)
+	health       func() []map[string]any
+	hideUserText func() bool
 
 	buckets map[int64]*bucket
 	active  map[string]activeRequest
@@ -283,13 +308,14 @@ func New(opts Options) *Hub {
 		now = time.Now
 	}
 	h := &Hub{
-		now:     now,
-		summary: opts.Summary24h,
-		health:  opts.Health,
-		buckets: map[int64]*bucket{},
-		active:  map[string]activeRequest{},
-		conns:   map[int64]map[string]connSample{},
-		subs:    map[string]*Subscriber{},
+		now:          now,
+		summary:      opts.Summary24h,
+		health:       opts.Health,
+		hideUserText: opts.HideUserText,
+		buckets:      map[int64]*bucket{},
+		active:       map[string]activeRequest{},
+		conns:        map[int64]map[string]connSample{},
+		subs:         map[string]*Subscriber{},
 	}
 	h.healthSnap.Store([]map[string]any{})
 	return h
@@ -336,13 +362,17 @@ func (h *Hub) refreshLoop(ctx context.Context) {
 	}
 }
 
-// Begin registers an in-flight request for the active-streams card.
-func (h *Hub) Begin(id, userID string, stream bool) {
-	if h == nil || id == "" {
+// Begin registers an in-flight request for the active-stream card and the
+// reconnect session snapshot.
+func (h *Hub) Begin(req Active) {
+	if h == nil || req.ID == "" {
 		return
 	}
 	h.mu.Lock()
-	h.active[id] = activeRequest{UserID: userID, Stream: stream, Started: h.now().UnixMilli()}
+	h.active[req.ID] = activeRequest{
+		UserID: req.UserID, Stream: req.Stream, Started: h.now().UnixMilli(),
+		Model: req.Model, Route: req.Route, Key: req.Key, UpstreamModel: req.UpstreamModel,
+	}
 	h.mu.Unlock()
 }
 
@@ -364,7 +394,13 @@ func (h *Hub) Observe(req Request) {
 		b = &bucket{series: map[seriesKey]*series{}}
 		h.buckets[sec] = b
 	}
-	k := seriesKey{User: req.UserID, Route: req.Route, Model: req.Model}
+	// Top models show the upstream model that answered, so they do not repeat
+	// the client-facing route name.
+	model := req.UpstreamModel
+	if model == "" {
+		model = req.Model
+	}
+	k := seriesKey{User: req.UserID, Route: req.Route, Model: model}
 	s := b.scopeSeries(k)
 	s.Requests++
 	if req.Status >= 400 {
@@ -379,6 +415,9 @@ func (h *Hub) Observe(req Request) {
 	}
 	s.Cost += req.Cost
 	s.Lat[latIndex(req.DurationMs)]++
+	if req.TTFTMs > 0 {
+		s.TTFT[latIndex(req.TTFTMs)]++
+	}
 
 	key := req.Key
 	if key == "" {
@@ -536,6 +575,7 @@ func (h *Hub) tick() {
 			frame.CostUSD24 = data.Cost24
 			// Recent in a snapshot covers the last 30 seconds.
 			frame.Recent = h.recentLocked(s, nowMS-30000, maxRecent)
+			frame.Sessions = h.activeSessionsLocked(s.userID, s.role == "admin", nowMS)
 		}
 		h.enqueueLocked(s, frame)
 		if heartbeat {
@@ -557,7 +597,28 @@ func (h *Hub) snapshotLocked(s *Subscriber) Frame {
 		TopKeys: data.TopKeys, TopStatuses: data.TopStatuses, Charts: data.Charts,
 		Recent: data.Recent, ProviderHealth: data.Health,
 		Requests24: data.Requests24, CostUSD24: data.Cost24,
+		Sessions: h.activeSessionsLocked(s.userID, s.role == "admin", now),
 	}
+}
+
+// activeSessionsLocked renders the in-flight requests a reconnecting client
+// missed, filtered like session frames. Callers must hold h.mu.
+func (h *Hub) activeSessionsLocked(user string, admin bool, nowMS int64) []map[string]any {
+	out := make([]map[string]any, 0, len(h.active))
+	for id, a := range h.active {
+		if !admin && a.UserID != user {
+			continue
+		}
+		out = append(out, map[string]any{
+			"request_id": id, "model": a.Model, "route": a.Route, "key": a.Key,
+			"upstream_model": a.UpstreamModel, "user": a.UserID, "stream": a.Stream,
+			"started_at": a.Started, "elapsed_ms": nowMS - a.Started,
+		})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i]["started_at"].(int64) < out[j]["started_at"].(int64)
+	})
+	return out
 }
 
 func (h *Hub) enqueueLocked(s *Subscriber, frame Frame) {
@@ -788,8 +849,12 @@ func topModels(models map[string]*series) []map[string]any {
 }
 
 func quantile(s *series, q float64) int64 {
+	return quantileHist(&s.Lat, q)
+}
+
+func quantileHist(hist *[10]int64, q float64) int64 {
 	var total int64
-	for _, n := range s.Lat {
+	for _, n := range hist {
 		total += n
 	}
 	if total == 0 {
@@ -797,7 +862,7 @@ func quantile(s *series, q float64) int64 {
 	}
 	target := int64(float64(total)*q + 0.999999)
 	var seen int64
-	for i, n := range s.Lat {
+	for i, n := range hist {
 		seen += n
 		if seen >= target {
 			if i < len(latBounds) {

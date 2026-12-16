@@ -4,7 +4,7 @@
 
 **统计**：108 op = golden 回放已验证 **49** + Go 测试已验证 **59** + 未验证 **0**；其中 2 项带既定已知差异（BEAM 插件、Realtime 媒体面）。M6 审计发现的响应缓存与 OTLP 采集管线两项缺口已在 M7 补齐，见 §M7 补齐。
 
-> 2026-12-16：控制台新增增量端点 `GET /api/dashboard/ws`（WebSocket）与 `GET /api/dashboard/stream`（SSE 回退），用于仪表盘 1 秒实时数据。`dashboard-realtime` 分支在 `snapshot`/`delta` 增加 `charts`/`top_keys`/`top_statuses`，并新增 `session` 实时会话事件（schema 见 [dashboard-realtime.md](dashboard-realtime.md)）。它们不属于 1.7.4 的 108 op 兼容面，不改变上表统计。
+> 2026-12-16：控制台新增增量端点 `GET /api/dashboard/ws`（WebSocket）与 `GET /api/dashboard/stream`（SSE 回退），用于仪表盘 1 秒实时数据。`dashboard-realtime` 分支在 `snapshot`/`delta` 增加 `charts`/`top_keys`/`top_statuses`，并新增 `session` 实时会话事件（`top_models` 改用上游模型；新增 `live_text_for_users` 配置键，配置数 88）。schema 见 [dashboard-realtime.md](dashboard-realtime.md)。它们不属于 1.7.4 的 108 op 兼容面，不改变上表统计。
 
 | 状态 | 含义 |
 |---|---|

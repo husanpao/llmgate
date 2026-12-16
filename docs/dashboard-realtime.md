@@ -17,7 +17,7 @@
 
 | `type` | 触发 | 说明 |
 |---|---|---|
-| `snapshot` | 订阅时、每 30 个 tick、收到 `resync` | 全量：卡片、图表全窗口、Top 榜、最近请求、健康度、24h 汇总 |
+| `snapshot` | 订阅时、每 30 个 tick、收到 `resync` | 全量：卡片、图表全窗口、Top 榜、最近请求、健康度、24h 汇总、在途会话 |
 | `delta` | 每 1 秒 | 增量：卡片、图表最近 5 个点、Top 榜、最近请求 |
 | `heartbeat` | 每 15 个 tick | 连接保活 |
 | `alert` | 告警 | 仅管理员 |
@@ -36,6 +36,9 @@
 | `top_keys` | array | Top 5 API Key（按请求数），`{key,requests,tokens,errors,cost_usd}`；普通用户仅自己的 Key |
 | `top_statuses` | array | Top 5 状态码，`{status,requests,errors}`；普通用户仅自己的请求 |
 | `charts` | object | 图表窗口，见 §2.2 |
+| `sessions` | array | 仅 `snapshot`：当前在途请求，供重连/刷新补齐，见 §3.4 |
+
+`top_models` 使用实际命中的上游模型（`upstream_model`，缺失时回退客户端模型），不再与 `top_routes` 重复；`recent_requests[].model` 仍是客户端请求的模型名。
 
 ### 2.2 `charts`
 
@@ -51,11 +54,14 @@
 |---|---|---|
 | `ts` | int | 该秒起点（毫秒），客户端按 `ts` 合并/去重 |
 | `requests` | int | 请求量 |
+| `input_tokens` / `output_tokens` | int | 输入/输出 tokens |
 | `tokens` | int | `input+output` tokens |
 | `errors` | int | `status>=400` 的请求数 |
+| `requests_4xx` / `requests_5xx` | int | 4xx / 5xx 请求数 |
 | `error_rate` | float | `errors/requests`（无请求为 0） |
 | `cost_usd` | float | 成本 |
 | `p50_ms` / `p95_ms` | int | 该秒延迟分位（直方图上界） |
+| `ttft_p95_ms` | int | 该秒首 token 延迟 p95 |
 | `cache_hits` | int | 响应缓存命中请求数 |
 | `cache_read_tokens` | int | 上游 prompt cache 读取 tokens |
 | `concurrency` | int | 该秒并发（在途请求数） |
@@ -67,9 +73,11 @@
 |---|---|---|
 | `window_s` | int | 300 |
 | `requests` / `errors` / `error_rate` | int/float | 5 分钟请求、错误与错误率 |
+| `requests_4xx` / `requests_5xx` | int | 5 分钟 4xx / 5xx 请求数 |
 | `input_tokens` / `output_tokens` / `tokens` | int | 5 分钟 tokens |
 | `cache_read_tokens` / `cache_write_tokens` | int | 5 分钟缓存 tokens |
 | `p50_ms` / `p95_ms` / `p99_ms` | int | 5 分钟延迟分位 |
+| `ttft_p95_ms` | int | 5 分钟首 token 延迟 p95 |
 | `cost_usd` | float | 5 分钟成本 |
 | `cache_hits` / `cache_hit_rate` | int/float | 响应缓存命中数/命中率 |
 | `inflight` / `streams` | int | 当前在途/流式请求数 |
@@ -141,6 +149,9 @@
 | `model` | string | 客户端请求的模型（请求模型名） |
 | `route` | string | 解析后的路由名 |
 | `key` | string | API Key 名称（无名称时回退 Key ID），不含密钥 |
+| `upstream_model` | string | 实际命中的上游模型名（attempt 后可见） |
+| `credential` | string | 实际应答的凭据名称，仅管理员帧 |
+| `user` | string | 请求所属用户 id，仅管理员帧 |
 | `status` | int | `start`/`first_token`/`delta` 为当前状态（通常 200），`end` 为最终状态；`start` 固定 0 表示未完成 |
 | `stream` | bool | 是否流式请求 |
 | `ttft_ms` | int | 首 token 耗时；`start`/`delta` 为 0，`first_token`/`end` 有值 |
@@ -150,6 +161,7 @@
 | `delta` | string | 仅 `delta`，本次新增的可见生成文本（已按 256 runes 截断） |
 | `truncated` | bool | `delta` 文本是否被截断 |
 | `cost_usd` | float | 仅 `end`，请求费用 |
+| `error` | object | 仅失败请求的 `end`，`{kind,message}` |
 
 ### 3.1 示例
 
@@ -198,9 +210,15 @@ data: {"type":"session","ts":1700000000885,"seq":42,"scope":"user","session":{..
 
 - 管理员连接收到所有会话事件；普通用户连接只收到 `user_id` 等于自己的事件。
 - 无用户归属的 Key（例如本地管理员 Key）产生的事件只发给管理员。
+- 配置 `live_text_for_users=false`（新增配置键，默认 `true`）时，普通用户会话帧的 `delta` 在服务端置空并清除 `truncated`，不只是前端隐藏；管理员不受影响。`tokens`/`ttft`/`status` 等进度字段仍下发。
+- `credential` 与 `user` 字段只出现在管理员帧；普通用户帧中省略。
 - 事件不包含请求提示词、上游凭据或密钥；`key` 只是 Key 名称/ID。
 - `delta` 只包含客户端可见的生成文本：忽略 thinking/reasoning 与 tool 参数 JSON 增量。
 - usage 缺失（上游未发 usage chunk）时，`end.tokens` 保留流式累计估算，为 0 的情况只可能发生在确实没有输出文本的请求；此时 `input_tokens`/`output_tokens` 不出现。
+
+### 3.4 重连会话快照
+
+`snapshot.sessions[]` 列出当前在途请求，字段 `{request_id, model, route, key, upstream_model, user, stream, started_at, elapsed_ms}`，按 `started_at` 升序。管理员看到全部，普通用户只看到自己的（`user` 字段在用户帧中仍为自身）。前端重连后可先渲染这些行，再接收后续 `session` 事件的 `delta`/`end` 补齐。
 
 ### 3.3 背压、丢帧与限流
 
@@ -231,9 +249,11 @@ go test ./internal/dashboard -run XXX -bench BenchmarkTick100Connections -bencht
 
 | 行为 | 测试 |
 |---|---|
-| 图表序列/Top Key/Top 状态码/向后兼容快照 | `internal/dashboard#TestChartsSeriesAndTopDimensions` |
+| 图表序列/Top Key/Top 状态码/向后兼容快照 | `internal/dashboard#TestChartsSeriesAndTopDimensions`（含 4xx/5xx、tokens 拆分、ttft p95、上游模型） |
 | 会话帧管理员/普通用户隔离、发布延迟、schema 字段 | `internal/dashboard#TestSessionFramesIsolationAndLatency` |
 | delta 截断 | `internal/dashboard#TestSessionDeltaIsClipped` |
+| 普通用户文本过滤（`live_text_for_users=false`） | `internal/dashboard#TestSessionUserTextFiltered` |
+| 重连会话快照与用户隔离 | `internal/dashboard#TestActiveSessionsInSnapshot` |
 | 每秒 200 帧限流 | `internal/dashboard#TestSessionRateLimit` |
 | 队列背压丢帧、慢连接不被逐出、`session_dropped` 透出 | `internal/dashboard#TestSessionBackpressureKeepsSubscriber` |
 | 真实网关请求产生 start/first_token/delta/end | `internal/gateway#TestDashboardSessionStreamLifecycle` |

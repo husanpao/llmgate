@@ -2,7 +2,7 @@
 
 - **基线**：`main` `9e802f8`（`dashboard-realtime` 分支基线）
 - **依据**：仓库实际代码、[docs/coverage.md](coverage.md)、参考实现 README/配置键与现有控制台代码
-- **约束**：原始规划阶段只出文档；`dashboard-ws` 分支已按 P0+P1 实施（状态见下），`dashboard-realtime` 分支补齐图表数据与实时会话流，仍保持“不删端点、不改 87 键、精简只做 profile/开关”。
+- **约束**：原始规划阶段只出文档；`dashboard-ws` 分支已按 P0+P1 实施（状态见下），`dashboard-realtime` 分支补齐图表数据与实时会话流，仍保持“不删端点、配置键只增不减（新增 `live_text_for_users`，共 88 键）、精简只做 profile/开关”。
 - **数据说明**：线上对比测试仍在进行，所有“使用率/使用频率”结论均为占位，标注 **待线上数据校准**，不据此做删除决策。
 
 ## 实施状态（`dashboard-ws` / `dashboard-realtime`）
@@ -14,7 +14,7 @@
 | P0-3 10 类卡片 | 已实现：QPS、P50/P95/P99、tokens/s、错误率、active streams、cost/min、top routes、top models、recent requests、provider health |
 | P0-4 admin/user 隔离 | 已实现：仪表盘路径对普通用户开放，按 `user_id` 过滤；告警帧仅管理员 |
 | P0-5 背压/连接预算 | 已实现：全局 100、单用户 10、队列 64、丢帧计数、慢客户端断开 |
-| P0-6 精简 profile | 已实现：前端 localStorage profile，仅隐藏导航，不改 87 键、不删端点 |
+| P0-6 精简 profile | 已实现：前端 localStorage profile，仅隐藏导航，不改既有配置键、不删端点 |
 | P1-1 ~ P1-5 | 已实现：p99、top models、provider health、alert 帧、WS/SSE 并存 |
 | P1-6 intent rules | 已实现并合并：`origin/intent-rules`（`2fa5c5f`）合入本分支，`internal/classifier` + `internal/gateway/classify.go` 接线，`when.intent` 规则可命中 |
 | 线上字段缺口（4 类） | 已补齐：`/api/logs` 的 `affinity`/`affinity_prev`/`context`/`error.code`/`error.explain`，`/api/live/state` 的 `tier`/`answering`/`concurrency` 对象；`/api/credentials` 的 `options.max_concurrency` 与 `/api/health` 的 `concurrency`/`error_kinds.network` 由测试锁定 |
@@ -51,7 +51,7 @@
 | 会话与鉴权 | `internal/auth`、`session` | 控制台用户、会话、登录防爆破、会话粘性 |
 | 可观测 | `internal/obs/metrics`、`obs/otlp`、`health` | Prometheus 指标、OTLP trace/metrics、上游健康与探测 |
 | 数据与日志 | `internal/store` | SQLite、请求日志、会话摘要、用量聚合、响应缓存 |
-| 配置 | `internal/config` | 87 键、4 层优先级、导入导出（`config/exchange`） |
+| 配置 | `internal/config` | 88 键、4 层优先级、导入导出（`config/exchange`） |
 | 安全与治理 | `internal/redact`、`middleware`、`alerts`、`backup` | 脱敏、内置中间件、告警、备份 |
 | 控制台前端 | `web` | React 19 + Vite 8 + TypeScript 7，构建产物嵌入 `internal/webui` |
 
@@ -110,7 +110,7 @@
 | 路由、凭证、失败回退、冷却 | 多上游可用性的基础 | 保持路由/凭证 API 与语义 | 核心 |
 | API Key、鉴权、控制台会话 | 安全边界 | 保持 401/403 语义 | 核心 |
 | 请求日志、用量聚合、健康检查、Prometheus | 运维与计费基础 | 保持字段与端点 | 核心 |
-| 配置读写、配置导入导出 | 迁移与日常运维 | 87 键与 4 层优先级不变 | 核心 |
+| 配置读写、配置导入导出 | 迁移与日常运维 | 88 键与 4 层优先级不变 | 核心 |
 | 控制台基础页面（仪表盘、日志、Key、路由、凭证、设置） | 单管理员部署的最小闭环 | 不改路由与契约 | 核心 |
 
 ### B.2 保留，但按 profile/配置隐藏或降优先级
@@ -405,7 +405,7 @@ export function useDashboardStream() {
 
 1. **端点命名**：采用 `/api/dashboard/ws` + `/api/dashboard/stream`，还是复用 `/api/live/*` 扩展？建议前者，保持实时路由页不变。
 2. **普通用户实时范围**：仪表盘对普通用户是否开放实时？若开放，是否接受“按 user_id 过滤、分位数为本人近似值”？
-3. **profile 形态**：前端 localStorage profile（不改 87 键、不改 API），还是新增服务端 `profile` 配置键？建议先做前端 profile，避免扩大配置契约。
+3. **profile 形态**：前端 localStorage profile（不改既有配置键、不改 API），还是新增服务端 `profile` 配置键？建议先做前端 profile，避免扩大配置契约。
 4. **传输默认**：WS 优先、SSE 回退是否可接受；是否需要保留 60s 轮询作为最终兜底。
 5. **连接预算**：100 全局 / 10 单用户是否符合实际部署。
 6. **top 列表规模**：top 路由/模型各 5 条、recent 20 条是否够用。

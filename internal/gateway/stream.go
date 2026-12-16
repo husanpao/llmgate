@@ -462,6 +462,7 @@ func (h *Handler) noteTTFT(st *requestState, started bool) {
 			h.dash.Session(dashboard.SessionEvent{
 				Kind: dashboard.SessionFirstToken, RequestID: st.id, UserID: user,
 				Model: st.model, Route: st.route, Key: st.keyLabel(), Stream: true,
+				UpstreamModel: st.upstreamModel, Credential: st.credentialLabel(),
 				Status: st.status, TTFTMs: st.ttftMs, ElapsedMs: now - st.startedAt,
 				At: now,
 			})

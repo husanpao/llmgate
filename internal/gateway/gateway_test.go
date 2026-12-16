@@ -711,11 +711,17 @@ func TestDashboardObservesCompletedRequest(t *testing.T) {
 				Cards struct {
 					QPS float64 `json:"qps"`
 				} `json:"cards"`
+				TopModels []struct {
+					Model string `json:"model"`
+				} `json:"top_models"`
 			}
 			if err := json.Unmarshal(frame, &f); err != nil {
 				t.Fatal(err)
 			}
 			if f.Type == "delta" && f.Cards.QPS > 0 {
+				if len(f.TopModels) == 0 || f.TopModels[0].Model != "up-model" {
+					t.Fatalf("top_models must use upstream model: %+v", f.TopModels)
+				}
 				return
 			}
 		}
@@ -785,6 +791,9 @@ func TestDashboardSessionStreamLifecycle(t *testing.T) {
 			case dashboard.SessionEnd:
 				if f.Session.Status != 200 || f.Session.OutputTokens != 2 || f.Session.ElapsedMs <= 0 {
 					t.Fatalf("end event: %+v", f.Session)
+				}
+				if f.Session.UpstreamModel != "up-model" || f.Session.Credential == "" {
+					t.Fatalf("end event target detail: %+v", f.Session)
 				}
 				if !strings.Contains(delta.String(), "hi") {
 					t.Fatalf("delta text %q (events %v)", delta.String(), events)
